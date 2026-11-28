@@ -542,6 +542,13 @@ export const guideSections = () => [
     ],
     t('A branch can look short if its old sales were imported without client names, or if cashiers sold without choosing a client.')),
 
+  entry('client-sources', 'Customers', t('How They Found Us'),
+    t('Where new customers heard about you, most popular first.'),
+    [
+      t('Filter by dates or branches.'),
+      t('<b>Options</b> changes the answers the till offers.'),
+    ]),
+
   entry('loyalty', 'Customers', t('Loyalty'),
     t('Clients are grouped into <b>tiers</b> by how much they have spent in total. This page shows how that looks.'),
     [
@@ -1027,6 +1034,7 @@ export const guideIcons = {
   'sales-dashboard': 'mdi-view-dashboard',
   'clients': 'mdi-account',
   'clients-export': 'mdi-file-delimited-outline',
+  'client-sources': 'mdi-bullhorn',
   'loyalty': 'mdi-trophy',
   'employees': 'mdi-account-group',
   'attendance': 'mdi-account-multiple-check-outline',

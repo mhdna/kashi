@@ -46,6 +46,7 @@ export const navSections = [
     icon: 'mdi-account-heart-outline',
     items: [
       { get title () { return t('Clients') }, icon: 'mdi-account', to: '/clients' },
+      { get title () { return t('How They Found Us') }, icon: 'mdi-bullhorn', to: '/client-sources' },
       { get title () { return t('Loyalty') }, icon: 'mdi-trophy', to: '/loyalty' },
       { get title () { return t('Referrals') }, icon: 'mdi-gift-outline', to: '/referrals' },
       { get title () { return t('WhatsApp & Reviews') }, icon: 'mdi-whatsapp', to: '/whatsapp', append: 'whatsapp-status' },

@@ -23,4 +23,12 @@ export default {
   'An ad or flyer': 'Une pub ou un flyer',
   'Walking by': 'En passant',
   'Other': 'Autre',
+  'How They Found Us': 'Comment ils nous ont connus',
+  'Options': 'Options',
+  '{answered} of {added} new customers answered': '{answered} nouveaux clients sur {added} ont répondu',
+  'No answers for these dates and branches. The till asks when a cashier adds a new customer.': 'Aucune réponse pour ces dates et ces succursales. La caisse pose la question quand un caissier ajoute un nouveau client.',
+  'No branch': 'Sans succursale',
+  'Where new customers heard about you, most popular first.': 'Comment les nouveaux clients vous ont connus, du plus fréquent au moins fréquent.',
+  'Filter by dates or branches.': 'Filtrez par dates ou par succursales.',
+  '<b>Options</b> changes the answers the till offers.': '<b>Options</b> modifie les réponses proposées par la caisse.',
 }

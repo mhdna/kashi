@@ -11,7 +11,64 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/lib/pq"
 )
+
+const clientSourceReport = `-- name: ClientSourceReport :many
+SELECT COALESCE(x.source_id, 0)::bigint AS source_id,
+       COALESCE(x.home_branch_id, 0)::bigint AS branch_id,
+       count(*)::bigint AS client_count
+FROM (
+  SELECT c.source_id,
+         COALESCE(c.branch_id, (SELECT min(cl.branch_id) FROM client_links cl WHERE cl.client_id = c.id)) AS home_branch_id
+  FROM clients c
+  WHERE c.created_at >= $1::timestamptz
+    AND c.created_at < $2::timestamptz
+) x
+WHERE (COALESCE(cardinality($3::bigint[]), 0) = 0
+       OR x.home_branch_id = ANY($3::bigint[]))
+  AND NOT EXISTS (SELECT 1 FROM branches b WHERE b.id = x.home_branch_id AND b.hidden_from_reports)
+GROUP BY 1, 2
+ORDER BY 1, 2
+`
+
+type ClientSourceReportParams struct {
+	FromAt    time.Time `json:"from_at"`
+	ToAt      time.Time `json:"to_at"`
+	BranchIds []int64   `json:"branch_ids"`
+}
+
+type ClientSourceReportRow struct {
+	SourceID    int64 `json:"source_id"`
+	BranchID    int64 `json:"branch_id"`
+	ClientCount int64 `json:"client_count"`
+}
+
+// Customers added in [from_at, to_at), counted per answer and home branch
+// (0: none). A customer with no home branch yet takes a till's that knows
+// them. Branches hidden from reports are left out.
+func (q *Queries) ClientSourceReport(ctx context.Context, arg ClientSourceReportParams) ([]ClientSourceReportRow, error) {
+	rows, err := q.db.QueryContext(ctx, clientSourceReport, arg.FromAt, arg.ToAt, pq.Array(arg.BranchIds))
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ClientSourceReportRow{}
+	for rows.Next() {
+		var i ClientSourceReportRow
+		if err := rows.Scan(&i.SourceID, &i.BranchID, &i.ClientCount); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
 
 const countClientsWithSource = `-- name: CountClientsWithSource :one
 SELECT count(*) FROM clients WHERE source_id = $1
