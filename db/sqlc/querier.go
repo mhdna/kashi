@@ -161,6 +161,10 @@ type Querier interface {
 	// Whether a client is an owner: someone who earned a reward was a customer.
 	ClientHasReferralReward(ctx context.Context, clientUid uuid.UUID) (bool, error)
 	ClientPhonesPresent(ctx context.Context, dollar_1 []string) ([]string, error)
+	// Customers added in [from_at, to_at), counted per answer and home branch
+	// (0: none). A customer with no home branch yet takes a till's that knows
+	// them. Branches hidden from reports are left out.
+	ClientSourceReport(ctx context.Context, arg ClientSourceReportParams) ([]ClientSourceReportRow, error)
 	CloseShift(ctx context.Context, id int64) error
 	CompleteBranchCommand(ctx context.Context, arg CompleteBranchCommandParams) (BranchCommand, error)
 	// The home page's "today" count next to the IT Management feed.

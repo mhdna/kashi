@@ -71,6 +71,7 @@ var accessSections = []accessSection{
 	}},
 	{"clients", "Clients", "Clients, loyalty and reviews", []accessPage{
 		{"clients", "Clients"},
+		{"client-sources", "How They Found Us"},
 		{"loyalty", "Loyalty"},
 		{"referrals", "Referrals"},
 		{"reviews", "Reviews"},
@@ -243,6 +244,7 @@ var routeRules = []routeRule{
 	lookup("/invoice_types", "sales"),
 	rule("/clients", "clients", "clients", "sales", "analytics"),
 	rule("/client_sources", "clients", "clients", "sales", "analytics"),
+	rule("/client_source_report", "", "clients", "analytics"),
 
 	// Pricing
 	rule("/price_lists", "pricing", "pricing", "products", "sales"),

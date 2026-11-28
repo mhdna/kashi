@@ -958,6 +958,21 @@ func (mr *MockStoreMockRecorder) ClientPhonesPresent(arg0, arg1 interface{}) *go
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ClientPhonesPresent", reflect.TypeOf((*MockStore)(nil).ClientPhonesPresent), arg0, arg1)
 }
 
+// ClientSourceReport mocks base method.
+func (m *MockStore) ClientSourceReport(arg0 context.Context, arg1 db.ClientSourceReportParams) ([]db.ClientSourceReportRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ClientSourceReport", arg0, arg1)
+	ret0, _ := ret[0].([]db.ClientSourceReportRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ClientSourceReport indicates an expected call of ClientSourceReport.
+func (mr *MockStoreMockRecorder) ClientSourceReport(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ClientSourceReport", reflect.TypeOf((*MockStore)(nil).ClientSourceReport), arg0, arg1)
+}
+
 // CloseShift mocks base method.
 func (m *MockStore) CloseShift(arg0 context.Context, arg1 int64) error {
 	m.ctrl.T.Helper()

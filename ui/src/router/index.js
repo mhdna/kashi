@@ -77,6 +77,7 @@ const routes = [
 
   { path: '/clients', component: () => import('@/pages/clients.vue'), meta: { title: 'Clients', section: 'clients', page: 'clients' } },
   { path: '/clients/:id', component: () => import('@/pages/client-page.vue'), meta: { title: 'Client', section: 'clients', page: 'clients' } },
+  { path: '/client-sources', component: () => import('@/pages/client-sources.vue'), meta: { title: 'How They Found Us', section: 'clients', page: 'client-sources' } },
   { path: '/loyalty', component: () => import('@/pages/loyalty.vue'), meta: { title: 'Loyalty', section: 'clients', page: 'loyalty' } },
   { path: '/referrals', component: () => import('@/pages/referrals.vue'), meta: { title: 'Referrals', section: 'clients', page: 'referrals' } },
   // Reviews moved into the WhatsApp page.

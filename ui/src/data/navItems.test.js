@@ -3,7 +3,7 @@ import { navItems, navPages, navSections, sectionForPath } from './navItems'
 
 // Every page the old long drawer linked to.
 const oldPages = [
-  '/', '/daily-income', '/invoices', '/unknown-items', '/shifts', '/whatsapp', '/clients', '/loyalty', '/referrals', '/emails',
+  '/', '/daily-income', '/invoices', '/unknown-items', '/shifts', '/whatsapp', '/clients', '/client-sources', '/loyalty', '/referrals', '/emails',
   '/alerts', '/stock-health', '/branch-commands', '/branch-conflicts', '/dashboard', '/targets', '/footfall', '/busy-hours',
   '/product-revenues', '/conversion', '/sales-analytics', '/sales-analysis', '/financials', '/sales-dashboard', '/employees',
   '/attendance', '/salesperson-performance', '/assets-treemap', '/warehouses-treemap', '/branches', '/branch-settings',

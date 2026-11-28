@@ -190,6 +190,7 @@ func (server *Server) setupRoutes() {
 	authRoutes.PUT("/product_categories", server.updateProductCategory)
 	authRoutes.DELETE("/product_categories/:id", server.deleteProductCategory)
 	authRoutes.GET("/client_sources", server.listClientSources)
+	authRoutes.GET("/client_source_report", server.getClientSourceReport)
 	authRoutes.POST("/client_sources", server.createClientSource)
 	authRoutes.PUT("/client_sources", server.updateClientSource)
 	authRoutes.DELETE("/client_sources/:id", server.deleteClientSource)

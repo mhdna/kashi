@@ -287,6 +287,7 @@ Everything here is best-effort after the sale is stored: a failure is logged, ne
 | Tills | Entity `client_sources`, the whole set every pull (hidden ones included, so the till drops them); `client_sources_updated` on the branch socket plus the table's `sync_notify` trigger. |
 | Answer | The till sends `source_uid` with the client push (single and batch). `keepTillClientSource` sets `clients.source_id` only when it is empty: the first answer wins, an unknown uid is ignored, `updated_at` is left alone. A hidden option still takes answers from a till that hasn't heard. |
 | Shown | Client page, **Heard about us** (`heardFrom` on `/clients/:id/profile`). |
+| Report | Clients > **How They Found Us** (`/client-sources`, `GET /client_source_report?from&to&branch_ids`, `api/client_source_report.go`). Counts customers by `created_at` (when kashi got them, Beirut days) and home branch (`clients.branch_id`, else a linked till's); hidden branches are left out. |
 
 ## Security guard {icon=mdiShieldAlert}
 
