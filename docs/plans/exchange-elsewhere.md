@@ -20,7 +20,7 @@ cashier can, with a till display pref to turn it off.
 - Drop `o.branch_id = bi.branch_id` in the 6 return-to-sale salesperson joins (reports.sql x4,
   branch_day_summary.sql, salesperson_performance.sql). Referral cancel-on-return stays per branch.
 
-## Decision needed: where the till keeps the other till's sale
+## Decided 2026-11-28: the till keeps the other till's sale in its own tables (A)
 
 Audit: ~50 till queries read `invoices` / `sales_invoices` (shift totals, income, stats, targets,
 invoice list, sync backfill, client profile, referrals, salesperson ids). A copy inserted there
