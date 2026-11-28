@@ -617,6 +617,9 @@ type Querier interface {
 	GetBranchLoanByClientRef(ctx context.Context, arg GetBranchLoanByClientRefParams) (Loan, error)
 	GetBranchRegister(ctx context.Context, id int64) (BranchRegister, error)
 	GetBranchRegisterByCode(ctx context.Context, code string) (BranchRegister, error)
+	// A sale by its client_ref alone: refs are UUIDs, unique across every
+	// register, so a return pushed by one till can name a sale of another.
+	GetBranchSaleByClientRef(ctx context.Context, clientRef string) (BranchInvoice, error)
 	GetBranchSettings(ctx context.Context, branchID int64) (BranchSetting, error)
 	GetBranchShift(ctx context.Context, id int64) (BranchShift, error)
 	GetBranchShiftByClientRef(ctx context.Context, arg GetBranchShiftByClientRefParams) (BranchShift, error)
@@ -665,6 +668,10 @@ type Querier interface {
 	GetEmailSettings(ctx context.Context) (GetEmailSettingsRow, error)
 	GetEmployee(ctx context.Context, id int64) (Employee, error)
 	GetEntry(ctx context.Context, id int64) (Entry, error)
+	// The sale, with the exchange window of the till that made it (what it last
+	// reported, else its branch's setting): a customer gets the rule of the shop
+	// they bought from, wherever they bring it back.
+	GetExchangeElsewhereSale(ctx context.Context, arg GetExchangeElsewhereSaleParams) (GetExchangeElsewhereSaleRow, error)
 	GetExpense(ctx context.Context, id int64) (Expense, error)
 	GetExpenseCategory(ctx context.Context, id int64) (ExpenseCategory, error)
 	// One representative barcode per product code, for linking an external
@@ -1374,6 +1381,12 @@ type Querier interface {
 	ListEmailSchedules(ctx context.Context) ([]EmailSchedule, error)
 	ListEmployees(ctx context.Context, arg ListEmployeesParams) ([]Employee, error)
 	ListEntries(ctx context.Context, arg ListEntriesParams) ([]Entry, error)
+	// Exchanging a sale on another till (kashi-pos exchange_elsewhere.go): the
+	// till asks for a sale another register made, by that register's code and
+	// the sale's full code, and central answers from what that register pushed.
+	// Every active register of every active branch, for the till's "where was it
+	// bought" picker.
+	ListExchangeRegisters(ctx context.Context) ([]ListExchangeRegistersRow, error)
 	ListExpenseCategories(ctx context.Context, scope sql.NullString) ([]ExpenseCategory, error)
 	// Only branch-scoped categories are synced down to kashi-pos.
 	ListExpenseCategoriesUpdatedSince(ctx context.Context, updatedAt time.Time) ([]ExpenseCategory, error)
@@ -1535,6 +1548,10 @@ type Querier interface {
 	ListReferralRewardsForSync(ctx context.Context, updatedAt time.Time) ([]ListReferralRewardsForSyncRow, error)
 	ListReferrals(ctx context.Context, arg ListReferralsParams) ([]ListReferralsRow, error)
 	ListRegisterUpdateStatuses(ctx context.Context) ([]ListRegisterUpdateStatusesRow, error)
+	// What returns and exchanges on registers other than exclude_register_id took
+	// back from a sale, per sold line (product, price, percent off), as positive
+	// quantities. Cancelled ones gave nothing back.
+	ListReturnedOfSaleElsewhere(ctx context.Context, arg ListReturnedOfSaleElsewhereParams) ([]ListReturnedOfSaleElsewhereRow, error)
 	ListRolePermissions(ctx context.Context) ([]RolePermission, error)
 	ListRoles(ctx context.Context) ([]ListRolesRow, error)
 	// Which batch(es) a specific sales-invoice line actually drew from, so a

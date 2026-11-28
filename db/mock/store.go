@@ -5702,6 +5702,21 @@ func (mr *MockStoreMockRecorder) GetBranchRegisterByCode(arg0, arg1 interface{})
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBranchRegisterByCode", reflect.TypeOf((*MockStore)(nil).GetBranchRegisterByCode), arg0, arg1)
 }
 
+// GetBranchSaleByClientRef mocks base method.
+func (m *MockStore) GetBranchSaleByClientRef(arg0 context.Context, arg1 string) (db.BranchInvoice, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetBranchSaleByClientRef", arg0, arg1)
+	ret0, _ := ret[0].(db.BranchInvoice)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetBranchSaleByClientRef indicates an expected call of GetBranchSaleByClientRef.
+func (mr *MockStoreMockRecorder) GetBranchSaleByClientRef(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBranchSaleByClientRef", reflect.TypeOf((*MockStore)(nil).GetBranchSaleByClientRef), arg0, arg1)
+}
+
 // GetBranchSettings mocks base method.
 func (m *MockStore) GetBranchSettings(arg0 context.Context, arg1 int64) (db.BranchSetting, error) {
 	m.ctrl.T.Helper()
@@ -6375,6 +6390,21 @@ func (m *MockStore) GetEntry(arg0 context.Context, arg1 int64) (db.Entry, error)
 func (mr *MockStoreMockRecorder) GetEntry(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetEntry", reflect.TypeOf((*MockStore)(nil).GetEntry), arg0, arg1)
+}
+
+// GetExchangeElsewhereSale mocks base method.
+func (m *MockStore) GetExchangeElsewhereSale(arg0 context.Context, arg1 db.GetExchangeElsewhereSaleParams) (db.GetExchangeElsewhereSaleRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetExchangeElsewhereSale", arg0, arg1)
+	ret0, _ := ret[0].(db.GetExchangeElsewhereSaleRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetExchangeElsewhereSale indicates an expected call of GetExchangeElsewhereSale.
+func (mr *MockStoreMockRecorder) GetExchangeElsewhereSale(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetExchangeElsewhereSale", reflect.TypeOf((*MockStore)(nil).GetExchangeElsewhereSale), arg0, arg1)
 }
 
 // GetExpense mocks base method.
@@ -9794,6 +9824,21 @@ func (mr *MockStoreMockRecorder) ListEntries(arg0, arg1 interface{}) *gomock.Cal
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListEntries", reflect.TypeOf((*MockStore)(nil).ListEntries), arg0, arg1)
 }
 
+// ListExchangeRegisters mocks base method.
+func (m *MockStore) ListExchangeRegisters(arg0 context.Context) ([]db.ListExchangeRegistersRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListExchangeRegisters", arg0)
+	ret0, _ := ret[0].([]db.ListExchangeRegistersRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListExchangeRegisters indicates an expected call of ListExchangeRegisters.
+func (mr *MockStoreMockRecorder) ListExchangeRegisters(arg0 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListExchangeRegisters", reflect.TypeOf((*MockStore)(nil).ListExchangeRegisters), arg0)
+}
+
 // ListExpenseCategories mocks base method.
 func (m *MockStore) ListExpenseCategories(arg0 context.Context, arg1 sql.NullString) ([]db.ExpenseCategory, error) {
 	m.ctrl.T.Helper()
@@ -10617,6 +10662,21 @@ func (m *MockStore) ListRegisterUpdateStatuses(arg0 context.Context) ([]db.ListR
 func (mr *MockStoreMockRecorder) ListRegisterUpdateStatuses(arg0 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListRegisterUpdateStatuses", reflect.TypeOf((*MockStore)(nil).ListRegisterUpdateStatuses), arg0)
+}
+
+// ListReturnedOfSaleElsewhere mocks base method.
+func (m *MockStore) ListReturnedOfSaleElsewhere(arg0 context.Context, arg1 db.ListReturnedOfSaleElsewhereParams) ([]db.ListReturnedOfSaleElsewhereRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListReturnedOfSaleElsewhere", arg0, arg1)
+	ret0, _ := ret[0].([]db.ListReturnedOfSaleElsewhereRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListReturnedOfSaleElsewhere indicates an expected call of ListReturnedOfSaleElsewhere.
+func (mr *MockStoreMockRecorder) ListReturnedOfSaleElsewhere(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListReturnedOfSaleElsewhere", reflect.TypeOf((*MockStore)(nil).ListReturnedOfSaleElsewhere), arg0, arg1)
 }
 
 // ListRolePermissions mocks base method.
