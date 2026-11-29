@@ -69,6 +69,20 @@ const find = sel => wrapper.find(`[data-test="${sel}"]`)
 const scoreRows = () => find('score-table').findAll('tbody tr')
 
 describe('Salesperson performance', () => {
+  it('writes dollars as $, not "$US", in a French browser', async () => {
+    const Real = Intl.NumberFormat
+    const spy = vi.spyOn(Intl, 'NumberFormat').mockImplementation(function (locale, options) {
+      return new Real(locale ?? 'fr-FR', options)
+    })
+    try {
+      await open()
+      expect(wrapper.text()).toMatch(/\$\d[\d,]*\.\d{2}/)
+      expect(wrapper.text()).not.toContain('$US')
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
   it('keeps the first table and its formula, and adds the score with its own', async () => {
     await open()
     const text = wrapper.text()

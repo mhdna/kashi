@@ -39,7 +39,7 @@
                         <v-icon icon="mdi-cash-multiple" />
                       </v-avatar>
                     </template>
-                    <v-card-title class="text-h4">{{ formatMoney(health.inventory_value) }}</v-card-title>
+                    <v-card-title class="text-h4">{{ formatUSD(health.inventory_value) }}</v-card-title>
                     <v-card-subtitle>{{ t('Inventory Value (cost)') }}</v-card-subtitle>
                   </v-card-item>
                 </v-card>
@@ -166,6 +166,7 @@
   import { useNotify } from '@/composables/useNotify'
   import { API_BASE } from '@/config'
   import { t } from '@/i18n'
+  import { formatUSD } from '@/utils/money'
 
   const { fetchStockHealth } = useStockHealth()
 
@@ -246,10 +247,6 @@
   const overCount = computed(() =>
     overSearch.value.trim() ? overFiltered.value.length : (health.value.overstocked_count ?? overstocked.value.length),
   )
-
-  function formatMoney (cents) {
-    return (Number(cents ?? 0) / 100).toLocaleString(undefined, { style: 'currency', currency: 'USD' })
-  }
 
   onMounted(load)
 </script>

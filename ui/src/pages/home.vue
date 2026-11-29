@@ -516,7 +516,7 @@
   import { hashColor, initialsOf, useUserAvatar } from '@/composables/useUserAvatar'
   import { API_BASE } from '@/config'
   import { useAuthStore } from '@/stores/auth'
-  import { formatAmount } from '@/utils/money'
+  import { formatAmount, formatUSD } from '@/utils/money'
   import { t } from '@/i18n'
 
   // The feed row is narrow: the first name is enough beside the avatar,
@@ -572,8 +572,7 @@
   }
 
   function usd (cents) {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
-      .format(Number(cents || 0) / 100)
+    return formatUSD(cents, { maximumFractionDigits: 0 })
   }
 
   async function fetchMonthSummary (from, to) {

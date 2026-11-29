@@ -9,6 +9,12 @@ export function displayCurrencyCode (code) {
   return code === 'USC' ? 'USD' : (code ?? '')
 }
 
+// "$9,603.19", whatever the browser's language: a French one would otherwise
+// write dollars as "9 603,19 $US".
+export function formatUSD (cents, options = {}) {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', ...options }).format((Number(cents) || 0) / 100)
+}
+
 // Compact money for at-a-glance panels: $840, $12.4K, $1.2M. Negative
 // amounts keep the sign outside the symbol: -$1.2K.
 export function formatCompactMoney (cents) {

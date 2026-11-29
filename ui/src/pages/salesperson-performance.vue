@@ -163,8 +163,8 @@
             <span>{{ t('Amount') }} {{ employee.amountScore.toFixed(0) }}%</span>
             <span>{{ t('Invoices') }} {{ employee.invoiceScore.toFixed(0) }}%</span>
             <span>{{ t('Goods') }} {{ employee.goodsScore.toFixed(0) }}%</span>
-            <span class="text-warning">{{ t('Discounts') }} {{ formatMoney(employee.totalDiscounts) }}</span>
-            <span class="text-error">{{ t('Price overrides') }} {{ formatMoney(employee.totalPriceOverrides) }}</span>
+            <span class="text-warning">{{ t('Discounts') }} {{ formatUSD(employee.totalDiscounts) }}</span>
+            <span class="text-error">{{ t('Price overrides') }} {{ formatUSD(employee.totalPriceOverrides) }}</span>
           </div>
         </div>
       </v-card-text>
@@ -190,9 +190,9 @@
         <template #item.score="{ item }">
           <span class="font-weight-bold" :class="`text-${scoreColor(item.score)}`" data-test="ranking-score">{{ item.score.toFixed(1) }}</span>
         </template>
-        <template #item.totalAmount="{ item }">{{ formatMoney(item.totalAmount) }}</template>
-        <template #item.totalDiscounts="{ item }">{{ formatMoney(item.totalDiscounts) }}</template>
-        <template #item.totalPriceOverrides="{ item }">{{ formatMoney(item.totalPriceOverrides) }}</template>
+        <template #item.totalAmount="{ item }">{{ formatUSD(item.totalAmount) }}</template>
+        <template #item.totalDiscounts="{ item }">{{ formatUSD(item.totalDiscounts) }}</template>
+        <template #item.totalPriceOverrides="{ item }">{{ formatUSD(item.totalPriceOverrides) }}</template>
         <template #bottom />
       </v-data-table>
     </v-card>
@@ -246,17 +246,17 @@
           </span>
           <span v-else class="text-caption text-medium-emphasis">{{ item.notRankedWhy }}</span>
         </template>
-        <template #item.net="{ item }">{{ formatMoney(item.net) }}</template>
+        <template #item.net="{ item }">{{ formatUSD(item.net) }}</template>
         <template #item.target="{ item }">
           <template v-if="item.target > 0">
-            {{ formatMoney(item.target) }}
+            {{ formatUSD(item.target) }}
             <div class="text-caption text-medium-emphasis">{{ formatPercent(item.net / item.target) }} {{ t('reached') }}</div>
           </template>
           <span v-else class="text-medium-emphasis">{{ t('None') }}</span>
         </template>
         <template #item.hours="{ item }">{{ item.hours > 0 ? item.hours.toFixed(1) : '' }}</template>
-        <template #item.perHour="{ item }">{{ item.perHour === null ? '' : formatMoney(item.perHour) }}</template>
-        <template #item.avgSale="{ item }">{{ formatMoney(item.avgSale) }}</template>
+        <template #item.perHour="{ item }">{{ item.perHour === null ? '' : formatUSD(item.perHour) }}</template>
+        <template #item.avgSale="{ item }">{{ formatUSD(item.avgSale) }}</template>
         <template #item.itemsPerSale="{ item }">{{ item.itemsPerSale.toFixed(2) }}</template>
         <template #item.returnRate="{ item }">{{ formatPercent(item.returnRate) }}</template>
         <template #bottom />
@@ -276,13 +276,13 @@
         <v-divider />
         <v-card-text>
           <div class="score-facts text-body-2 mb-4" data-test="score-facts">
-            <div><span class="text-medium-emphasis">{{ t('Sold') }}</span> {{ formatMoney(scorePerson.sold) }}</div>
-            <div><span class="text-medium-emphasis">{{ t('Came back') }}</span> {{ formatMoney(scorePerson.returned) }}</div>
-            <div><span class="text-medium-emphasis">{{ t('Net sales') }}</span> {{ formatMoney(scorePerson.net) }}</div>
+            <div><span class="text-medium-emphasis">{{ t('Sold') }}</span> {{ formatUSD(scorePerson.sold) }}</div>
+            <div><span class="text-medium-emphasis">{{ t('Came back') }}</span> {{ formatUSD(scorePerson.returned) }}</div>
+            <div><span class="text-medium-emphasis">{{ t('Net sales') }}</span> {{ formatUSD(scorePerson.net) }}</div>
             <div><span class="text-medium-emphasis">{{ t('Invoices') }}</span> {{ scorePerson.invoices }}</div>
             <div><span class="text-medium-emphasis">{{ t('Items') }}</span> {{ scorePerson.units }}</div>
             <div><span class="text-medium-emphasis">{{ t('Hours') }}</span> {{ scorePerson.hours.toFixed(1) }}</div>
-            <div><span class="text-medium-emphasis">{{ t('Target') }}</span> {{ scorePerson.target > 0 ? formatMoney(scorePerson.target) : t('None') }}</div>
+            <div><span class="text-medium-emphasis">{{ t('Target') }}</span> {{ scorePerson.target > 0 ? formatUSD(scorePerson.target) : t('None') }}</div>
           </div>
           <v-table density="compact">
             <thead>
@@ -324,7 +324,7 @@
               <v-card color="warning" variant="tonal">
                 <v-card-text>
                   <div class="text-caption">{{ t('Total manual discounts') }}</div>
-                  <div class="text-h5 font-weight-bold">{{ formatMoney(selectedEmployee?.totalDiscounts) }}</div>
+                  <div class="text-h5 font-weight-bold">{{ formatUSD(selectedEmployee?.totalDiscounts) }}</div>
                 </v-card-text>
               </v-card>
             </v-col>
@@ -332,7 +332,7 @@
               <v-card color="error" variant="tonal">
                 <v-card-text>
                   <div class="text-caption">{{ t('Total price deductions from overrides') }}</div>
-                  <div class="text-h5 font-weight-bold">{{ formatMoney(selectedEmployee?.totalPriceOverrides) }}</div>
+                  <div class="text-h5 font-weight-bold">{{ formatUSD(selectedEmployee?.totalPriceOverrides) }}</div>
                 </v-card-text>
               </v-card>
             </v-col>
@@ -366,9 +366,9 @@
                 <span class="font-weight-medium" :class="item.type === 'Discount' ? 'text-warning' : 'text-error'">{{ t(item.type) }}</span>
               </template>
               <template #item.date="{ item }">{{ formatDate(item.date) }}</template>
-              <template #item.originalPrice="{ item }">{{ item.originalPrice == null ? '—' : formatMoney(item.originalPrice) }}</template>
-              <template #item.finalPrice="{ item }">{{ formatMoney(item.finalPrice) }}</template>
-              <template #item.amount="{ item }"><strong>{{ formatMoney(item.amount) }}</strong></template>
+              <template #item.originalPrice="{ item }">{{ item.originalPrice == null ? '—' : formatUSD(item.originalPrice) }}</template>
+              <template #item.finalPrice="{ item }">{{ formatUSD(item.finalPrice) }}</template>
+              <template #item.amount="{ item }"><strong>{{ formatUSD(item.amount) }}</strong></template>
             </v-data-table>
           </template>
         </v-card-text>
@@ -390,6 +390,7 @@
   import { t } from '@/i18n'
   import { buildTimesheet } from '@/utils/attendanceSessions'
   import { ymd } from '@/utils/dates'
+  import { formatUSD } from '@/utils/money'
   import { printReport } from '@/utils/reportExport'
   import { performanceSheet, performanceTables } from '@/utils/salespersonPdf'
   import { explainPart, hoursFromTimesheet, SCORE_RULE, scoreSalespersons } from '@/utils/salespersonScore'
@@ -622,7 +623,7 @@
   function showPart (key, value) {
     if (key === 'itemsPerSale') {return (Number(value) || 0).toFixed(2)}
     if (key === 'returnRate') {return formatPercent(value)}
-    return formatMoney(value)
+    return formatUSD(value)
   }
   function gradeClass (g) {
     return { A: 'text-success', B: 'text-primary', C: 'text-warning', D: 'text-error' }[g] ?? ''
@@ -636,16 +637,13 @@
   }
 
   const summaries = computed(() => [
-    { label: t('Total sold amount'), value: formatMoney(rankedRows.value.reduce((sum, row) => sum + row.totalAmount, 0)) },
+    { label: t('Total sold amount'), value: formatUSD(rankedRows.value.reduce((sum, row) => sum + row.totalAmount, 0)) },
     { label: t('Total invoices'), value: rankedRows.value.reduce((sum, row) => sum + row.totalInvoices, 0).toLocaleString() },
     { label: t('Total goods sold'), value: rankedRows.value.reduce((sum, row) => sum + row.totalGoods, 0).toLocaleString() },
   ])
   const selectedAdjustments = computed(() => selectedEmployee.value?.adjustments || [])
   const hasFilters = computed(() => branchId.value != null || salespersonId.value != null || period.value !== 'month' || month.value !== `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`)
 
-  function formatMoney (cents) {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format((Number(cents) || 0) / 100)
-  }
   function formatDate (value) {
     const date = new Date(value)
     return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString()
@@ -668,7 +666,7 @@
     const tables = performanceTables({
       ranking: rankedRows.value,
       score: scorePeople.value.map(p => ({ ...p, branchName: branchName(p.branchId) })),
-      money: formatMoney,
+      money: formatUSD,
     })
     const sheet = performanceSheet({
       title: t('Salesperson performance'),

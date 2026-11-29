@@ -3,6 +3,16 @@
 One entry per bug fixed in kashi, newest first: what went wrong, why, and
 what changed. Add an entry in the same commit as the fix.
 
+## 2026-11-29: Salesperson performance showed amounts as "9 603,19 $US"
+
+**Symptom:** in a browser set to French, salesperson performance wrote every
+amount as "9 603,19 $US". Stock health and the home page did the same.
+
+**Cause:** those three pages formatted dollars in the browser's own locale.
+
+**Fix:** they use `formatUSD` (`ui/src/utils/money.js`), always "$9,603.19".
+Test: `ui/src/pages/salesperson-performance.test.js`.
+
 ## 2026-11-19: A salesperson showed twice in the reports, once with only returns
 
 **Symptom:** the salesperson ranking listed "Ahmad Robaie" twice: once with
