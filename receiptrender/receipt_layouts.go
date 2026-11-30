@@ -14,7 +14,7 @@ import (
 // subtotal and the total discount (the totals block prints both).
 
 // itemAmounts returns the line's gross, its discount, and the net total.
-func itemAmounts(item invoiceItem) (gross, discount, net float64) {
+func ItemAmounts(item InvoiceItem) (gross, discount, net float64) {
 	gross = item.Qty * item.Price
 	discount = gross * item.Discount / 100
 	if item.DealDiscount != 0 {
@@ -36,7 +36,7 @@ func qtyText(q float64) string { return fmt.Sprintf("%.0f", q) }
 // itemCodeText is the code a receipt prints under an item's name, so staff
 // can tell apart two products that share a name: the item's own code, or
 // its barcode when it has no code.
-func itemCodeText(item invoiceItem) string {
+func itemCodeText(item InvoiceItem) string {
 	if code := strings.TrimSpace(item.Code); code != "" {
 		return code
 	}
@@ -47,10 +47,10 @@ func itemCodeText(item invoiceItem) string {
 // name: only when the design's "Code" item setting is on (itemsAsPrinted);
 // off by default. The Supermarket "With codes" layout, which is about codes,
 // always shows itemCodeText.
-func itemCodeUnderName(item invoiceItem) string { return item.PrintCode }
+func itemCodeUnderName(item InvoiceItem) string { return item.PrintCode }
 
 // variantText joins an item's colour and size ("Navy · M"), or "".
-func variantText(item invoiceItem) string {
+func variantText(item InvoiceItem) string {
 	var parts []string
 	for _, part := range []string{item.Color, item.Size} {
 		part = strings.TrimSpace(part)
@@ -77,9 +77,9 @@ type gridConfig struct {
 	midIsPrice bool
 	midHeader  string
 	midSample  string
-	mid        func(item invoiceItem, discount float64) string
+	mid        func(item InvoiceItem, discount float64) string
 	// subline is printed under an item (classic B's discount line); "" skips.
-	subline  func(item invoiceItem, discount float64) string
+	subline  func(item InvoiceItem, discount float64) string
 	nameRole fontRole
 	numRole  fontRole
 	sumRole  fontRole
@@ -137,7 +137,7 @@ func (c *receiptCanvas) drawGrid(y int, cfg gridConfig) (int, float64, float64) 
 
 	var subtotal, discountTotal float64
 	for _, item := range c.data.Items {
-		gross, discount, net := itemAmounts(item)
+		gross, discount, net := ItemAmounts(item)
 		subtotal += gross
 		discountTotal += discount
 		lines := c.wrapText(item.Name, cfg.size, cfg.nameRole, nameW, nameW)
@@ -164,7 +164,7 @@ func (c *receiptCanvas) drawGrid(y int, cfg gridConfig) (int, float64, float64) 
 		subline := cfg.subline
 		if narrow {
 			// what the hidden middle column carried
-			subline = func(item invoiceItem, discount float64) string {
+			subline = func(item InvoiceItem, discount float64) string {
 				text := ""
 				if cfg.midIsPrice {
 					text = "@ " + dollars(item.Price)
@@ -191,7 +191,7 @@ func (c *receiptCanvas) drawGrid(y int, cfg gridConfig) (int, float64, float64) 
 	return y, subtotal, discountTotal
 }
 
-func discountOrDash(item invoiceItem, _ float64) string {
+func discountOrDash(item InvoiceItem, _ float64) string {
 	if item.Discount > 0 {
 		return percent(item.Discount)
 	}
@@ -208,8 +208,8 @@ func drawClassicColumns(c *receiptCanvas, y int) (int, float64, float64) {
 func drawClassicPriceColumns(c *receiptCanvas, y int) (int, float64, float64) {
 	return c.drawGrid(y, gridConfig{
 		midHeader: "PRICE", midIsPrice: true, midSample: "$000.00",
-		mid: func(item invoiceItem, _ float64) string { return dollars(item.Price) },
-		subline: func(item invoiceItem, discount float64) string {
+		mid: func(item InvoiceItem, _ float64) string { return dollars(item.Price) },
+		subline: func(item InvoiceItem, discount float64) string {
 			if item.Discount > 0 {
 				return fmt.Sprintf("-%.0f%% (-$%.2f)", item.Discount, discount)
 			}
@@ -226,7 +226,7 @@ func drawClassicDetailed(c *receiptCanvas, y int) (int, float64, float64) {
 	y = c.ruleLine(y+6) + 10
 	var subtotal, discountTotal float64
 	for _, item := range c.data.Items {
-		gross, discount, net := itemAmounts(item)
+		gross, discount, net := ItemAmounts(item)
 		subtotal += gross
 		discountTotal += discount
 		y, _ = c.itemRow(y, item.Name, netText(item, net), 11)
@@ -339,7 +339,7 @@ func drawSupermarketRegister(c *receiptCanvas, y int) (int, float64, float64) {
 	y = t.rule(y + 2)
 	var subtotal, discountTotal float64
 	for _, item := range c.data.Items {
-		gross, discount, net := itemAmounts(item)
+		gross, discount, net := ItemAmounts(item)
 		subtotal += gross
 		discountTotal += discount
 		lines := wrapColumns(strings.ToUpper(item.Name), t.cols-amtW-1)
@@ -376,7 +376,7 @@ func drawSupermarketQuantity(c *receiptCanvas, y int) (int, float64, float64) {
 	y = t.rule(y + 2)
 	var subtotal, discountTotal float64
 	for _, item := range c.data.Items {
-		gross, discount, net := itemAmounts(item)
+		gross, discount, net := ItemAmounts(item)
 		subtotal += gross
 		discountTotal += discount
 		lines := wrapColumns(strings.ToUpper(item.Name), t.cols-qtyW-1-amtW-1)
@@ -412,7 +412,7 @@ func drawSupermarketCodes(c *receiptCanvas, y int) (int, float64, float64) {
 	y = t.rule(y + 2)
 	var subtotal, discountTotal float64
 	for _, item := range c.data.Items {
-		gross, discount, net := itemAmounts(item)
+		gross, discount, net := ItemAmounts(item)
 		subtotal += gross
 		discountTotal += discount
 		lines := wrapColumns(strings.ToUpper(item.Name), t.cols-amtW-1)
@@ -448,7 +448,7 @@ func drawTypewriterTape(c *receiptCanvas, y int) (int, float64, float64) {
 	nameW := priceEnd - priceW - nameStart
 	var subtotal, discountTotal float64
 	for _, item := range c.data.Items {
-		gross, discount, net := itemAmounts(item)
+		gross, discount, net := ItemAmounts(item)
 		subtotal += gross
 		discountTotal += discount
 		lines := wrapColumns(strings.ToUpper(item.Name), nameW)
@@ -482,7 +482,7 @@ func drawTypewriterItemized(c *receiptCanvas, y int) (int, float64, float64) {
 	y = t.rule(y + 2)
 	var subtotal, discountTotal float64
 	for _, item := range c.data.Items {
-		gross, discount, net := itemAmounts(item)
+		gross, discount, net := ItemAmounts(item)
 		subtotal += gross
 		discountTotal += discount
 		lines := wrapColumns(strings.ToUpper(item.Name), t.cols-amtW-1)
@@ -514,7 +514,7 @@ func drawTypewriterItemized(c *receiptCanvas, y int) (int, float64, float64) {
 func drawBoutiqueCentered(c *receiptCanvas, y int) (int, float64, float64) {
 	var subtotal, discountTotal float64
 	for i, item := range c.data.Items {
-		gross, discount, net := itemAmounts(item)
+		gross, discount, net := ItemAmounts(item)
 		subtotal += gross
 		discountTotal += discount
 		for _, line := range c.wrapText(item.Name, 14, roleName, c.contentW, c.contentW) {
@@ -554,7 +554,7 @@ func drawBoutiqueLedger(c *receiptCanvas, y int) (int, float64, float64) {
 	right := c.margin + c.contentW
 	var subtotal, discountTotal float64
 	for _, item := range c.data.Items {
-		gross, discount, net := itemAmounts(item)
+		gross, discount, net := ItemAmounts(item)
 		subtotal += gross
 		discountTotal += discount
 		amount := netText(item, net)
@@ -597,7 +597,7 @@ func drawModernClean(c *receiptCanvas, y int) (int, float64, float64) {
 	right := c.margin + c.contentW
 	var subtotal, discountTotal float64
 	for _, item := range c.data.Items {
-		gross, discount, net := itemAmounts(item)
+		gross, discount, net := ItemAmounts(item)
 		subtotal += gross
 		discountTotal += discount
 		amount := netText(item, net)
@@ -657,7 +657,7 @@ func drawBistroMenu(c *receiptCanvas, y int) (int, float64, float64) {
 	right := c.margin + c.contentW
 	var subtotal, discountTotal float64
 	for _, item := range c.data.Items {
-		gross, discount, net := itemAmounts(item)
+		gross, discount, net := ItemAmounts(item)
 		subtotal += gross
 		discountTotal += discount
 		amount := netText(item, net)
@@ -701,7 +701,7 @@ func drawBistroQuantity(c *receiptCanvas, y int) (int, float64, float64) {
 	qtyColW, _ := c.measureRole("00 ×", 11, roleBodyBold)
 	nameX := c.margin + qtyColW + 10
 	for _, item := range c.data.Items {
-		gross, discount, net := itemAmounts(item)
+		gross, discount, net := ItemAmounts(item)
 		subtotal += gross
 		discountTotal += discount
 		amount := netText(item, net)
@@ -741,7 +741,7 @@ func drawBistroQuantity(c *receiptCanvas, y int) (int, float64, float64) {
 // it with what it cost and the deal that made it free, instead of $0.00.
 
 // netText is a line's amount as it prints: FREE for a free unit.
-func netText(item invoiceItem, net float64) string {
+func netText(item InvoiceItem, net float64) string {
 	if item.Free && net <= 0.005 {
 		return "FREE"
 	}
@@ -749,7 +749,7 @@ func netText(item invoiceItem, net float64) string {
 }
 
 // tapeNet is netText on a register tape.
-func tapeNet(item invoiceItem, net float64) string {
+func tapeNet(item InvoiceItem, net float64) string {
 	if item.Free && net <= 0.005 {
 		return "FREE"
 	}
@@ -760,11 +760,11 @@ func tapeNet(item invoiceItem, net float64) string {
 // what it was and what it is now ("Was $50.00, now $45.00"), and for a free
 // unit "Was $20.00, now free (100% off, Buy 2 get 1)"; "" for a line paid in
 // full.
-func priceNoteText(item invoiceItem) string {
+func priceNoteText(item InvoiceItem) string {
 	if item.NoPriceNote {
 		return ""
 	}
-	gross, _, net := itemAmounts(item)
+	gross, _, net := ItemAmounts(item)
 	if gross <= 0 || net >= gross-0.005 {
 		return ""
 	}
@@ -780,7 +780,7 @@ func priceNoteText(item invoiceItem) string {
 }
 
 // priceNote draws priceNoteText at x, wrapped to the paper, then gap.
-func (c *receiptCanvas) priceNote(y int, item invoiceItem, x int, size float64, gap int) int {
+func (c *receiptCanvas) priceNote(y int, item InvoiceItem, x int, size float64, gap int) int {
 	note := priceNoteText(item)
 	if note == "" {
 		return y
@@ -793,7 +793,7 @@ func (c *receiptCanvas) priceNote(y int, item invoiceItem, x int, size float64, 
 }
 
 // priceNote on a register tape, from col, wrapped to the tape.
-func (t tape) priceNote(y, col int, item invoiceItem) int {
+func (t tape) priceNote(y, col int, item InvoiceItem) int {
 	note := priceNoteText(item)
 	if note == "" {
 		return y

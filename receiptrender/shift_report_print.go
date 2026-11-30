@@ -7,7 +7,7 @@ import (
 	"strings"
 )
 
-type shiftReportData struct {
+type ShiftReportData struct {
 	ShiftID         int64
 	Cashier         string
 	Register        string
@@ -29,8 +29,8 @@ type shiftReportData struct {
 	CountedTotal    int64
 	CountedCoupon   int64
 	OnAccount       int64
-	Payments        []receiptPayment
-	Spend           []shiftSpendLine
+	Payments        []ReceiptPayment
+	Spend           []ShiftSpendLine
 	// SpendUSD is Spend converted to USD cents; NET TOTAL is CountedTotal
 	// (collected, so on-account is already out) minus it.
 	SpendUSD        int64
@@ -38,7 +38,7 @@ type shiftReportData struct {
 	PaidOutUSD      int64
 	ExpectedUSD     int64
 	CountedUSD      int64
-	USDBillCounts   []shiftDenominationCount
+	USDBillCounts   []ShiftDenominationCount
 	OpeningFloatLBP int64
 	PaidOutLBP      int64
 	ExpectedLBP     int64
@@ -57,7 +57,7 @@ type shiftReportData struct {
 	UppercaseHeader bool
 }
 
-type shiftDenominationCount struct {
+type ShiftDenominationCount struct {
 	Denomination int64
 	Count        int64
 }
@@ -93,7 +93,7 @@ func (c *receiptCanvas) drawShiftReport() (int, error) {
 	y = c.rule(y) + 10
 
 	for _, line := range []string{
-		"Cashier: " + fallbackReceiptValue(report.Cashier, "Not specified"),
+		"Cashier: " + FallbackReceiptValue(report.Cashier, "Not specified"),
 		"Opened: " + report.OpenedAt,
 		"Closed: " + report.ClosedAt,
 	} {
@@ -102,12 +102,12 @@ func (c *receiptCanvas) drawShiftReport() (int, error) {
 	}
 
 	y = c.reportSection(y, "SALES SUMMARY")
-	y = c.reportRow(y, "First Invoice", fallbackReceiptValue(report.FirstInvoice, "-"), false)
-	y = c.reportRow(y, "Last Invoice", fallbackReceiptValue(report.LastInvoice, "-"), false)
+	y = c.reportRow(y, "First Invoice", FallbackReceiptValue(report.FirstInvoice, "-"), false)
+	y = c.reportRow(y, "Last Invoice", FallbackReceiptValue(report.LastInvoice, "-"), false)
 	y += 5
-	y = c.reportRow(y, "Transactions", formatInt(report.Transactions), false)
-	y = c.reportRow(y, "Items Sold", formatInt(report.ItemsSold), false)
-	y = c.reportRow(y, "Returns", formatInt(report.Returns), false)
+	y = c.reportRow(y, "Transactions", FormatInt(report.Transactions), false)
+	y = c.reportRow(y, "Items Sold", FormatInt(report.ItemsSold), false)
+	y = c.reportRow(y, "Returns", FormatInt(report.Returns), false)
 	y += 5
 	y = c.reportRow(y, "Gross Sales", formatShiftUSD(report.GrossSales), false)
 	y = c.reportRow(y, "Discounts", formatShiftUSD(-report.Discounts), false)
@@ -129,7 +129,7 @@ func (c *receiptCanvas) drawShiftReport() (int, error) {
 
 	y = c.reportSection(y, "PAYMENT DETAILS")
 	for _, payment := range report.Payments {
-		label := "Received - " + fallbackReceiptValue(payment.AccountName, "Cash")
+		label := "Received - " + FallbackReceiptValue(payment.AccountName, "Cash")
 		if strings.EqualFold(strings.TrimSpace(payment.AccountName), "On Account") {
 			label = "ON ACCOUNT (NOT COLLECTED)"
 		} else if strings.EqualFold(strings.TrimSpace(payment.AccountName), "On Coupon") {
@@ -156,7 +156,7 @@ func (c *receiptCanvas) drawShiftReport() (int, error) {
 		y, _ = c.twoCol(y, "COUPON (AUTO-COUNTED)", formatShiftUSD(report.CountedCoupon), c.data.BodySize, true)
 		y += 8
 	}
-	y, _ = c.twoCol(y, "DIFFERENCE", formatSignedShiftUSD(report.CountedTotal-report.TotalPayments), c.data.BodySize, true)
+	y, _ = c.twoCol(y, "DIFFERENCE", FormatSignedShiftUSD(report.CountedTotal-report.TotalPayments), c.data.BodySize, true)
 	y += 8
 	if report.OnAccount > 0 {
 		y, _ = c.twoCol(y, "ON ACCOUNT", formatShiftUSD(report.OnAccount), c.data.BodySize, true)
@@ -192,7 +192,7 @@ func (c *receiptCanvas) drawShiftReport() (int, error) {
 		y, _ = c.left(y, "USD", c.data.BodySize-1, true)
 		y += 7
 		for _, bill := range report.USDBillCounts {
-			label := fmt.Sprintf("$%d x %s", bill.Denomination, formatInt(bill.Count))
+			label := fmt.Sprintf("$%d x %s", bill.Denomination, FormatInt(bill.Count))
 			value := formatShiftUSD(bill.Denomination * bill.Count * 100)
 			y = c.reportRow(y, label, value, false)
 		}
@@ -207,7 +207,7 @@ func (c *receiptCanvas) drawShiftReport() (int, error) {
 		}
 		y = c.reportRow(y, "Expected", formatShiftUSD(report.ExpectedUSD), false)
 		y = c.reportRow(y, "Counted", formatShiftUSD(report.CountedUSD), false)
-		y = c.reportRow(y, "Difference", formatSignedShiftUSD(report.CountedUSD-report.ExpectedUSD), true)
+		y = c.reportRow(y, "Difference", FormatSignedShiftUSD(report.CountedUSD-report.ExpectedUSD), true)
 	}
 	y += 7
 	if report.ExpectedLBP == 0 && report.CountedLBP == 0 && report.OpeningFloatLBP == 0 && report.PaidOutLBP == 0 {
@@ -223,7 +223,7 @@ func (c *receiptCanvas) drawShiftReport() (int, error) {
 		}
 		y = c.reportRow(y, "Expected", formatShiftLBP(report.ExpectedLBP), false)
 		y = c.reportRow(y, "Counted", formatShiftLBP(report.CountedLBP), false)
-		y = c.reportRow(y, "Difference", formatSignedShiftLBP(report.CountedLBP-report.ExpectedLBP), true)
+		y = c.reportRow(y, "Difference", FormatSignedShiftLBP(report.CountedLBP-report.ExpectedLBP), true)
 	}
 	y += 7
 	y = c.reportUSDCount(y, "VISA", report.ExpectedVisa, report.CountedVisa)
@@ -251,7 +251,7 @@ func (c *receiptCanvas) reportUSDCount(y int, title string, expected, counted in
 	y += 7
 	y = c.reportRow(y, "Expected", formatShiftUSD(expected), false)
 	y = c.reportRow(y, "Counted", formatShiftUSD(counted), false)
-	return c.reportRow(y, "Difference", formatSignedShiftUSD(counted-expected), true)
+	return c.reportRow(y, "Difference", FormatSignedShiftUSD(counted-expected), true)
 }
 
 func (c *receiptCanvas) reportSection(y int, title string) int {
@@ -272,7 +272,7 @@ func formatShiftUSD(cents int64) string {
 	return "$" + fmt.Sprintf("%.2f", float64(cents)/100)
 }
 
-func formatSignedShiftUSD(cents int64) string {
+func FormatSignedShiftUSD(cents int64) string {
 	if cents > 0 {
 		return "+" + formatShiftUSD(cents)
 	}
@@ -292,10 +292,10 @@ func formatShiftSpendAmount(amount int64, currencyCode string) string {
 }
 
 func formatShiftLBP(amount int64) string {
-	return formatInt(amount) + " LBP"
+	return FormatInt(amount) + " LBP"
 }
 
-func formatSignedShiftLBP(amount int64) string {
+func FormatSignedShiftLBP(amount int64) string {
 	if amount > 0 {
 		return "+" + formatShiftLBP(amount)
 	}

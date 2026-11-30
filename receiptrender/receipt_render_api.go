@@ -99,7 +99,7 @@ type DesignerPreview struct {
 
 // RenderDesignerPreview draws the sample receipt for a branch with a design.
 func RenderDesignerPreview(in DesignerInput) (DesignerPreview, error) {
-	base := printReceiptData{
+	base := PrintReceiptData{
 		StoreName: in.Shop.StoreName, Branch: in.Shop.Branch, BranchPhone: in.Shop.Phone, Website: in.Shop.Website,
 		ReturnPolicy: in.Shop.ReturnPolicy, SocialPlatforms: in.Shop.SocialPlatforms, SocialHandles: in.Shop.SocialHandles,
 		Font: in.Shop.Font, BodyFont: in.Shop.BodyFont, TitleSize: in.Shop.TitleSize, BodySize: in.Shop.BodySize,
@@ -121,18 +121,18 @@ func RenderDesignerPreview(in DesignerInput) (DesignerPreview, error) {
 		base.Font = "Belleza"
 	}
 	base = sampleSocials(base)
-	base.Texts = normalizeReceiptTexts(parseReceiptTexts(in.Texts))
-	data := receiptPreviewData(base, in.Mode)
+	base.Texts = NormalizeReceiptTexts(ParseReceiptTexts(in.Texts))
+	data := ReceiptPreviewData(base, in.Mode)
 	if data.ReferralCode != "" {
 		percent := in.ReferralPercent
 		if percent <= 0 {
-			percent = sampleReferralPercent
+			percent = SampleReferralPercent
 		}
 		data.Texts.ReferralRewardTo = in.ReferralRewardTo
-		if data.Texts.hidden(receiptSectionReferral) {
+		if data.Texts.Hidden(ReceiptSectionReferral) {
 			data.ReferralCode, data.ReferralNote = "", ""
 		} else {
-			data.ReferralNote = data.Texts.referralNote(percent)
+			data.ReferralNote = data.Texts.ReferralNoteText(percent)
 		}
 	}
 	if in.Deal != nil && data.GrandTotalCents > 0 {
@@ -147,7 +147,7 @@ func RenderDesignerPreview(in DesignerInput) (DesignerPreview, error) {
 }
 
 // designerMarks is one band per part: from its first line to its last.
-func designerMarks(marks []receiptMark) []DesignerMark {
+func designerMarks(marks []ReceiptMark) []DesignerMark {
 	var out []DesignerMark
 	index := map[string]int{}
 	for _, m := range marks {
@@ -166,7 +166,7 @@ func designerMarks(marks []receiptMark) []DesignerMark {
 }
 
 // designerLines are the lines whose words can be changed, in print order.
-func designerLines(marks []receiptMark) []DesignerLine {
+func designerLines(marks []ReceiptMark) []DesignerLine {
 	aligns := map[int]string{1: "left", 2: "center", 3: "right"}
 	var out []DesignerLine
 	for _, m := range marks {
@@ -199,9 +199,9 @@ func DesignerCatalog() map[string]any {
 		formats = append(formats, dateFormat{f.Key, f.Label})
 	}
 	return map[string]any{
-		"themes":         receiptThemeCatalog(),
-		"default_theme":  defaultReceiptTheme,
-		"default_layout": defaultReceiptLayout,
+		"themes":         ReceiptThemeCatalog(),
+		"default_theme":  DefaultReceiptTheme,
+		"default_layout": DefaultReceiptLayout,
 		"modes":          receiptPreviewModes,
 		"groups":         receiptGroups,
 		"elements":       receiptElements,
@@ -216,7 +216,7 @@ func DesignerCatalog() map[string]any {
 		"footer_order":   receiptFooterOrder,
 		"size_min":       receiptElementMinSize,
 		"size_max":       receiptElementMaxSize,
-		"max_length":     receiptTextMaxLen,
+		"max_length":     ReceiptTextMaxLen,
 	}
 }
 
@@ -226,11 +226,11 @@ func NormalizeReceiptTextsJSON(raw string) string {
 	if strings.TrimSpace(raw) == "" {
 		return ""
 	}
-	var t receiptTexts
+	var t ReceiptTexts
 	if json.Unmarshal([]byte(raw), &t) != nil {
 		return ""
 	}
-	b, err := json.Marshal(normalizeReceiptTexts(t))
+	b, err := json.Marshal(NormalizeReceiptTexts(t))
 	if err != nil || string(b) == "{}" {
 		return ""
 	}
@@ -247,7 +247,7 @@ func pngDims(data []byte) (int, int) {
 
 // renderDesignerPNG draws a preview with fast compression: it's drawn again
 // on every change, and the best compression was a third of its time.
-func renderDesignerPNG(data printReceiptData, theme, layout string) ([]byte, []receiptMark, error) {
+func renderDesignerPNG(data PrintReceiptData, theme, layout string) ([]byte, []ReceiptMark, error) {
 	data.Theme, data.Layout = theme, layout
 	// The sample's date, given with the receipt: central draws previews for
 	// several people at once, so nothing global is changed.
@@ -262,7 +262,7 @@ func renderDesignerPNG(data printReceiptData, theme, layout string) ([]byte, []r
 
 // applyDesignerDeal takes a deal off the sample sale, as the till does an
 // invoice discount: a row of its own, the total and the cash paid lowered.
-func applyDesignerDeal(data *printReceiptData, d DesignerDeal) {
+func applyDesignerDeal(data *PrintReceiptData, d DesignerDeal) {
 	total := data.GrandTotalCents
 	var cents int64
 	if d.Kind == "amount" {
@@ -274,7 +274,7 @@ func applyDesignerDeal(data *printReceiptData, d DesignerDeal) {
 	if cents == 0 {
 		return
 	}
-	data.InvoiceDiscount = invoiceDiscount{Name: d.Name, Cents: cents}
+	data.InvoiceDiscount = InvoiceDiscount{Name: d.Name, Cents: cents}
 	data.GrandTotalCents = total - cents
 	var change int64
 	for _, p := range data.Payments {

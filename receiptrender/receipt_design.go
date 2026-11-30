@@ -24,7 +24,7 @@ func measureFace(face font.Face, s string) int { return font.MeasureString(face,
 // Empty is the default for each, so a till with nothing set prints as before.
 
 // receiptElement is how one line of the receipt is changed.
-type receiptElement struct {
+type ReceiptElement struct {
 	// Text replaces the line's words ({percent} and {currency} are filled in
 	// where the line has them). Empty keeps the default.
 	Text string `json:"text,omitempty"`
@@ -99,7 +99,7 @@ var receiptGroups = []receiptGroupInfo{
 	{Key: "totals", Label: "Totals"},
 	{Key: "payments", Label: "Payment details", Section: receiptSectionPayments},
 	{Key: "policy", Label: "Exchange policy", Section: receiptSectionPolicy},
-	{Key: "referral", Label: "Referral code", Section: receiptSectionReferral},
+	{Key: "referral", Label: "Referral code", Section: ReceiptSectionReferral},
 	{Key: "socials", Label: "Socials", Section: receiptSectionSocials},
 	{Key: "thanks", Label: "Thank-you line", Section: receiptSectionThanks},
 }
@@ -193,7 +193,7 @@ func receiptGroupOf(key string) string {
 
 // The older per-part wording (receiptTexts' own fields) still counts, under
 // the element it now is.
-func (t receiptTexts) element(key string) receiptElement {
+func (t ReceiptTexts) element(key string) ReceiptElement {
 	e := t.Elements[key]
 	// The part's own settings fill what the line leaves unset.
 	if g, ok := t.Groups[receiptGroupOf(key)]; ok {
@@ -288,7 +288,7 @@ func applyCaseRun(s, c string) string {
 }
 
 // word is what an element prints: its own words or def, in its capitals.
-func (t receiptTexts) word(key, def string) string {
+func (t ReceiptTexts) word(key, def string) string {
 	e := t.element(key)
 	text := def
 	if e.Text != "" {
@@ -297,12 +297,12 @@ func (t receiptTexts) word(key, def string) string {
 	return applyReceiptCase(text, e.Case)
 }
 
-func (t receiptTexts) elementHidden(key string) bool {
+func (t ReceiptTexts) elementHidden(key string) bool {
 	return t.element(key).Hide
 }
 
 // dateLayout is the Go layout of the chosen date format.
-func (t receiptTexts) dateLayout() string {
+func (t ReceiptTexts) dateLayout() string {
 	for _, f := range receiptDateFormats {
 		if f.Key == t.DateFormat {
 			return f.Layout
@@ -313,14 +313,14 @@ func (t receiptTexts) dateLayout() string {
 
 // normalizeReceiptElements keeps the elements the till knows, each change
 // within what that element allows; an element with nothing left is dropped.
-func normalizeReceiptElements(in map[string]receiptElement, clean func(string) string) map[string]receiptElement {
-	out := map[string]receiptElement{}
+func normalizeReceiptElements(in map[string]ReceiptElement, clean func(string) string) map[string]ReceiptElement {
+	out := map[string]ReceiptElement{}
 	for key, e := range in {
 		info, ok := receiptElementByKey(key)
 		if !ok {
 			continue
 		}
-		var n receiptElement
+		var n ReceiptElement
 		if info.Can&canText != 0 {
 			n.Text = clean(e.Text)
 		}
@@ -361,7 +361,7 @@ func normalizeReceiptElements(in map[string]receiptElement, clean func(string) s
 			d := *e.Dark
 			n.Dark = &d
 		}
-		if n != (receiptElement{}) {
+		if n != (ReceiptElement{}) {
 			out[key] = n
 		}
 	}
@@ -408,7 +408,7 @@ func (c *receiptCanvas) line(y int, key, value string, size float64, bold, title
 	lang, arAlign := c.data.Texts.arabicLang(key, align)
 	ar := ""
 	if lang != "" {
-		ar = c.data.Texts.arabicWords(key, value)
+		ar = c.data.Texts.ArabicWords(key, value)
 	}
 	if lang == receiptLangArabic && ar != "" {
 		top := y
@@ -455,7 +455,7 @@ func (c *receiptCanvas) lineWrapped(y int, key, value string, size float64, bold
 	lang, arAlign := c.data.Texts.arabicLang(key, align)
 	ar := ""
 	if lang != "" {
-		ar = c.data.Texts.arabicWords(key, value)
+		ar = c.data.Texts.ArabicWords(key, value)
 	}
 	if lang == receiptLangArabic && ar != "" {
 		top := y
@@ -522,14 +522,14 @@ func (c *receiptCanvas) wrappedAligned(y int, value string, size float64, bold b
 // markElement records where an element's line is, under its group.
 func (c *receiptCanvas) markElement(key string, top, bottom int) {
 	if group := receiptGroupOf(key); group != "" && bottom > top {
-		c.marks = append(c.marks, receiptMark{Kind: "group", Part: group, Top: top, Bottom: bottom})
+		c.marks = append(c.marks, ReceiptMark{Kind: "group", Part: group, Top: top, Bottom: bottom})
 	}
 }
 
 // markGroup records a part of the receipt the designer opens as one.
 func (c *receiptCanvas) markGroup(group string, top, bottom int) {
 	if bottom > top {
-		c.marks = append(c.marks, receiptMark{Kind: "group", Part: group, Top: top, Bottom: bottom})
+		c.marks = append(c.marks, ReceiptMark{Kind: "group", Part: group, Top: top, Bottom: bottom})
 	}
 }
 
@@ -559,7 +559,7 @@ func (c *receiptCanvas) gridMidHeader(cfg gridConfig) string {
 // extraHeight is room, in pixels, a design may add to the receipt: its own
 // words (a long one wraps) and lines made bigger. An over-estimate, since
 // the canvas is cut to what was drawn.
-func (t receiptTexts) extraHeight() int {
+func (t ReceiptTexts) extraHeight() int {
 	extra := 320 * len(t.Banners)
 	for _, g := range t.Groups {
 		if g.Lang != "" {
@@ -589,8 +589,8 @@ func (c *receiptCanvas) now() time.Time {
 }
 
 // normalizeReceiptGroups keeps a part's capitals, size, weight and alignment.
-func normalizeReceiptGroups(in map[string]receiptElement) map[string]receiptElement {
-	out := map[string]receiptElement{}
+func normalizeReceiptGroups(in map[string]ReceiptElement) map[string]ReceiptElement {
+	out := map[string]ReceiptElement{}
 	for key, g := range in {
 		known := false
 		for _, info := range receiptGroups {
@@ -599,7 +599,7 @@ func normalizeReceiptGroups(in map[string]receiptElement) map[string]receiptElem
 		if !known {
 			continue
 		}
-		var n receiptElement
+		var n ReceiptElement
 		if g.Case == "upper" || g.Case == "lower" || g.Case == "title" {
 			n.Case = g.Case
 		}
@@ -617,7 +617,7 @@ func normalizeReceiptGroups(in map[string]receiptElement) map[string]receiptElem
 			d := *g.Dark
 			n.Dark = &d
 		}
-		if n != (receiptElement{}) {
+		if n != (ReceiptElement{}) {
 			out[key] = n
 		}
 	}
@@ -628,7 +628,7 @@ func normalizeReceiptGroups(in map[string]receiptElement) map[string]receiptElem
 }
 
 // The parts under the totals, in their default order; Order rearranges them.
-var receiptFooterOrder = []string{receiptSectionPayments, receiptSectionPolicy, receiptSectionReferral, receiptSectionSocials, receiptSectionThanks}
+var receiptFooterOrder = []string{receiptSectionPayments, receiptSectionPolicy, ReceiptSectionReferral, receiptSectionSocials, receiptSectionThanks}
 
 // normalizeReceiptOrder keeps the known footer parts, once each, and nil
 // when that is the default order.
@@ -651,7 +651,7 @@ func normalizeReceiptOrder(in []string) []string {
 }
 
 // footerOrder is the order the footer parts print in.
-func (t receiptTexts) footerOrder() []string {
+func (t ReceiptTexts) footerOrder() []string {
 	if order := normalizeReceiptOrder(t.Order); order != nil {
 		return order
 	}
@@ -668,7 +668,7 @@ func (c *receiptCanvas) row(y int, key, word, label, amount string, size float64
 	lang, _ := c.data.Texts.arabicLang(key, "left")
 	ar := ""
 	if lang != "" {
-		ar = c.data.Texts.arabicWords(key, label)
+		ar = c.data.Texts.ArabicWords(key, label)
 	}
 	if lang == receiptLangArabic && ar != "" {
 		// Mirrored: the amount on the left, the Arabic words on the right.
@@ -697,7 +697,7 @@ func (c *receiptCanvas) dealRows(y int, label, amount string) int {
 	if err != nil {
 		return c.row(y, "invoice_discount", label, label, amount, 10, false)
 	}
-	lines := splitDealWords(label, func(s string) bool {
+	lines := SplitDealWords(label, func(s string) bool {
 		w, err := c.measure(s, size, bold, false)
 		return err == nil && w+amountW+16 <= c.contentW
 	})
@@ -723,7 +723,7 @@ func (c *receiptCanvas) markLine(key, text string, top, bottom int, size float64
 	if f, ok := receiptFontByKey(c.fontKey); ok {
 		scale = f.Scale
 	}
-	c.marks = append(c.marks, receiptMark{
+	c.marks = append(c.marks, ReceiptMark{
 		Kind: "line", Part: key, Top: top, Bottom: bottom, Text: text,
 		SizePx: size * scale * 2.6, Left: alignCode(align),
 		Font: c.lastFont, Bold: c.lastBold,
@@ -785,7 +785,7 @@ func (c *receiptCanvas) markPendingWord(value string, x, top, bottom int, size f
 		if f, ok := receiptFontByKey(c.fontKey); ok {
 			scale = f.Scale
 		}
-		c.marks = append(c.marks, receiptMark{
+		c.marks = append(c.marks, ReceiptMark{
 			Kind: "line", Part: p.key, Top: top, Bottom: bottom, Text: p.word,
 			SizePx: size * scale * 2.6, Left: alignCode("left"), X0: x, X1: x + width,
 			Font: c.lastFont, Bold: c.lastBold,
@@ -805,7 +805,7 @@ func (c *receiptCanvas) markPendingWord(value string, x, top, bottom int, size f
 // (fits says whether a line fits beside the amount): deals that added up are
 // joined with " + ", and each line holds as many as fit, ending on " +". One
 // line, as it was, when they fit or there is nothing to break.
-func splitDealWords(words string, fits func(string) bool) []string {
+func SplitDealWords(words string, fits func(string) bool) []string {
 	if fits(words) || !strings.Contains(words, " + ") {
 		return []string{words}
 	}
@@ -825,9 +825,9 @@ func splitDealWords(words string, fits func(string) bool) []string {
 
 // invoiceDiscountWords is the deal's line label in the branch's words;
 // {name} is the deal's own name ("Students 15%").
-func (t receiptTexts) invoiceDiscountWords(d invoiceDiscount) string {
+func (t ReceiptTexts) invoiceDiscountWords(d InvoiceDiscount) string {
 	e := t.element("invoice_discount")
-	text := strings.ReplaceAll(orDefault(e.Text, "{name}"), "{name}", invoiceDiscountLabel(d))
+	text := strings.ReplaceAll(OrDefault(e.Text, "{name}"), "{name}", invoiceDiscountLabel(d))
 	return applyReceiptCase(text, e.Case)
 }
 
@@ -840,17 +840,17 @@ const freeTag = " (FREE)"
 // of name, colour and size, code and the before-and-after line each row
 // shows. A row whose name is left out shows its code in its place when the
 // code is on, so it still says what was bought.
-func (c *receiptCanvas) itemsAsPrinted(items []invoiceItem) []invoiceItem {
+func (c *receiptCanvas) itemsAsPrinted(items []InvoiceItem) []InvoiceItem {
 	return itemsAsPrinted(c.data.Texts, items)
 }
 
-func itemsAsPrinted(t receiptTexts, items []invoiceItem) []invoiceItem {
+func itemsAsPrinted(t ReceiptTexts, items []InvoiceItem) []InvoiceItem {
 	free := t.element("deal_free")
 	hideName := t.elementHidden("item_name")
 	hideVariant := t.elementHidden("item_variant")
 	showCode := t.element("item_code").Show
 	hideNote := t.elementHidden("item_price_note")
-	out := make([]invoiceItem, len(items))
+	out := make([]InvoiceItem, len(items))
 	for i, item := range items {
 		tagged := item.Free && strings.HasSuffix(item.Name, freeTag)
 		name := strings.TrimSuffix(item.Name, freeTag)
@@ -887,7 +887,7 @@ func itemsAsPrinted(t receiptTexts, items []invoiceItem) []invoiceItem {
 var darkByDefault = map[string]bool{"referral_title": true}
 
 // elementDark says whether a line prints white on black.
-func (t receiptTexts) elementDark(key string) bool {
+func (t ReceiptTexts) elementDark(key string) bool {
 	if e := t.element(key); e.Dark != nil {
 		return *e.Dark
 	}

@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"image"
 	"image/png"
+	"github.com/mhdna/kashi/receiptrender/money"
 	"strings"
 	"sync"
 
@@ -41,7 +42,7 @@ var threadsIcon []byte
 //go:embed pdf-icons/tiktok.png
 var tiktokIcon []byte
 
-type invoiceItem struct {
+type InvoiceItem struct {
 	Name     string  `json:"name"`
 	Code     string  `json:"code"`
 	Barcode  string  `json:"barcode"`
@@ -63,7 +64,7 @@ type invoiceItem struct {
 	NoPriceNote bool   `json:"-"`
 }
 
-func formatInt(value int64) string {
+func FormatInt(value int64) string {
 	sign := ""
 	if value < 0 {
 		sign = "-"
@@ -76,7 +77,7 @@ func formatInt(value int64) string {
 	return sign + digits
 }
 
-func formatReceiptPayment(payment receiptPayment, roundingMode string) string {
+func formatReceiptPayment(payment ReceiptPayment, roundingMode string) string {
 	amount := payment.AmountCents
 	if amount < 0 {
 		amount = -amount
@@ -86,8 +87,8 @@ func formatReceiptPayment(payment receiptPayment, roundingMode string) string {
 	// (e.g. LBP); anything else (the default accounting currency, cards)
 	// displays as a decimal dollar amount.
 	if payment.Currency.CashRoundingUnit > 1 {
-		if rounded, err := roundCurrencyUnitsFromCents(amount, payment.Currency.UnitsPerUsdMicros, payment.Currency.CashRoundingUnit, roundingMode); err == nil {
-			return fmt.Sprintf("%s %s", formatInt(rounded), payment.Currency.Symbol)
+		if rounded, err := money.RoundCurrencyUnitsFromCents(amount, payment.Currency.UnitsPerUsdMicros, payment.Currency.CashRoundingUnit, roundingMode); err == nil {
+			return fmt.Sprintf("%s %s", FormatInt(rounded), payment.Currency.Symbol)
 		}
 		return "0 " + payment.Currency.Symbol
 	}
@@ -129,22 +130,25 @@ func socialPlatformIconBytes(platform string) []byte {
 // invoiceDiscount is what a sale gets: the rule's name and the cents it
 // takes off. The zero value is none. A referral reward (referrals.go) is
 // one too, with its uid in RewardUID.
-type invoiceDiscount struct {
+type InvoiceDiscount struct {
 	Name      string
 	Cents     int64
 	RewardUID string
+	// A rule that replaces the lines' own discounts is among it
+	// (priceInvoiceTotals prices the sale both ways).
+	ReplacesItemDiscounts bool `json:"-"`
 }
 
 // invoiceDiscountLabel is the receipt row's name: the rule's, or a plain
 // one for a rule saved without.
-func invoiceDiscountLabel(d invoiceDiscount) string {
+func invoiceDiscountLabel(d InvoiceDiscount) string {
 	if d.Name == "" {
 		return "Invoice discount"
 	}
 	return d.Name
 }
 
-func orDefault(s, d string) string {
+func OrDefault(s, d string) string {
 	if s == "" {
 		return d
 	}
@@ -154,23 +158,16 @@ func orDefault(s, d string) string {
 // anonymousClientLabel is how the till's screens name a sale with no client.
 // Printed receipts keep receiptWalkInLabel instead.
 const (
-	anonymousClientLabel = "Walk-In"
-	receiptWalkInLabel   = "Walk-in"
+	AnonymousClientLabel = "Walk-In"
+	ReceiptWalkInLabel   = "Walk-in"
 )
 
 // shiftSpendLine is one expense or loan as the end-of-shift report prints it.
-type shiftSpendLine struct {
+type ShiftSpendLine struct {
 	Kind         string // "expense" or "loan"
 	Label        string
 	Amount       int64 // the account's currency, x100, as entered
 	CurrencyCode string
-}
-
-func absInt64(value int64) int64 {
-	if value < 0 {
-		return -value
-	}
-	return value
 }
 
 // Social icons, decoded and scaled once per size: every receipt with socials

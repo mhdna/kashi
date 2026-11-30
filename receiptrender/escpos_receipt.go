@@ -5,6 +5,7 @@ package receiptrender
 import (
 	"bytes"
 	"fmt"
+	"github.com/mhdna/kashi/receiptrender/money"
 	"math"
 	"strings"
 	"time"
@@ -21,7 +22,7 @@ const (
 // none.
 const defaultReturnPolicy = "Exchanges accepted within 3 days."
 
-func buildESCPosReceipt(data printReceiptData) []byte {
+func BuildESCPosReceipt(data PrintReceiptData) []byte {
 	width := int(data.ReceiptWidth)
 	if width <= 0 {
 		width = 80
@@ -55,7 +56,7 @@ func buildESCPosReceipt(data printReceiptData) []byte {
 	}
 	out.WriteString(separator + "\n")
 	writeESCPosLine(&out, "Salesman:", formatReceiptSalesperson(data.Salesperson), columns)
-	writeESCPosLine(&out, data.Texts.word("meta_customer", "Customer")+":", fallbackReceiptValue(data.Customer, receiptWalkInLabel), columns)
+	writeESCPosLine(&out, data.Texts.word("meta_customer", "Customer")+":", FallbackReceiptValue(data.Customer, ReceiptWalkInLabel), columns)
 	if data.RegisterName != "" {
 		writeESCPosLine(&out, "Register:", data.RegisterName, columns)
 	}
@@ -68,7 +69,7 @@ func buildESCPosReceipt(data printReceiptData) []byte {
 
 	var subtotal, totalDiscount float64
 	for _, item := range itemsAsPrinted(data.Texts, data.Items) {
-		gross, discount, lineTotal := itemAmounts(item)
+		gross, discount, lineTotal := ItemAmounts(item)
 		subtotal += gross
 		totalDiscount += discount
 		amount := fmt.Sprintf("$%.2f", lineTotal)
@@ -106,7 +107,7 @@ func buildESCPosReceipt(data printReceiptData) []byte {
 		// Deals that added up ("A + B + C") take a line each when they don't
 		// fit beside the amount, the amount on the last.
 		amount := fmt.Sprintf("-$%.2f", invoiceDisc)
-		lines := splitDealWords(data.Texts.invoiceDiscountWords(data.InvoiceDiscount), func(s string) bool {
+		lines := SplitDealWords(data.Texts.invoiceDiscountWords(data.InvoiceDiscount), func(s string) bool {
 			return utf8.RuneCountInString(sanitizeESCPos(s)) <= columns-utf8.RuneCountInString(amount)-1
 		})
 		for _, l := range lines[:len(lines)-1] {
@@ -120,18 +121,18 @@ func buildESCPosReceipt(data printReceiptData) []byte {
 	out.WriteString(separator + "\n")
 	writeESCPosBoldLine(&out, data.Texts.word("total", "TOTAL"), fmt.Sprintf("$%.2f", grandTotal), columns)
 	if currency := data.RoundingCurrency; currency.UnitsPerUsdMicros > 0 {
-		if roundedUnits, err := roundCurrencyUnitsFromCents(data.GrandTotalCents, currency.UnitsPerUsdMicros, currency.CashRoundingUnit, data.RoundingMode); err == nil {
+		if roundedUnits, err := money.RoundCurrencyUnitsFromCents(data.GrandTotalCents, currency.UnitsPerUsdMicros, currency.CashRoundingUnit, data.RoundingMode); err == nil {
 			if !data.Texts.elementHidden("equivalent") {
 				label := strings.ReplaceAll(data.Texts.word("equivalent", "{currency} equivalent"), "{currency}", currency.Code)
-				writeESCPosLine(&out, sanitizeESCPos(label), fmt.Sprintf("%s %s", formatInt(roundedUnits), currency.Symbol), columns)
+				writeESCPosLine(&out, sanitizeESCPos(label), fmt.Sprintf("%s %s", FormatInt(roundedUnits), currency.Symbol), columns)
 			}
 		}
 	}
-	if !data.Texts.hidden(receiptSectionPayments) {
-		writeESCPosCentered(&out, sanitizeESCPos(data.Texts.paymentsTitle()), columns, true)
+	if !data.Texts.Hidden(receiptSectionPayments) {
+		writeESCPosCentered(&out, sanitizeESCPos(data.Texts.PaymentsTitleText()), columns, true)
 	}
 	for _, payment := range data.Payments {
-		if data.Texts.hidden(receiptSectionPayments) {
+		if data.Texts.Hidden(receiptSectionPayments) {
 			break
 		}
 		label := payment.AccountName
@@ -146,8 +147,8 @@ func buildESCPosReceipt(data printReceiptData) []byte {
 		writeESCPosLine(&out, label, formatReceiptPayment(payment, data.RoundingMode), columns)
 	}
 	out.WriteString(separator + "\n")
-	if !data.Texts.hidden(receiptSectionPolicy) {
-		writeESCPosCentered(&out, sanitizeESCPos(data.Texts.policyTitle()), columns, true)
+	if !data.Texts.Hidden(receiptSectionPolicy) {
+		writeESCPosCentered(&out, sanitizeESCPos(data.Texts.PolicyTitleText()), columns, true)
 		policy := data.ReturnPolicy
 		if policy == "" {
 			policy = defaultReturnPolicy
@@ -160,11 +161,11 @@ func buildESCPosReceipt(data printReceiptData) []byte {
 	}
 	if data.ReferralCode != "" {
 		out.WriteString(separator + "\n")
-		writeESCPosCentered(&out, sanitizeESCPos(data.Texts.referralTitle())+" "+data.ReferralCode, columns, true)
+		writeESCPosCentered(&out, sanitizeESCPos(data.Texts.ReferralTitleText())+" "+data.ReferralCode, columns, true)
 		writeESCPosText(&out, sanitizeESCPos(data.ReferralNote))
 		writeESCPosText(&out, "")
 	}
-	if len(data.SocialPlatforms) > 0 && !data.Texts.hidden(receiptSectionSocials) {
+	if len(data.SocialPlatforms) > 0 && !data.Texts.Hidden(receiptSectionSocials) {
 		writeESCPosCentered(&out, sanitizeESCPos(data.Texts.socialsTitle()), columns, true)
 		socialLines := formatSocialFooterLines(data.SocialPlatforms, data.SocialHandles)
 		for _, line := range socialLines {
@@ -172,8 +173,8 @@ func buildESCPosReceipt(data printReceiptData) []byte {
 		}
 	}
 	out.WriteString(separator + "\n")
-	if !data.Texts.hidden(receiptSectionThanks) {
-		writeESCPosCentered(&out, sanitizeESCPos(data.Texts.thanks("")), columns, false)
+	if !data.Texts.Hidden(receiptSectionThanks) {
+		writeESCPosCentered(&out, sanitizeESCPos(data.Texts.ThanksText("")), columns, false)
 	}
 	writeESCPosCentered(&out, data.ReceiptNo, columns, false)
 	out.WriteString("\n\n\n")
@@ -186,7 +187,7 @@ func buildESCPosReceipt(data printReceiptData) []byte {
 	return out.Bytes()
 }
 
-func fallbackReceiptValue(value, fallback string) string {
+func FallbackReceiptValue(value, fallback string) string {
 	if strings.TrimSpace(value) == "" {
 		return fallback
 	}

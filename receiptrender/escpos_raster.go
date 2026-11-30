@@ -25,14 +25,14 @@ import (
 )
 
 const (
-	raster80mmWidth  = 576
+	Raster80mmWidth  = 576
 	raster58mmWidth  = 384
 	rasterBandHeight = 256
 	rasterMaxHeight  = 10000
 )
 
 type receiptCanvas struct {
-	data     printReceiptData
+	data     PrintReceiptData
 	style    receiptStyle
 	layout   receiptLayoutSpec
 	img      *image.RGBA
@@ -40,7 +40,7 @@ type receiptCanvas struct {
 	margin   int
 	contentW int
 	faces    map[string]font.Face
-	marks    []receiptMark
+	marks    []ReceiptMark
 	// pendingWords are element words about to be drawn; the next time each is
 	// drawn, where it lands is marked (column titles share a row).
 	pendingWords []pendingWord
@@ -55,33 +55,33 @@ type receiptCanvas struct {
 	lastBold bool
 }
 
-func buildESCPOSRasterReceipt(data printReceiptData) ([]byte, error) {
-	cropped, err := renderReceiptRaster(data)
+func BuildESCPOSRasterReceipt(data PrintReceiptData) ([]byte, error) {
+	cropped, err := RenderReceiptRaster(data)
 	if err != nil {
 		return nil, err
 	}
 	payload := encodeRasterBands(cropped, data.Cutoff)
-	if err := validateRasterPayload(payload, cropped.Bounds().Dx()); err != nil {
+	if err := ValidateRasterPayload(payload, cropped.Bounds().Dx()); err != nil {
 		return nil, fmt.Errorf("unsafe printer payload rejected: %w", err)
 	}
 	return payload, nil
 }
 
-func renderReceiptRaster(data printReceiptData) (*image.RGBA, error) {
+func RenderReceiptRaster(data PrintReceiptData) (*image.RGBA, error) {
 	img, _, err := renderReceiptRasterMarked(data)
 	return img, err
 }
 
 // renderReceiptRasterMarked is renderReceiptRaster with where each editable
 // part landed (receipt_marks.go).
-func renderReceiptRasterMarked(data printReceiptData) (*image.RGBA, []receiptMark, error) {
+func renderReceiptRasterMarked(data PrintReceiptData) (*image.RGBA, []ReceiptMark, error) {
 	if data.TitleSize <= 0 {
 		data.TitleSize = 21
 	}
 	if data.BodySize <= 0 {
 		data.BodySize = 11
 	}
-	width := raster80mmWidth
+	width := Raster80mmWidth
 	if data.ReceiptWidth > 0 && data.ReceiptWidth <= 58 {
 		width = raster58mmWidth
 	}
@@ -99,7 +99,7 @@ func renderReceiptRasterMarked(data printReceiptData) (*image.RGBA, []receiptMar
 		estimatedHeight = rasterMaxHeight
 	}
 
-	theme, layout := resolveReceiptTheme(defaultReceiptTheme, defaultReceiptLayout)
+	theme, layout := resolveReceiptTheme(DefaultReceiptTheme, DefaultReceiptLayout)
 	if data.ShiftReport == nil {
 		theme, layout = resolveReceiptTheme(data.Theme, data.Layout)
 	}
@@ -292,7 +292,7 @@ func (c *receiptCanvas) drawReceipt() (int, error) {
 			y, err = c.drawPaymentsPart(y)
 		case receiptSectionPolicy:
 			y, err = c.drawPolicyPart(y)
-		case receiptSectionReferral:
+		case ReceiptSectionReferral:
 			y, err = c.drawReferralPart(y)
 		case receiptSectionSocials:
 			y, err = c.drawSocialsPart(y)
@@ -315,15 +315,15 @@ func (c *receiptCanvas) drawReceipt() (int, error) {
 
 func (c *receiptCanvas) drawPaymentsPart(y int) (int, error) {
 	t := c.data.Texts
-	if len(c.data.Payments) == 0 || t.hidden(receiptSectionPayments) {
+	if len(c.data.Payments) == 0 || t.Hidden(receiptSectionPayments) {
 		return y, nil
 	}
 	sectionTop := y
 	y, boxTop := c.decorStart("payments", y)
 	if !t.elementHidden("payments_title") {
 		titleTop := y
-		y, _, _ = c.line(y, "payments_title", t.paymentsTitle(), c.data.BodySize-1, true, false, "center")
-		c.markText(receiptPartPaymentsTitle, t.paymentsTitle(), titleTop, y, c.data.BodySize-1, true)
+		y, _, _ = c.line(y, "payments_title", t.PaymentsTitleText(), c.data.BodySize-1, true, false, "center")
+		c.markText(receiptPartPaymentsTitle, t.PaymentsTitleText(), titleTop, y, c.data.BodySize-1, true)
 		y += c.gap(8)
 	}
 	for _, payment := range c.data.Payments {
@@ -347,15 +347,15 @@ func (c *receiptCanvas) drawPaymentsPart(y int) (int, error) {
 
 func (c *receiptCanvas) drawPolicyPart(y int) (int, error) {
 	t := c.data.Texts
-	if t.hidden(receiptSectionPolicy) {
+	if t.Hidden(receiptSectionPolicy) {
 		return y, nil
 	}
 	sectionTop := y
 	y, boxTop := c.decorStart("policy", y)
 	if !t.elementHidden("policy_title") {
 		titleTop := y
-		y, _, _ = c.line(y, "policy_title", t.policyTitle(), c.data.BodySize-1.5, true, false, "center")
-		c.markText(receiptPartPolicyTitle, t.policyTitle(), titleTop, y, c.data.BodySize-1.5, true)
+		y, _, _ = c.line(y, "policy_title", t.PolicyTitleText(), c.data.BodySize-1.5, true, false, "center")
+		c.markText(receiptPartPolicyTitle, t.PolicyTitleText(), titleTop, y, c.data.BodySize-1.5, true)
 		y += c.gap(8)
 	}
 	policy := c.data.ReturnPolicy
@@ -382,8 +382,8 @@ func (c *receiptCanvas) drawReferralPart(y int) (int, error) {
 		y += darkPad / 2
 	}
 	titleTop := y
-	y, _, _ = c.line(y, "referral_title", t.referralTitle()+" "+c.data.ReferralCode, c.data.BodySize+1, true, false, "center")
-	c.markText(receiptPartReferralTitle, t.referralTitle(), titleTop, y, c.data.BodySize+1, true)
+	y, _, _ = c.line(y, "referral_title", t.ReferralTitleText()+" "+c.data.ReferralCode, c.data.BodySize+1, true, false, "center")
+	c.markText(receiptPartReferralTitle, t.ReferralTitleText(), titleTop, y, c.data.BodySize+1, true)
 	y += c.gap(8)
 	if t.elementDark("referral_title") {
 		y += darkPad / 2
@@ -396,7 +396,7 @@ func (c *receiptCanvas) drawReferralPart(y int) (int, error) {
 	}
 	y = c.decorEnd("referral", y, boxTop, true)
 	y = c.divider("referral", y+c.gap(6)) + c.gap(10)
-	c.markSection(receiptSectionReferral, sectionTop, y)
+	c.markSection(ReceiptSectionReferral, sectionTop, y)
 	c.markGroup("referral", sectionTop, y)
 	return y, nil
 }
@@ -404,7 +404,7 @@ func (c *receiptCanvas) drawReferralPart(y int) (int, error) {
 func (c *receiptCanvas) drawSocialsPart(y int) (int, error) {
 	t := c.data.Texts
 	socials := socialFooterItems(c.data.SocialPlatforms, c.data.SocialHandles)
-	if len(socials) == 0 || t.hidden(receiptSectionSocials) {
+	if len(socials) == 0 || t.Hidden(receiptSectionSocials) {
 		return y, nil
 	}
 	sectionTop := y
@@ -430,10 +430,10 @@ func (c *receiptCanvas) drawSocialsPart(y int) (int, error) {
 func (c *receiptCanvas) drawThanksPart(y int) (int, error) {
 	t := c.data.Texts
 	y += c.gap(10)
-	if t.hidden(receiptSectionThanks) || t.elementHidden("thanks") {
+	if t.Hidden(receiptSectionThanks) || t.elementHidden("thanks") {
 		return y, nil
 	}
-	thanks := t.thanks(c.style.Thanks)
+	thanks := t.ThanksText(c.style.Thanks)
 	thanksTop := y
 	y, boxTop := c.decorStart("thanks", y)
 	lineTop := y
@@ -879,7 +879,7 @@ func (c *receiptCanvas) socialFooterRow(y int, items []socialFooterItem) (int, e
 	// Arabic: the title in Arabic beside the icons, or (both) the Arabic
 	// title on its own line above the row.
 	if lang, _ := c.data.Texts.arabicLang("socials_title", "center"); lang != "" {
-		if ar := c.data.Texts.arabicWords("socials_title", label); ar != "" {
+		if ar := c.data.Texts.ArabicWords("socials_title", label); ar != "" {
 			if lang == receiptLangBoth {
 				y = c.drawArabicLines(y, "socials_title", ar, labelSize, labelBold, 0, "center") + c.gap(4)
 			} else {
@@ -926,7 +926,7 @@ func (c *receiptCanvas) socialFooterRow(y int, items []socialFooterItem) (int, e
 	c.markText(receiptPartSocialsTitle, label, y, rowBottom, labelSize, labelBold)
 	title := &c.marks[len(c.marks)-1]
 	title.Left, title.Right = startX, startX+labelWidth
-	c.marks = append(c.marks, receiptMark{Kind: "icons", Part: receiptPartSocialsIcons, Top: y, Bottom: rowBottom, Left: iconsLeft, Right: x - gap})
+	c.marks = append(c.marks, ReceiptMark{Kind: "icons", Part: receiptPartSocialsIcons, Top: y, Bottom: rowBottom, Left: iconsLeft, Right: x - gap})
 	return rowBottom, nil
 }
 
@@ -983,7 +983,7 @@ func encodeRasterBands(img *image.RGBA, cutoff bool) []byte {
 	return out.Bytes()
 }
 
-func validateRasterPayload(payload []byte, width int) error {
+func ValidateRasterPayload(payload []byte, width int) error {
 	if bytes.Contains(payload, []byte("%PDF")) {
 		return fmt.Errorf("PDF data must never be sent to an ESC/POS printer")
 	}
