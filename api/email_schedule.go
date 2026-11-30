@@ -14,6 +14,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 	"github.com/mhdna/kashi/token"
 )
 
@@ -63,8 +64,8 @@ func emailSchedulePeriodDays(period string, runDay time.Time) (from, to time.Tim
 // schedule's time of day in businessZone on the next day it applies to. A
 // monthly day past a month's end runs on that month's last day.
 func nextEmailScheduleRun(s db.EmailSchedule, after time.Time) time.Time {
-	local := after.In(businessZone)
-	day := time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, businessZone)
+	local := after.In(businesstime.Zone)
+	day := time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, businesstime.Zone)
 	weekdays := map[int32]bool{}
 	for _, w := range s.Weekdays {
 		weekdays[w] = true
@@ -83,7 +84,7 @@ func nextEmailScheduleRun(s db.EmailSchedule, after time.Time) time.Time {
 		if !applies {
 			continue
 		}
-		run := time.Date(date.Year(), date.Month(), date.Day(), int(s.AtMinute)/60, int(s.AtMinute)%60, 0, 0, businessZone)
+		run := time.Date(date.Year(), date.Month(), date.Day(), int(s.AtMinute)/60, int(s.AtMinute)%60, 0, 0, businesstime.Zone)
 		if run.After(after) {
 			return run
 		}
@@ -94,7 +95,7 @@ func nextEmailScheduleRun(s db.EmailSchedule, after time.Time) time.Time {
 // emailScheduleRequest turns a schedule into what deliverEmailReport needs
 // for a run on runAt.
 func emailScheduleRequest(s db.EmailSchedule, runAt time.Time) emailDelivery {
-	y, m, d := runAt.In(businessZone).Date()
+	y, m, d := runAt.In(businesstime.Zone).Date()
 	from, to := emailSchedulePeriodDays(s.Period, time.Date(y, m, d, 0, 0, 0, 0, time.UTC))
 	ids := make([]string, len(s.RegisterIds))
 	for i, id := range s.RegisterIds {

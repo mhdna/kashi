@@ -19,6 +19,7 @@ import (
 	"github.com/gorilla/websocket"
 	mockdb "github.com/mhdna/kashi/db/mock"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/livehub"
 	"github.com/stretchr/testify/require"
 )
 
@@ -203,7 +204,7 @@ func TestLiveViewOffDoesNothing(t *testing.T) {
 	require.Error(t, err)
 	require.Equal(t, http.StatusConflict, resp.StatusCode)
 
-	require.Empty(t, rig.server.liveHub.sessions)
+	require.Empty(t, rig.server.liveHub.Sessions)
 	expectNothing(t, till)
 }
 
@@ -255,12 +256,12 @@ func TestLiveViewFirstWatcherStartsTillAndLastStopsIt(t *testing.T) {
 
 	// One leaves: the till keeps streaming. The last leaves: it is stopped.
 	w1.Close()
-	require.Eventually(t, func() bool { return len(rig.server.liveHub.info()[0].Watchers) == 1 }, 2*time.Second, 10*time.Millisecond)
+	require.Eventually(t, func() bool { return len(rig.server.liveHub.Info()[0].Watchers) == 1 }, 2*time.Second, 10*time.Millisecond)
 	expectNothing(t, branch)
 	w2.Close()
 	require.Equal(t, "live_view_stop", branchMessage(t, branch).Type)
 	expectClosed(t, till)
-	require.Eventually(t, func() bool { return len(rig.server.liveHub.info()) == 0 }, 2*time.Second, 10*time.Millisecond)
+	require.Eventually(t, func() bool { return len(rig.server.liveHub.Info()) == 0 }, 2*time.Second, 10*time.Millisecond)
 }
 
 func TestLiveViewCapOfWatchedTills(t *testing.T) {
@@ -285,7 +286,7 @@ func TestLiveViewCapOfWatchedTills(t *testing.T) {
 	// ...a second watcher on an already watched register is not.
 	again := rig.mustWatch(10)
 	require.Contains(t, readText(t, again), `"hello"`)
-	require.Len(t, rig.server.liveHub.info(), 3)
+	require.Len(t, rig.server.liveHub.Info(), 3)
 }
 
 func TestLiveViewControlRules(t *testing.T) {
@@ -327,7 +328,7 @@ func TestLiveViewControlRules(t *testing.T) {
 	// The owner turns control off mid-session: the watcher is told, the
 	// till is told, and a click is dropped from then on.
 	rig.server.liveFlags.set(true, false)
-	for _, id := range rig.server.liveHub.revokeControl() {
+	for _, id := range rig.server.liveHub.RevokeControl() {
 		rig.server.branchHub.notifyRegister(id, branchWSMessage{Type: "live_view_start"})
 	}
 	readUntil(t, w, `{"t":"control","on":false}`)
@@ -390,7 +391,7 @@ func TestLiveViewWatchPermissionsAndTargets(t *testing.T) {
 func TestLiveViewTillDropsAndComesBack(t *testing.T) {
 	rig := newLiveRig(t, newRigStore(t))
 	rig.server.liveFlags.set(true, false)
-	rig.server.liveHub.grace = 400 * time.Millisecond
+	rig.server.liveHub.Grace = 400 * time.Millisecond
 	rig.branchSocket(1, 10)
 	w := rig.mustWatch(10)
 	readUntil(t, w, `{"t":"hello","control":false}`)
@@ -416,7 +417,7 @@ func TestLiveViewTillDropsAndComesBack(t *testing.T) {
 	require.JSONEq(t, `{"t":"waiting"}`, readText(t, w))
 	require.JSONEq(t, `{"t":"ended"}`, readText(t, w))
 	expectClosed(t, w)
-	require.Empty(t, rig.server.liveHub.info())
+	require.Empty(t, rig.server.liveHub.Info())
 }
 
 func TestPutLiveViewSettings(t *testing.T) {
@@ -456,10 +457,10 @@ func TestPutLiveViewSettings(t *testing.T) {
 	defer till.Close()
 
 	require.Equal(t, http.StatusOK, put(`{"enabled":false,"control_enabled":false}`).Code)
-	readUntil(t, w, string(liveOffMsg))
+	readUntil(t, w, string(livehub.LiveOffMsg))
 	require.Equal(t, "live_view_stop", branchMessage(t, branch).Type)
 	require.Equal(t, "live_view_settings", branchMessage(t, branch).Type)
-	require.Empty(t, rig.server.liveHub.info())
+	require.Empty(t, rig.server.liveHub.Info())
 	require.Empty(t, rig.server.liveViewFeatures())
 	_, resp, err := rig.watch(10)
 	require.Error(t, err)
@@ -481,7 +482,7 @@ func TestLiveViewAdminsSeeWatchedTills(t *testing.T) {
 		require.NoError(t, admin.SetReadDeadline(time.Now().Add(3*time.Second)))
 		require.NoError(t, admin.ReadJSON(&m))
 		if m.Type == "live_view_sessions" && len(m.LiveSessions) == 1 {
-			require.Equal(t, []liveSessionInfo{{RegisterID: 10, BranchID: 1, Watchers: []string{"Admin"}}}, m.LiveSessions)
+			require.Equal(t, []livehub.LiveSessionInfo{{RegisterID: 10, BranchID: 1, Watchers: []string{"Admin"}}}, m.LiveSessions)
 			return
 		}
 	}
@@ -523,10 +524,10 @@ func TestLiveViewProtocolFixture(t *testing.T) {
 		"snapshot":     json.RawMessage(snapshot),
 		"frame":        json.RawMessage(relayed),
 		"ackFrame":     json.RawMessage(relayedAck),
-		"waiting":      json.RawMessage(liveWaitingMsg),
-		"ended":        json.RawMessage(liveEndedMsg),
-		"off":          json.RawMessage(liveOffMsg),
-		"controlOff":   json.RawMessage(liveControlOffMsg),
+		"waiting":      json.RawMessage(livehub.LiveWaitingMsg),
+		"ended":        json.RawMessage(livehub.LiveEndedMsg),
+		"off":          json.RawMessage(livehub.LiveOffMsg),
+		"controlOff":   json.RawMessage(livehub.LiveControlOffMsg),
 		"sessions":     rig.server.liveSessionsMessage(),
 		"controls": []json.RawMessage{
 			json.RawMessage(`{"t":"click","id":7}`),

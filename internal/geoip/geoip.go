@@ -1,4 +1,4 @@
-package api
+package geoip
 
 import (
 	"compress/gzip"
@@ -34,7 +34,7 @@ const (
 	geoIPRefreshAfter = 32 * 24 * time.Hour
 )
 
-type geoLocation struct {
+type GeoLocation struct {
 	CountryCode string
 	Country     string
 	Region      string
@@ -43,24 +43,31 @@ type geoLocation struct {
 	Network     string
 }
 
-type geoIP struct {
+type GeoIP struct {
 	dir  string
 	mu   sync.RWMutex
 	city *maxminddb.Reader
 	asn  *maxminddb.Reader
 }
 
-func newGeoIP(dir string) *geoIP {
+// Ready reports whether the city database is loaded.
+func (g *GeoIP) Ready() bool {
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+	return g.city != nil
+}
+
+func NewGeoIP(dir string) *GeoIP {
 	if dir == "" {
 		dir = defaultGeoIPDir
 	}
-	g := &geoIP{dir: dir}
+	g := &GeoIP{dir: dir}
 	g.open()
 	return g
 }
 
 // open (re)loads whichever database files are on disk.
-func (g *geoIP) open() {
+func (g *GeoIP) open() {
 	city, _ := maxminddb.Open(filepath.Join(g.dir, geoIPCityFile))
 	asn, _ := maxminddb.Open(filepath.Join(g.dir, geoIPASNFile))
 	g.mu.Lock()
@@ -74,8 +81,8 @@ func (g *geoIP) open() {
 	}
 }
 
-func (g *geoIP) lookup(ipText string) geoLocation {
-	var loc geoLocation
+func (g *GeoIP) Lookup(ipText string) GeoLocation {
+	var loc GeoLocation
 	ip := net.ParseIP(ipText)
 	if ip == nil || g == nil {
 		return loc
@@ -119,7 +126,7 @@ func (g *geoIP) lookup(ipText string) geoLocation {
 
 // runUpdates downloads the databases when they're missing or older than a
 // month, checking once a day until ctx ends.
-func (g *geoIP) runUpdates(ctx context.Context) {
+func (g *GeoIP) RunUpdates(ctx context.Context) {
 	for {
 		changed := false
 		for kind, file := range map[string]string{"city": geoIPCityFile, "asn": geoIPASNFile} {

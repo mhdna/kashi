@@ -8,6 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
+	"github.com/mhdna/kashi/internal/livehub"
 )
 
 // adminHub tracks live WebSocket connections from the admin UI, so a branch
@@ -29,7 +30,7 @@ import (
 // truth for anything that matters.
 type adminHub struct {
 	mu    sync.RWMutex
-	conns map[*wsConn]onlineUser
+	conns map[*livehub.WsConn]onlineUser
 }
 
 // onlineUser is who owns an admin connection, taken from the verified token.
@@ -42,10 +43,10 @@ type onlineUser struct {
 }
 
 func newAdminHub() *adminHub {
-	return &adminHub{conns: make(map[*wsConn]onlineUser)}
+	return &adminHub{conns: make(map[*livehub.WsConn]onlineUser)}
 }
 
-func (h *adminHub) add(conn *wsConn, user onlineUser) {
+func (h *adminHub) add(conn *livehub.WsConn, user onlineUser) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.conns[conn] = user
@@ -64,7 +65,7 @@ func (h *adminHub) setAvatarColor(userID int64, color string) {
 	}
 }
 
-func (h *adminHub) remove(conn *wsConn) {
+func (h *adminHub) remove(conn *livehub.WsConn) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	delete(h.conns, conn)
@@ -140,7 +141,7 @@ type adminWSMessage struct {
 	Users []onlineUser `json:"users,omitempty"`
 	// LiveSessions is the full list of tills being watched, only set for
 	// "live_view_sessions" (absent means none).
-	LiveSessions []liveSessionInfo `json:"live_sessions,omitempty"`
+	LiveSessions []livehub.LiveSessionInfo `json:"live_sessions,omitempty"`
 }
 
 // broadcastAll notifies every currently-connected admin client. There's no
@@ -152,13 +153,13 @@ type adminWSMessage struct {
 // another lookup on the hub.
 func (h *adminHub) broadcastAll(message adminWSMessage) {
 	h.mu.RLock()
-	conns := make([]*wsConn, 0, len(h.conns))
+	conns := make([]*livehub.WsConn, 0, len(h.conns))
 	for conn := range h.conns {
 		conns = append(conns, conn)
 	}
 	h.mu.RUnlock()
 	for _, conn := range conns {
-		if err := conn.writeJSON(message); err != nil {
+		if err := conn.WriteJSON(message); err != nil {
 			log.Printf("admin hub: broadcast failed: %v", err)
 		}
 	}
@@ -192,7 +193,7 @@ func (server *Server) adminWS(ctx *gin.Context) {
 	}
 	defer conn.Close()
 
-	wrapped := newWSConn(conn)
+	wrapped := livehub.NewWSConn(conn)
 	server.adminHub.add(wrapped, server.onlineUserFor(ctx, payload))
 	server.adminHub.broadcastAll(adminWSMessage{Type: "admin_presence_changed", Users: server.adminHub.onlineUsers()})
 	defer func() {
@@ -207,14 +208,14 @@ func (server *Server) adminWS(ctx *gin.Context) {
 	// Send this connection both lists as they are now. It's already in
 	// adminHub, so every change from here on reaches it too.
 	for _, message := range []adminWSMessage{server.branchConnectionsMessage(), server.syncingBranchesMessage()} {
-		if err := wrapped.writeJSON(message); err != nil {
+		if err := wrapped.WriteJSON(message); err != nil {
 			log.Printf("admin ws: send current branch state failed: %v", err)
 			return
 		}
 	}
 
 	if live := server.liveSessionsMessage(); len(live.LiveSessions) > 0 {
-		if err := wrapped.writeJSON(live); err != nil {
+		if err := wrapped.WriteJSON(live); err != nil {
 			return
 		}
 	}
@@ -226,7 +227,7 @@ func (server *Server) adminWS(ctx *gin.Context) {
 	// online indefinitely. See startHeartbeat's comment.
 	done := make(chan struct{})
 	defer close(done)
-	wrapped.startHeartbeat(done)
+	wrapped.StartHeartbeat(done)
 
 	for {
 		if _, _, err := conn.ReadMessage(); err != nil {

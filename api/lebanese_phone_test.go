@@ -1,38 +1,41 @@
 package api
 
-import "testing"
+import (
+	"github.com/mhdna/kashi/internal/phone"
+	"testing"
+)
 
 func TestParseLebanesePhone(t *testing.T) {
 	cases := []struct {
 		in   string
-		want phoneKind
+		want phone.PhoneKind
 	}{
-		{"03 123 456", phoneMobile},
-		{"3123456", phoneMobile},
-		{"+961 3 123 456", phoneMobile},
-		{"00961-71-123-456", phoneMobile},
-		{"71123456", phoneMobile},
-		{"081 123 456", phoneMobile},
-		{"76123456", phoneMobile},
-		{"01 234 567", phoneLandline},
-		{"+961 1 234 567", phoneLandline},
-		{"09 123 456", phoneLandline},
-		{"٠٣١٢٣٤٥٦", phoneMobile},
-		{"", phoneInvalid},
-		{"123", phoneInvalid},
-		{"0312345", phoneInvalid},
-		{"031234567", phoneInvalid},
-		{"72123456", phoneInvalid},
-		{"02 123 456", phoneInvalid},
-		{"+44 7911 123456", phoneInvalid},
-		{"03-abc-456", phoneInvalid},
+		{"03 123 456", phone.PhoneMobile},
+		{"3123456", phone.PhoneMobile},
+		{"+961 3 123 456", phone.PhoneMobile},
+		{"00961-71-123-456", phone.PhoneMobile},
+		{"71123456", phone.PhoneMobile},
+		{"081 123 456", phone.PhoneMobile},
+		{"76123456", phone.PhoneMobile},
+		{"01 234 567", phone.PhoneLandline},
+		{"+961 1 234 567", phone.PhoneLandline},
+		{"09 123 456", phone.PhoneLandline},
+		{"٠٣١٢٣٤٥٦", phone.PhoneMobile},
+		{"", phone.PhoneInvalid},
+		{"123", phone.PhoneInvalid},
+		{"0312345", phone.PhoneInvalid},
+		{"031234567", phone.PhoneInvalid},
+		{"72123456", phone.PhoneInvalid},
+		{"02 123 456", phone.PhoneInvalid},
+		{"+44 7911 123456", phone.PhoneInvalid},
+		{"03-abc-456", phone.PhoneInvalid},
 	}
 	for _, c := range cases {
-		if _, got := parseLebanesePhone(c.in); got != c.want {
+		if _, got := phone.ParseLebanesePhone(c.in); got != c.want {
 			t.Errorf("parseLebanesePhone(%q) = %v, want %v", c.in, got, c.want)
 		}
 	}
-	if phoneIdentity("+961 3 123 456") != phoneIdentity("03123456") {
+	if phone.PhoneIdentity("+961 3 123 456") != phone.PhoneIdentity("03123456") {
 		t.Error("same number written two ways should share an identity")
 	}
 }

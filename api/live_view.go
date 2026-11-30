@@ -14,6 +14,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/livehub"
 )
 
 // Live view of a till: an admin watches a connected till's screen and, if
@@ -100,16 +101,16 @@ func (server *Server) setLiveViewSettings(ctx *gin.Context) {
 // and ends every separate screen.
 func (server *Server) applyLiveViewChange(wasControl, view, control bool) {
 	if !view {
-		for _, key := range server.liveHub.closeAll(liveOffMsg) {
+		for _, key := range server.liveHub.CloseAll(livehub.LiveOffMsg) {
 			server.branchHub.notifyRegister(key.ID, branchWSMessage{Type: "live_view_stop", Virtual: key.Virtual})
 		}
 		server.broadcastLiveSessions()
 	} else if wasControl && !control {
-		for _, id := range server.liveHub.revokeControl() {
+		for _, id := range server.liveHub.RevokeControl() {
 			server.branchHub.notifyRegister(id, branchWSMessage{Type: "live_view_start"})
 		}
 		// A separate screen is read and write: it ends rather than going read-only.
-		for _, key := range server.liveHub.endVirtual(liveControlEndedMsg) {
+		for _, key := range server.liveHub.EndVirtual(livehub.LiveControlEndedMsg) {
 			server.branchHub.notifyRegister(key.ID, branchWSMessage{Type: "live_view_stop", Virtual: true})
 		}
 		server.broadcastLiveSessions()
@@ -117,7 +118,7 @@ func (server *Server) applyLiveViewChange(wasControl, view, control bool) {
 }
 
 func (server *Server) liveSessionsMessage() adminWSMessage {
-	return adminWSMessage{Type: "live_view_sessions", LiveSessions: server.liveHub.info()}
+	return adminWSMessage{Type: "live_view_sessions", LiveSessions: server.liveHub.Info()}
 }
 
 func (server *Server) broadcastLiveSessions() {
@@ -182,7 +183,7 @@ func (server *Server) watchLive(ctx *gin.Context) {
 		server.writeError(ctx, http.StatusForbidden, fmt.Errorf("your role (%s) can't use a till's separate screen", access.RoleName))
 		return
 	}
-	key := liveKey{ID: registerID, Virtual: virtual}
+	key := livehub.LiveKey{ID: registerID, Virtual: virtual}
 	branchID, ok := server.branchHub.branchOf(registerID)
 	if !ok {
 		server.writeError(ctx, http.StatusNotFound, errors.New("that till is not connected"))
@@ -198,25 +199,25 @@ func (server *Server) watchLive(ctx *gin.Context) {
 	conn.EnableWriteCompression(true)
 	// Larger than a control message, which forward drops: an oversized one
 	// is ignored rather than ending the watcher's session.
-	conn.SetReadLimit(liveMaxControl * 16)
+	conn.SetReadLimit(livehub.LiveMaxControl * 16)
 
-	wrapped := newWSConn(conn)
+	wrapped := livehub.NewWSConn(conn)
 	user := server.onlineUserFor(ctx, payload)
-	w := newLiveWatcher(payload.UserID, user.Name, wrapped)
-	w.control.Store(server.liveFlags.control.Load() && access.canEdit("system"))
+	w := livehub.NewLiveWatcher(payload.UserID, user.Name, wrapped)
+	w.Control.Store(server.liveFlags.control.Load() && access.canEdit("system"))
 
-	first, err := server.liveHub.join(key, branchID, w)
+	first, err := server.liveHub.Join(key, branchID, w)
 	if err != nil {
-		_ = wrapped.writeText(liveErrorFrame(err.Error()))
+		_ = wrapped.WriteText(liveErrorFrame(err.Error()))
 		return
 	}
-	go w.pump()
+	go w.Pump()
 	hello, _ := json.Marshal(struct {
 		T       string `json:"t"`
 		Control bool   `json:"control"`
 		Virtual bool   `json:"virtual,omitempty"`
-	}{"hello", w.control.Load(), virtual})
-	w.offer(hello)
+	}{"hello", w.Control.Load(), virtual})
+	w.Offer(hello)
 
 	server.recordActivity(adminActivity{
 		userID: payload.UserID, username: payload.Username, method: http.MethodGet,
@@ -229,14 +230,14 @@ func (server *Server) watchLive(ctx *gin.Context) {
 			Type: "live_view_start", Control: server.liveFlags.control.Load(), Virtual: virtual,
 		})
 	} else {
-		server.liveHub.requestSnapshot(key)
+		server.liveHub.RequestSnapshot(key)
 	}
 
 	defer func() {
-		last, till := server.liveHub.leave(key, w)
+		last, till := server.liveHub.Leave(key, w)
 		if last {
 			if till != nil {
-				till.close()
+				till.Close()
 			}
 			server.branchHub.notifyRegister(registerID, branchWSMessage{Type: "live_view_stop", Virtual: virtual})
 		}
@@ -245,7 +246,7 @@ func (server *Server) watchLive(ctx *gin.Context) {
 
 	done := make(chan struct{})
 	defer close(done)
-	wrapped.startHeartbeat(done)
+	wrapped.StartHeartbeat(done)
 
 	logged := false
 	for {
@@ -256,7 +257,7 @@ func (server *Server) watchLive(ctx *gin.Context) {
 		if !validLiveControl(data) {
 			continue
 		}
-		if server.liveHub.forward(key, w, data) && !logged {
+		if server.liveHub.Forward(key, w, data) && !logged {
 			logged = true
 			server.recordActivity(adminActivity{
 				userID: payload.UserID, username: payload.Username, method: http.MethodPost,
@@ -294,8 +295,8 @@ func validLiveControl(data []byte) bool {
 // or nobody is watching that register.
 func (server *Server) branchLiveStream(ctx *gin.Context) {
 	registerID := ctx.MustGet(registerIDKey).(int64)
-	key := liveKey{ID: registerID, Virtual: ctx.Query("mode") == "virtual"}
-	if !server.liveFlags.view.Load() || !server.liveHub.wanted(key) {
+	key := livehub.LiveKey{ID: registerID, Virtual: ctx.Query("mode") == "virtual"}
+	if !server.liveFlags.view.Load() || !server.liveHub.Wanted(key) {
 		server.writeError(ctx, http.StatusConflict, errors.New("nobody is watching this till"))
 		return
 	}
@@ -306,18 +307,18 @@ func (server *Server) branchLiveStream(ctx *gin.Context) {
 	}
 	defer conn.Close()
 	conn.EnableWriteCompression(true)
-	conn.SetReadLimit(liveMaxFrame)
+	conn.SetReadLimit(livehub.LiveMaxFrame)
 
-	wrapped := newWSConn(conn)
-	if !server.liveHub.attachTill(key, wrapped) {
+	wrapped := livehub.NewWSConn(conn)
+	if !server.liveHub.AttachTill(key, wrapped) {
 		return
 	}
-	defer server.liveHub.detachTill(key, wrapped)
-	server.liveHub.requestSnapshot(key)
+	defer server.liveHub.DetachTill(key, wrapped)
+	server.liveHub.RequestSnapshot(key)
 
 	done := make(chan struct{})
 	defer close(done)
-	wrapped.startHeartbeat(done)
+	wrapped.StartHeartbeat(done)
 
 	for {
 		kind, data, err := conn.ReadMessage()
@@ -325,7 +326,7 @@ func (server *Server) branchLiveStream(ctx *gin.Context) {
 			return
 		}
 		if kind == websocket.TextMessage {
-			server.liveHub.relay(key, wrapped, data)
+			server.liveHub.Relay(key, wrapped, data)
 		}
 	}
 }

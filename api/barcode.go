@@ -9,6 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/lib/pq"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/labels"
 )
 
 // listBarcodes lists product variants for the barcodes browse/print page.
@@ -71,7 +72,7 @@ func (server *Server) assignBarcodes(ctx *gin.Context) {
 			server.writeError(ctx, http.StatusBadRequest, fmt.Errorf("variant %d: %w", id, err))
 			return
 		}
-		if isEAN13(variant.Barcode) {
+		if labels.IsEAN13(variant.Barcode) {
 			skipped++
 			continue
 		}
@@ -170,14 +171,14 @@ func (server *Server) printBarcodes(ctx *gin.Context) {
 		fields[f] = true
 	}
 
-	items := make([]labelItem, 0, len(req.Items))
+	items := make([]labels.LabelItem, 0, len(req.Items))
 	for _, in := range req.Items {
 		v, err := server.store.GetVariantForLabel(ctx, in.VariantID)
 		if err != nil {
 			server.writeError(ctx, http.StatusBadRequest, fmt.Errorf("variant %d: %w", in.VariantID, err))
 			return
 		}
-		if !isEAN13(v.Barcode) {
+		if !labels.IsEAN13(v.Barcode) {
 			server.writeError(ctx, http.StatusBadRequest,
 				fmt.Errorf("variant %d has no valid barcode yet -- run Generate barcodes first", in.VariantID))
 			return
@@ -190,7 +191,7 @@ func (server *Server) printBarcodes(ctx *gin.Context) {
 		if qty < 1 {
 			qty = 1
 		}
-		items = append(items, labelItem{
+		items = append(items, labels.LabelItem{
 			Name:    v.ProductName,
 			Code:    v.ProductCode,
 			Barcode: v.Barcode,
@@ -202,13 +203,13 @@ func (server *Server) printBarcodes(ctx *gin.Context) {
 		})
 	}
 
-	pdf, err := buildLabelsPDF(items, labelOptions{
+	pdf, err := labels.BuildLabelsPDF(items, labels.LabelOptions{
 		Width:          width,
 		Height:         height,
 		Separator:      req.Separator.Enabled,
 		BlankFirstPage: req.BlankFirstPage,
 		Fields:         fields,
-		Design:         parseSavedLabelDesign(settings.BarcodeLabelDesign).Design,
+		Design:         labels.ParseSavedLabelDesign(settings.BarcodeLabelDesign).Design,
 	})
 	if err != nil {
 		server.writeError(ctx, http.StatusBadRequest, err)

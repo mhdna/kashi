@@ -11,6 +11,7 @@ import (
 	"github.com/golang/mock/gomock"
 	mockdb "github.com/mhdna/kashi/db/mock"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/labels"
 	"github.com/stretchr/testify/require"
 )
 
@@ -61,7 +62,7 @@ func pdfTestPages(t *testing.T, pdf []byte) []pdfTestPage {
 // the option on, that first page is an empty label of the same size and every
 // real label follows unchanged, so nothing is lost and nothing moves.
 func TestBlankFirstPagePutsOneEmptyLabelBeforeTheLabels(t *testing.T) {
-	items := []labelItem{
+	items := []labels.LabelItem{
 		{Name: "Lady Jacket", Code: "EL6LJ55", Barcode: "5901234123457", Price: "55.00", Qty: 3},
 		{Name: "Kids Pants", Code: "EL6KP15", Barcode: "4006381333931", Price: "15.00", Qty: 1},
 		{Name: "Cotton Socks", Code: "SK-007", Barcode: "9780201379624", Qty: 0}, // 0 still prints one
@@ -69,11 +70,11 @@ func TestBlankFirstPagePutsOneEmptyLabelBeforeTheLabels(t *testing.T) {
 	for _, size := range [][2]float64{{288, 144}, {216, 108}, {144, 72}} {
 		for _, separator := range []bool{false, true} {
 			name := fmt.Sprintf("%vx%v separator=%v", size[0], size[1], separator)
-			opts := labelOptions{Width: size[0], Height: size[1], Separator: separator, Fields: map[string]bool{"name": true, "qty": true}}
-			plain, err := buildLabelsPDF(items, opts)
+			opts := labels.LabelOptions{Width: size[0], Height: size[1], Separator: separator, Fields: map[string]bool{"name": true, "qty": true}}
+			plain, err := labels.BuildLabelsPDF(items, opts)
 			require.NoError(t, err, name)
 			opts.BlankFirstPage = true
-			padded, err := buildLabelsPDF(items, opts)
+			padded, err := labels.BuildLabelsPDF(items, opts)
 			require.NoError(t, err, name)
 
 			without := pdfTestPages(t, plain)

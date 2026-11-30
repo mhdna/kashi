@@ -12,6 +12,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 	"github.com/xuri/excelize/v2"
 )
 
@@ -155,10 +156,10 @@ func (req listBranchInvoicesRequest) filter() branchInvoiceFilter {
 		f.status = sql.NullString{String: req.Status, Valid: true}
 	}
 	if day, err := time.Parse("2006-01-02", req.DateFrom); err == nil {
-		f.dateFrom = sql.NullTime{Time: dayStart(day), Valid: true}
+		f.dateFrom = sql.NullTime{Time: businesstime.DayStart(day), Valid: true}
 	}
 	if day, err := time.Parse("2006-01-02", req.DateTo); err == nil {
-		f.dateTo = sql.NullTime{Time: dayStart(day.AddDate(0, 0, 1)), Valid: true}
+		f.dateTo = sql.NullTime{Time: businesstime.DayStart(day.AddDate(0, 0, 1)), Valid: true}
 	}
 	return f
 }
@@ -250,7 +251,7 @@ func (server *Server) exportBranchInvoices(ctx *gin.Context) {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return
 	}
-	name := fmt.Sprintf("invoices-%s.xlsx", businessToday().Format("2006-01-02"))
+	name := fmt.Sprintf("invoices-%s.xlsx", businesstime.Today().Format("2006-01-02"))
 	ctx.Header("Content-Disposition", `attachment; filename="`+name+`"`)
 	ctx.Data(http.StatusOK, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", data)
 }
@@ -297,7 +298,7 @@ func buildBranchInvoicesXLSX(invoices []db.BranchInvoice, branchNames, registerN
 		row := []any{
 			inv.BranchInvoiceCode, branchNames[inv.BranchID], registerNames[inv.RegisterID], inv.Kind, status,
 			inv.SalespersonName, float64(inv.Subtotal) / 100, float64(inv.GrandTotal) / 100, inv.LoyaltyPointsDelta,
-			inv.OccurredAt.In(businessZone).Format("2006-01-02 15:04"), inv.ReceivedAt.In(businessZone).Format("2006-01-02 15:04"),
+			inv.OccurredAt.In(businesstime.Zone).Format("2006-01-02 15:04"), inv.ReceivedAt.In(businesstime.Zone).Format("2006-01-02 15:04"),
 		}
 		cell, _ := excelize.CoordinatesToCellName(1, i+2)
 		if err := f.SetSheetRow(sheet, cell, &row); err != nil {

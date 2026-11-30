@@ -13,6 +13,7 @@ import (
 	"github.com/google/uuid"
 	mockdb "github.com/mhdna/kashi/db/mock"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 	"github.com/mhdna/kashi/util"
 	"github.com/stretchr/testify/require"
 )
@@ -63,7 +64,7 @@ func TestClientSourceReport(t *testing.T) {
 	}
 	var all []made
 	rng := rand.New(rand.NewSource(11))
-	start := time.Date(2026, 3, 1, 0, 0, 0, 0, businessZone)
+	start := time.Date(2026, 3, 1, 0, 0, 0, 0, businesstime.Zone)
 	for i := 0; i < 400; i++ {
 		m := made{day: rng.Intn(20), branch: branches[rng.Intn(3)], source: sourceIDs[rng.Intn(4)]}
 		// The first and last minute of a day belong to that day.

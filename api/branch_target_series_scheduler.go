@@ -7,6 +7,7 @@ import (
 	"time"
 
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 )
 
 // branchTargetSeriesCheckInterval mirrors recurringExpenseCheckInterval
@@ -38,7 +39,7 @@ func fireDueBranchTargetSeries(ctx context.Context, store db.Store, hub *branchH
 		return
 	}
 
-	now := businessToday()
+	now := businesstime.Today()
 	for _, s := range series {
 		ensureCurrentPeriod(ctx, store, hub, s, now)
 	}

@@ -1,4 +1,4 @@
-package api
+package labels
 
 import (
 	"bytes"
@@ -21,11 +21,11 @@ import (
 // the preview is the label.
 
 const (
-	labelDesignW  = 288.0
-	labelDesignH  = 144.0
+	LabelDesignW  = 288.0
+	LabelDesignH  = 144.0
 	labelSideBarW = 14.0 // border strip width on the design canvas
 
-	defaultLabelTheme = "classic"
+	DefaultLabelTheme = "classic"
 )
 
 type labelText struct {
@@ -67,7 +67,7 @@ type labelDigits struct {
 	Gap     float64 `json:"gap"` // below the lowest bar to the baseline
 }
 
-type labelDesign struct {
+type LabelDesign struct {
 	Font    string       `json:"font"`   // helvetica | times | courier
 	Align   string       `json:"align"`  // default for the text blocks
 	Margin  float64      `json:"margin"` // side margin for left and right alignment
@@ -80,22 +80,22 @@ type labelDesign struct {
 }
 
 // savedLabelDesign is what app_settings.barcode_label_design holds.
-type savedLabelDesign struct {
+type SavedLabelDesign struct {
 	Theme  string      `json:"theme"` // the theme it started from; informational
-	Design labelDesign `json:"design"`
+	Design LabelDesign `json:"design"`
 }
 
-type labelTheme struct {
+type LabelTheme struct {
 	ID          string      `json:"id"`
 	Name        string      `json:"name"`
 	Description string      `json:"description"`
 	BestFor     string      `json:"best_for"`
-	Design      labelDesign `json:"design"`
+	Design      LabelDesign `json:"design"`
 }
 
 // labelThemes is the catalog, the default first.
-func labelThemes() []labelTheme {
-	base := labelDesign{
+func LabelThemes() []LabelTheme {
+	base := LabelDesign{
 		Font: "helvetica", Align: "center", Margin: 14,
 		Price:   labelPrice{labelText: labelText{Enabled: true, Y: 118, Size: 24, Bold: true}, Suffix: " $", Rule: true, RuleY: 112, RuleScale: 1.8},
 		Name:    labelName{labelText: labelText{Enabled: true, Y: 92, Size: 17}, Variant: true},
@@ -144,7 +144,7 @@ func labelThemes() []labelTheme {
 	retro.Barcode = labelBarcode{Enabled: true, Y: 40, Height: 26, Module: 1.7, Guard: 8}
 	retro.Digits = labelDigits{Enabled: true, Size: 12, Gap: 12}
 
-	return []labelTheme{
+	return []LabelTheme{
 		{"classic", "Classic", "The original label: price over a rule, name, code, then the barcode.", "Any shop", base},
 		{"price-tag", "Price tag", "A very large price with a small name; the barcode sits low.", "Shelves and promotions", priceTag},
 		{"compact", "Compact", "Left aligned and dense, for small labels.", "Small labels, many details", compact},
@@ -154,15 +154,15 @@ func labelThemes() []labelTheme {
 	}
 }
 
-func defaultLabelDesign() labelDesign { return labelThemes()[0].Design }
+func DefaultLabelDesign() LabelDesign { return LabelThemes()[0].Design }
 
-func findLabelTheme(id string) (labelTheme, bool) {
-	for _, theme := range labelThemes() {
+func FindLabelTheme(id string) (LabelTheme, bool) {
+	for _, theme := range LabelThemes() {
 		if theme.ID == id {
 			return theme, true
 		}
 	}
-	return labelTheme{}, false
+	return LabelTheme{}, false
 }
 
 func clampF(v, lo, hi float64) float64 {
@@ -187,7 +187,7 @@ func oneOf(v string, allowed ...string) string {
 }
 
 func (t *labelText) normalize() {
-	t.Y = clampF(t.Y, 0, labelDesignH)
+	t.Y = clampF(t.Y, 0, LabelDesignH)
 	t.Size = clampF(t.Size, 4, 80)
 	if t.Align != "" {
 		t.Align = oneOf(t.Align, "center", "left", "right")
@@ -209,20 +209,20 @@ func cleanAffix(s string) string {
 
 // normalize clamps every number and enum to something the renderer can draw,
 // so a hand-edited or old saved design can never produce a broken label.
-func (d *labelDesign) normalize() {
+func (d *LabelDesign) Normalize() {
 	d.Font = oneOf(d.Font, "helvetica", "times", "courier")
 	d.Align = oneOf(d.Align, "center", "left", "right")
 	d.Margin = clampF(d.Margin, 0, 60)
 
 	d.Price.normalize()
 	d.Price.Prefix, d.Price.Suffix = cleanAffix(d.Price.Prefix), cleanAffix(d.Price.Suffix)
-	d.Price.RuleY = clampF(d.Price.RuleY, 0, labelDesignH)
+	d.Price.RuleY = clampF(d.Price.RuleY, 0, LabelDesignH)
 	d.Price.RuleScale = clampF(d.Price.RuleScale, 0.2, 4)
 	d.Name.normalize()
 	d.Brand.normalize()
 	d.Code.normalize()
 
-	d.Barcode.Y = clampF(d.Barcode.Y, 0, labelDesignH)
+	d.Barcode.Y = clampF(d.Barcode.Y, 0, LabelDesignH)
 	d.Barcode.Height = clampF(d.Barcode.Height, 6, 120)
 	d.Barcode.Module = clampF(d.Barcode.Module, 0.8, 3)
 	d.Barcode.Guard = clampF(d.Barcode.Guard, 0, 24)
@@ -235,15 +235,15 @@ func (d *labelDesign) normalize() {
 
 // parseSavedLabelDesign reads app_settings.barcode_label_design. Empty or
 // unreadable (nothing saved yet) is the default theme.
-func parseSavedLabelDesign(raw []byte) savedLabelDesign {
-	var saved savedLabelDesign
+func ParseSavedLabelDesign(raw []byte) SavedLabelDesign {
+	var saved SavedLabelDesign
 	if len(bytes.TrimSpace(raw)) == 0 || json.Unmarshal(raw, &saved) != nil || saved.Design.Font == "" {
-		return savedLabelDesign{Theme: defaultLabelTheme, Design: defaultLabelDesign()}
+		return SavedLabelDesign{Theme: DefaultLabelTheme, Design: DefaultLabelDesign()}
 	}
-	if _, ok := findLabelTheme(saved.Theme); !ok {
-		saved.Theme = defaultLabelTheme
+	if _, ok := FindLabelTheme(saved.Theme); !ok {
+		saved.Theme = DefaultLabelTheme
 	}
-	saved.Design.normalize()
+	saved.Design.Normalize()
 	return saved
 }
 
@@ -298,7 +298,7 @@ var timesBoldWidths = map[rune]float64{
 
 // labelTextWidth is the advance width of s in points for the family and
 // weight; characters outside ASCII use the family's digit width.
-func labelTextWidth(font string, bold bool, s string, size float64) float64 {
+func LabelTextWidth(font string, bold bool, s string, size float64) float64 {
 	var units float64
 	for _, r := range s {
 		switch font {
@@ -333,7 +333,7 @@ const (
 	labelOpRect   labelOpKind = iota
 	labelOpBorder             // a side strip; a rect the PDF writes at lower precision
 	labelOpLine
-	labelOpText
+	LabelOpText
 )
 
 // labelOp is one drawing primitive in design coordinates (origin bottom-left).
@@ -353,20 +353,20 @@ func alignedX(align string, left, right, width float64) float64 {
 	case "right":
 		return right - width
 	}
-	return (labelDesignW - width) / 2
+	return (LabelDesignW - width) / 2
 }
 
 // layoutLabel draws one label for it. borders adds the side strips used when
 // separator pages are on.
-func layoutLabel(it labelItem, bars string, d labelDesign, borders bool) []labelOp {
+func LayoutLabel(it LabelItem, bars string, d LabelDesign, borders bool) []labelOp {
 	var ops []labelOp
-	left, right := d.Margin, labelDesignW-d.Margin
+	left, right := d.Margin, LabelDesignW-d.Margin
 	if borders {
 		ops = append(ops,
-			labelOp{Kind: labelOpBorder, X: 0, Y: 0, W: labelSideBarW, H: labelDesignH},
-			labelOp{Kind: labelOpBorder, X: labelDesignW - labelSideBarW, Y: 0, W: labelSideBarW, H: labelDesignH})
+			labelOp{Kind: labelOpBorder, X: 0, Y: 0, W: labelSideBarW, H: LabelDesignH},
+			labelOp{Kind: labelOpBorder, X: LabelDesignW - labelSideBarW, Y: 0, W: labelSideBarW, H: LabelDesignH})
 		left = maxF(left, labelSideBarW+2)
-		right = minF(right, labelDesignW-labelSideBarW-2)
+		right = minF(right, LabelDesignW-labelSideBarW-2)
 	}
 	alignOf := func(own string) string {
 		if own != "" {
@@ -383,25 +383,25 @@ func layoutLabel(it labelItem, bars string, d labelDesign, borders bool) []label
 			s = strings.ToUpper(s)
 		}
 		size := t.Size
-		if w := labelTextWidth(d.Font, t.Bold, s, size); t.Fit && w > right-left && w > 0 {
+		if w := LabelTextWidth(d.Font, t.Bold, s, size); t.Fit && w > right-left && w > 0 {
 			size = size * (right - left) / w
 		}
-		w := labelTextWidth(d.Font, t.Bold, s, size)
-		ops = append(ops, labelOp{Kind: labelOpText, X: alignedX(alignOf(t.Align), left, right, w), Y: t.Y, Text: s, Size: size, Bold: t.Bold})
+		w := LabelTextWidth(d.Font, t.Bold, s, size)
+		ops = append(ops, labelOp{Kind: LabelOpText, X: alignedX(alignOf(t.Align), left, right, w), Y: t.Y, Text: s, Size: size, Bold: t.Bold})
 	}
 
 	if d.Price.Enabled && it.Price != "" {
 		priceText := d.Price.Prefix + it.Price + d.Price.Suffix
 		size := d.Price.Size
-		w := labelTextWidth(d.Font, d.Price.Bold, priceText, size)
+		w := LabelTextWidth(d.Font, d.Price.Bold, priceText, size)
 		if d.Price.Fit && w > right-left && w > 0 {
 			size, w = size*(right-left)/w, right-left
 		}
 		x := alignedX(alignOf(d.Price.Align), left, right, w)
-		ops = append(ops, labelOp{Kind: labelOpText, X: x, Y: d.Price.Y, Text: priceText, Size: size, Bold: d.Price.Bold})
+		ops = append(ops, labelOp{Kind: LabelOpText, X: x, Y: d.Price.Y, Text: priceText, Size: size, Bold: d.Price.Bold})
 		if d.Price.Rule {
 			lineW := w * d.Price.RuleScale
-			if limit := labelDesignW - 2*labelSideBarW - 8; lineW > limit {
+			if limit := LabelDesignW - 2*labelSideBarW - 8; lineW > limit {
 				lineW = limit
 			}
 			lineX := alignedX(alignOf(d.Price.Align), left, right, lineW)
@@ -453,8 +453,8 @@ func layoutLabel(it labelItem, bars string, d labelDesign, borders bool) []label
 			x += module
 		}
 		if d.Digits.Enabled {
-			digitsW := labelTextWidth(d.Font, false, it.Barcode, d.Digits.Size)
-			ops = append(ops, labelOp{Kind: labelOpText, X: barcodeX + (barcodeW-digitsW)/2, Y: guardY - d.Digits.Gap, Text: it.Barcode, Size: d.Digits.Size})
+			digitsW := LabelTextWidth(d.Font, false, it.Barcode, d.Digits.Size)
+			ops = append(ops, labelOp{Kind: LabelOpText, X: barcodeX + (barcodeW-digitsW)/2, Y: guardY - d.Digits.Gap, Text: it.Barcode, Size: d.Digits.Size})
 		}
 	}
 	return ops
@@ -502,7 +502,7 @@ func labelPDFContent(ops []labelOp, font string, scale, yOffset float64) string 
 			fmt.Fprintf(&c, "%.3f %.2f %.3f %.2f re f\n", op.X, op.Y, op.W, op.H)
 		case labelOpLine:
 			fmt.Fprintf(&c, "%.2f w %.2f %.2f m %.2f %.2f l S\n", op.W, op.X, op.Y, op.X2, op.Y2)
-		case labelOpText:
+		case LabelOpText:
 			fmt.Fprintf(&c, "BT %s %.2f Tf %.2f %.2f Td (%s) Tj ET\n", labelFontRes(font, op.Bold), op.Size, op.X, op.Y, pdfEscape(op.Text))
 		}
 	}
@@ -528,13 +528,13 @@ func svgFontFamily(font string) string {
 
 // labelSVG draws the label as the PDF will: the same design scaled to the
 // label's page size, centred vertically.
-func labelSVG(ops []labelOp, font string, width, height float64) string {
-	scale := width / labelDesignW
-	if hs := height / labelDesignH; hs < scale {
+func LabelSVG(ops []labelOp, font string, width, height float64) string {
+	scale := width / LabelDesignW
+	if hs := height / LabelDesignH; hs < scale {
 		scale = hs
 	}
-	yOffset := (height - labelDesignH*scale) / 2
-	flip := func(y float64) float64 { return labelDesignH - y }
+	yOffset := (height - LabelDesignH*scale) / 2
+	flip := func(y float64) float64 { return LabelDesignH - y }
 
 	var b strings.Builder
 	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.2f %.2f" width="%.2f" height="%.2f" font-family="%s">`,
@@ -547,7 +547,7 @@ func labelSVG(ops []labelOp, font string, width, height float64) string {
 			fmt.Fprintf(&b, `<rect x="%.3f" y="%.3f" width="%.3f" height="%.3f"/>`, op.X, flip(op.Y+op.H), op.W, op.H)
 		case labelOpLine:
 			fmt.Fprintf(&b, `<line x1="%.3f" y1="%.3f" x2="%.3f" y2="%.3f" stroke="#000" stroke-width="%.2f"/>`, op.X, flip(op.Y), op.X2, flip(op.Y2), op.W)
-		case labelOpText:
+		case LabelOpText:
 			weight := "400"
 			if op.Bold {
 				weight = "700"

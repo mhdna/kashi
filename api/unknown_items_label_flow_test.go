@@ -20,6 +20,7 @@ import (
 	"github.com/google/uuid"
 	_ "github.com/lib/pq"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/labelreader"
 	"github.com/mhdna/kashi/util"
 	"github.com/stretchr/testify/require"
 )
@@ -28,13 +29,13 @@ import (
 // set, holds the answer until it's closed (to land the sale first).
 type fakeLabelReader struct {
 	mu      sync.Mutex
-	reading labelReading
+	reading labelreader.LabelReading
 	err     error
 	gate    chan struct{}
 	calls   int
 }
 
-func (f *fakeLabelReader) Read(ctx context.Context, _ []byte, _ string) (labelReading, error) {
+func (f *fakeLabelReader) Read(ctx context.Context, _ []byte, _ string) (labelreader.LabelReading, error) {
 	f.mu.Lock()
 	gate := f.gate
 	f.calls++
@@ -195,7 +196,7 @@ func TestUnknownItemsLabelFlow(t *testing.T) {
 
 	// 1. The user's label: two units on one line, one picture, the reading
 	// back before the sale lands. The cashier charged $10, the label says $12.
-	reader.reading = labelReading{Name: "cup set 6pcs basic-Glasses", Code: code, Price: floatPtr(12), Barcode: barcode}
+	reader.reading = labelreader.LabelReading{Name: "cup set 6pcs basic-Glasses", Code: code, Price: floatPtr(12), Barcode: barcode}
 	first := uuid.NewString()
 	token := open(first, []map[string]any{
 		{"slot_ref": "1", "label": "Unknown item", "unit_price": 1000, "line_ref": "a"},
@@ -259,7 +260,7 @@ func TestUnknownItemsLabelFlow(t *testing.T) {
 	gate := make(chan struct{})
 	reader.mu.Lock()
 	reader.gate = gate
-	reader.reading = labelReading{Name: "glasses", Code: "OTHER-" + util.RandomString(4), Price: floatPtr(10), Barcode: ""}
+	reader.reading = labelreader.LabelReading{Name: "glasses", Code: "OTHER-" + util.RandomString(4), Price: floatPtr(10), Barcode: ""}
 	reader.mu.Unlock()
 	second := uuid.NewString()
 	token = open(second, []map[string]any{
@@ -276,7 +277,7 @@ func TestUnknownItemsLabelFlow(t *testing.T) {
 	// 3. A label with no barcode, and nothing scanned: left for a person.
 	reader.mu.Lock()
 	reader.gate = nil
-	reader.reading = labelReading{Name: "plate", Code: "PL-" + util.RandomString(4), Price: floatPtr(3)}
+	reader.reading = labelreader.LabelReading{Name: "plate", Code: "PL-" + util.RandomString(4), Price: floatPtr(3)}
 	reader.mu.Unlock()
 	third := uuid.NewString()
 	token = open(third, []map[string]any{{"slot_ref": "1", "label": "Unknown item", "unit_price": 300}})
@@ -308,7 +309,7 @@ func TestUnknownItemsLabelFlow(t *testing.T) {
 	barcode5 := withCheckDigit(fmt.Sprintf("80%010d", rng.Int63n(1e10)))
 	reader.mu.Lock()
 	reader.err = nil
-	reader.reading = labelReading{Name: "bowl", Code: code, Barcode: barcode5}
+	reader.reading = labelreader.LabelReading{Name: "bowl", Code: code, Barcode: barcode5}
 	reader.mu.Unlock()
 	fifth := uuid.NewString()
 	token = open(fifth, []map[string]any{{"slot_ref": "1", "label": "Unknown item", "unit_price": 700}})

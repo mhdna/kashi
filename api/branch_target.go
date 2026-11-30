@@ -10,6 +10,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 )
 
 // branchTargetColorPalette is cycled through (by how many targets a branch
@@ -239,7 +240,7 @@ func (server *Server) branchTargetsProgress(ctx *gin.Context) {
 
 	rows, err := server.store.ListBranchTargetsProgress(ctx, db.ListBranchTargetsProgressParams{
 		BranchID: branchID,
-		Since:    businessToday().AddDate(0, -2, 0),
+		Since:    businesstime.Today().AddDate(0, -2, 0),
 	})
 	if err != nil {
 		server.writeError(ctx, http.StatusInternalServerError, err)

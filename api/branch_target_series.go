@@ -6,6 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 )
 
 type createBranchTargetSeriesRequest struct {
@@ -113,7 +114,7 @@ func (server *Server) setBranchTargetSeriesActive(ctx *gin.Context) {
 	}
 	// The till's target bars follow the toggle at once: periods running or
 	// still to come are hidden on pause and restored on resume.
-	today := businessToday()
+	today := businesstime.Today()
 	if err := server.store.SetBranchTargetsActiveBySeriesSince(ctx, db.SetBranchTargetsActiveBySeriesSinceParams{
 		SeriesID: sql.NullInt64{Int64: series.ID, Valid: true},
 		IsActive: req.Active,
@@ -130,10 +131,10 @@ func (server *Server) setBranchTargetSeriesActive(ctx *gin.Context) {
 }
 
 type updateBranchTargetSeriesRequest struct {
-	ID            int64  `uri:"id" binding:"required,min=1"`
-	TargetAmount  int64  `json:"target_amount" binding:"required,min=1"`
-	StartDay      int32  `json:"start_day" binding:"required,min=1,max=31"`
-	IntervalCount int32  `json:"interval_count" binding:"required,min=1"`
+	ID            int64 `uri:"id" binding:"required,min=1"`
+	TargetAmount  int64 `json:"target_amount" binding:"required,min=1"`
+	StartDay      int32 `json:"start_day" binding:"required,min=1,max=31"`
+	IntervalCount int32 `json:"interval_count" binding:"required,min=1"`
 	// Optional; blank keeps the series' current color rather than clearing it.
 	Color string `json:"color"`
 }

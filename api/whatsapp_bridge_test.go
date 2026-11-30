@@ -16,6 +16,7 @@ import (
 	"github.com/golang/mock/gomock"
 	mockdb "github.com/mhdna/kashi/db/mock"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 	"github.com/stretchr/testify/require"
 )
 
@@ -214,7 +215,7 @@ func TestSendWhatsAppViaBridge(t *testing.T) {
 		require.NotEmpty(t, got["poll"])
 		require.Nil(t, got["image"])
 		require.Equal(t, "Hi Sara,\nThank you for shopping at Grand Bazaar today\n🧾 SA/CT/2026/00482\n📅 "+
-			time.Now().In(businessZone).Format("02/01/2006")+"\n💳 $156.25\n\nHow was your visit today?", got["text"])
+			time.Now().In(businesstime.Zone).Format("02/01/2006")+"\n💳 $156.25\n\nHow was your visit today?", got["text"])
 	})
 
 	t.Run("no number for the branch fails without calling the bridge", func(t *testing.T) {
@@ -457,7 +458,7 @@ func TestSendWhatsAppViaBridgePollAfterWelcomeJoinsItsRow(t *testing.T) {
 
 func TestWhatsAppCombinedPollText(t *testing.T) {
 	sender := db.GetWhatsAppSenderSettingsRow{}
-	at := time.Date(2026, 10, 29, 12, 0, 0, 0, businessZone)
+	at := time.Date(2026, 10, 29, 12, 0, 0, 0, businesstime.Zone)
 	values := whatsAppMessageValues(sender, nil, "Ahmad Saleh", "Centro", "GB-48213", 4250, at)
 	require.Equal(t, "Hi Ahmad,\nThank you for shopping at Grand Bazaar today\n🧾 GB-48213\n📅 29/10/2026\n💳 $42.50\n\nHow was your visit today?",
 		whatsAppCombinedPollText(sender, values))

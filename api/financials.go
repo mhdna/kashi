@@ -6,6 +6,8 @@ import (
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
+	"github.com/mhdna/kashi/internal/forecast"
 )
 
 // The Financials page: the last year of daily sales, gross profit and
@@ -46,30 +48,30 @@ type financialsEvent struct {
 }
 
 func (server *Server) getFinancials(ctx *gin.Context) {
-	today := businessToday()
+	today := businesstime.Today()
 	tomorrow := today.AddDate(0, 0, 1)
 	from := today.AddDate(0, 0, -financialsHistoryDays)
 	to := today.AddDate(0, 0, financialsForecastDays)
 	// The forecast's season looks a year back from each shown day, plus its
 	// own 12-week window before that.
-	historyFrom := from.AddDate(-1, 0, -forecastWeekdayDays)
+	historyFrom := from.AddDate(-1, 0, -forecast.ForecastWeekdayDays)
 
-	sales, err := server.store.ReportDailySales(ctx, db.ReportDailySalesParams{DateFrom: dayStart(historyFrom), DateTo: dayStart(tomorrow)})
+	sales, err := server.store.ReportDailySales(ctx, db.ReportDailySalesParams{DateFrom: businesstime.DayStart(historyFrom), DateTo: businesstime.DayStart(tomorrow)})
 	if err != nil {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return
 	}
-	costed, err := server.store.ReportDailyCosted(ctx, db.ReportDailyCostedParams{DateFrom: dayStart(from), DateTo: dayStart(tomorrow)})
+	costed, err := server.store.ReportDailyCosted(ctx, db.ReportDailyCostedParams{DateFrom: businesstime.DayStart(from), DateTo: businesstime.DayStart(tomorrow)})
 	if err != nil {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return
 	}
-	branchExpenses, err := server.store.DashboardBranchExpenseSeries(ctx, db.DashboardBranchExpenseSeriesParams{DateFrom: dayStart(from), DateTo: dayStart(tomorrow)})
+	branchExpenses, err := server.store.DashboardBranchExpenseSeries(ctx, db.DashboardBranchExpenseSeriesParams{DateFrom: businesstime.DayStart(from), DateTo: businesstime.DayStart(tomorrow)})
 	if err != nil {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return
 	}
-	adminExpenses, err := server.store.DashboardAdminExpenseSeries(ctx, db.DashboardAdminExpenseSeriesParams{DateFrom: dayStart(from), DateTo: dayStart(tomorrow)})
+	adminExpenses, err := server.store.DashboardAdminExpenseSeries(ctx, db.DashboardAdminExpenseSeriesParams{DateFrom: businesstime.DayStart(from), DateTo: businesstime.DayStart(tomorrow)})
 	if err != nil {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return
@@ -91,7 +93,7 @@ func (server *Server) getFinancials(ctx *gin.Context) {
 		expensesByDay[row.Day.Format("2006-01-02")] += row.Total
 	}
 
-	forecast := newSalesForecaster(historyFrom, salesByDay, today).forecastRange(from, to, today)
+	forecast := forecast.NewSalesForecaster(historyFrom, salesByDay, today).ForecastRange(from, to, today)
 	spikeOver := expenseSpikeThreshold(expensesByDay)
 
 	days := make([]financialsDay, 0, financialsHistoryDays+financialsForecastDays)
@@ -205,7 +207,7 @@ func expenseSpikeThreshold(byDay map[string]int64) int64 {
 	if len(values) < 10 {
 		return 0
 	}
-	m := mean(values)
+	m := forecast.Mean(values)
 	var variance float64
 	for _, v := range values {
 		variance += (v - m) * (v - m)

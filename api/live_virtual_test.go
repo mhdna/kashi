@@ -12,6 +12,7 @@ import (
 	"github.com/gorilla/websocket"
 	mockdb "github.com/mhdna/kashi/db/mock"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/livehub"
 	"github.com/stretchr/testify/require"
 )
 
@@ -89,8 +90,8 @@ func TestVirtualHelloAndStartMessages(t *testing.T) {
 	require.Equal(t, "live_view_start", m.Type)
 	require.True(t, m.Virtual)
 	require.True(t, m.Control)
-	infos := rig.server.liveHub.info()
-	require.Equal(t, []liveSessionInfo{{RegisterID: 10, BranchID: 1, Watchers: []string{"Admin"}, Virtual: true}}, infos)
+	infos := rig.server.liveHub.Info()
+	require.Equal(t, []livehub.LiveSessionInfo{{RegisterID: 10, BranchID: 1, Watchers: []string{"Admin"}, Virtual: true}}, infos)
 }
 
 func TestVirtualOneUserAtATime(t *testing.T) {
@@ -105,9 +106,9 @@ func TestVirtualOneUserAtATime(t *testing.T) {
 	t.Cleanup(func() { second.Close() })
 	require.JSONEq(t, `{"t":"error","msg":"User1 is using this till's separate screen"}`, readText(t, second))
 	// The first user is not disturbed, and after they leave another may open it.
-	require.Len(t, rig.server.liveHub.info(), 1)
+	require.Len(t, rig.server.liveHub.Info(), 1)
 	first.Close()
-	require.Eventually(t, func() bool { return len(rig.server.liveHub.info()) == 0 }, 2*time.Second, 10*time.Millisecond)
+	require.Eventually(t, func() bool { return len(rig.server.liveHub.Info()) == 0 }, 2*time.Second, 10*time.Millisecond)
 	third := rig.mustWatchVirtual(2, 10)
 	require.Contains(t, readText(t, third), `"virtual":true`)
 
@@ -160,28 +161,28 @@ func TestVirtualAndMirrorNeverCross(t *testing.T) {
 
 	// The mirror closing leaves the separate screen running, and the reverse.
 	mirror.Close()
-	require.Eventually(t, func() bool { return len(rig.server.liveHub.info()) == 1 }, 2*time.Second, 10*time.Millisecond)
-	require.True(t, rig.server.liveHub.info()[0].Virtual)
+	require.Eventually(t, func() bool { return len(rig.server.liveHub.Info()) == 1 }, 2*time.Second, 10*time.Millisecond)
+	require.True(t, rig.server.liveHub.Info()[0].Virtual)
 	m := branchMessage(t, branch)
 	require.Equal(t, "live_view_stop", m.Type)
 	require.False(t, m.Virtual, "the mirror's stop must not stop the separate screen")
 }
 
 func TestVirtualCountsTowardTheCap(t *testing.T) {
-	h := newLiveHub()
-	w := func() *liveWatcher { return testWatcher("w") }
+	h := livehub.NewLiveHub()
+	w := func() *livehub.LiveWatcher { return testWatcher("w") }
 	for i := int64(1); i <= 2; i++ {
-		_, err := h.join(liveKey{ID: i}, 1, w())
+		_, err := h.Join(livehub.LiveKey{ID: i}, 1, w())
 		require.NoError(t, err)
 	}
-	_, err := h.join(liveKey{ID: 1, Virtual: true}, 1, w())
+	_, err := h.Join(livehub.LiveKey{ID: 1, Virtual: true}, 1, w())
 	require.NoError(t, err, "the third session, a separate screen, fits")
-	_, err = h.join(liveKey{ID: 3}, 1, w())
-	require.ErrorIs(t, err, errLiveFull)
-	_, err = h.join(liveKey{ID: 2, Virtual: true}, 1, w())
-	require.ErrorIs(t, err, errLiveFull)
+	_, err = h.Join(livehub.LiveKey{ID: 3}, 1, w())
+	require.ErrorIs(t, err, livehub.ErrLiveFull)
+	_, err = h.Join(livehub.LiveKey{ID: 2, Virtual: true}, 1, w())
+	require.ErrorIs(t, err, livehub.ErrLiveFull)
 	// More watchers on an open mirror are still fine.
-	_, err = h.join(liveKey{ID: 1}, 1, w())
+	_, err = h.Join(livehub.LiveKey{ID: 1}, 1, w())
 	require.NoError(t, err)
 }
 
@@ -214,7 +215,7 @@ func TestControlOffEndsSeparateScreensButOnlyDowngradesMirrors(t *testing.T) {
 		}
 	}
 	require.True(t, sawStop && sawMirrorMode, "till told to end the separate screen and to drop control on the mirror")
-	infos := rig.server.liveHub.info()
+	infos := rig.server.liveHub.Info()
 	require.Len(t, infos, 1)
 	require.False(t, infos[0].Virtual, "the mirror stays")
 }
@@ -237,7 +238,7 @@ func TestViewOffEndsBothAndTellsTillsWhichKind(t *testing.T) {
 		stops[m.Virtual] = true
 	}
 	require.Equal(t, map[bool]bool{true: true, false: true}, stops)
-	require.Empty(t, rig.server.liveHub.info())
+	require.Empty(t, rig.server.liveHub.Info())
 }
 
 func TestTillReconnectRestartsBothKinds(t *testing.T) {
@@ -270,12 +271,12 @@ func TestTillReconnectRestartsBothKinds(t *testing.T) {
 func TestLiveHubSessionsNeverCrossRandomized(t *testing.T) {
 	for seed := int64(1); seed <= 30; seed++ {
 		r := rand.New(rand.NewSource(seed))
-		h := newLiveHub()
-		h.maxSessions = 100
+		h := livehub.NewLiveHub()
+		h.MaxSessions = 100
 		type sess struct {
-			key  liveKey
-			w    *liveWatcher
-			till *wsConn
+			key  livehub.LiveKey
+			w    *livehub.LiveWatcher
+			till *livehub.WsConn
 			next int
 		}
 		var all []*sess
@@ -284,19 +285,19 @@ func TestLiveHubSessionsNeverCrossRandomized(t *testing.T) {
 				if virtual && r.Intn(2) == 0 {
 					continue
 				}
-				s := &sess{key: liveKey{ID: id, Virtual: virtual}, w: testWatcher(fmt.Sprintf("w%d%v", id, virtual))}
-				_, err := h.join(s.key, 1, s.w)
+				s := &sess{key: livehub.LiveKey{ID: id, Virtual: virtual}, w: testWatcher(fmt.Sprintf("w%d%v", id, virtual))}
+				_, err := h.Join(s.key, 1, s.w)
 				require.NoError(t, err)
 				s.till, _ = wsPair(t)
-				require.True(t, h.attachTill(s.key, s.till))
-				h.relay(s.key, s.till, []byte(fmt.Sprintf(`{"full":true,"tag":"%d-%v","n":0}`, id, virtual)))
+				require.True(t, h.AttachTill(s.key, s.till))
+				h.Relay(s.key, s.till, []byte(fmt.Sprintf(`{"full":true,"tag":"%d-%v","n":0}`, id, virtual)))
 				all = append(all, s)
 			}
 		}
-		for i := 0; i < liveWatcherQueue-10; i++ { // stays inside one watcher queue
+		for i := 0; i < livehub.LiveWatcherQueue-10; i++ { // stays inside one watcher queue
 			s := all[r.Intn(len(all))]
 			s.next++
-			h.relay(s.key, s.till, []byte(fmt.Sprintf(`{"tag":"%d-%v","n":%d}`, s.key.ID, s.key.Virtual, s.next)))
+			h.Relay(s.key, s.till, []byte(fmt.Sprintf(`{"tag":"%d-%v","n":%d}`, s.key.ID, s.key.Virtual, s.next)))
 		}
 		for _, s := range all {
 			got := queued(s.w)
@@ -311,7 +312,7 @@ func TestLiveHubSessionsNeverCrossRandomized(t *testing.T) {
 		a, b := all[0], all[len(all)-1]
 		if a != b {
 			before := len(queued(b.w))
-			h.relay(b.key, a.till, []byte(`{"tag":"wrong"}`))
+			h.Relay(b.key, a.till, []byte(`{"tag":"wrong"}`))
 			require.Zero(t, before+len(queued(b.w)))
 		}
 	}

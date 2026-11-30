@@ -8,6 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 )
 
 type listProductRevenueRequest struct {
@@ -32,7 +33,7 @@ func (req listProductRevenueRequest) toArgs() (from, to time.Time, category, sub
 	}
 	// Inclusive end day, matching the [from, to) filters below; both
 	// bounds are midnights in businessZone.
-	from, to = dayStart(from), dayStart(to.AddDate(0, 0, 1))
+	from, to = businesstime.DayStart(from), businesstime.DayStart(to.AddDate(0, 0, 1))
 	if req.CategoryValueID > 0 {
 		category = sql.NullInt64{Int64: req.CategoryValueID, Valid: true}
 	}

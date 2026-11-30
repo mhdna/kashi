@@ -1,4 +1,4 @@
-package api
+package labelreader
 
 import (
 	"bytes"
@@ -30,12 +30,12 @@ const (
 	labelProviderGroq      = "groq"
 	labelProviderAnthropic = "anthropic"
 
-	defaultGroqLabelModel      = "qwen/qwen3.8-27b"
-	defaultAnthropicLabelModel = "claude-opus-5-5"
+	DefaultGroqLabelModel      = "qwen/qwen3.8-27b"
+	DefaultAnthropicLabelModel = "claude-opus-5-5"
 
 	groqChatURL      = "https://api.groq.com/openai/v1/chat/completions"
-	labelReadTimeout = 90 * time.Second
-	maxLabelNameLen  = 80
+	LabelReadTimeout = 90 * time.Second
+	MaxLabelNameLen  = 80
 	maxLabelCodeLen  = 40
 )
 
@@ -49,21 +49,21 @@ Read the label and answer with one JSON object and nothing else:
 Use "" (or null for price) for anything that isn't on the label or that you can't read for sure. Never guess.`
 
 // labelReading is what a model read off one label, as it said it.
-type labelReading struct {
+type LabelReading struct {
 	Name    string   `json:"name"`
 	Code    string   `json:"code"`
 	Price   *float64 `json:"price"`
 	Barcode string   `json:"barcode"`
 }
 
-type labelReader interface {
-	Read(ctx context.Context, image []byte, contentType string) (labelReading, error)
+type LabelReader interface {
+	Read(ctx context.Context, image []byte, contentType string) (LabelReading, error)
 }
 
 // newLabelReader returns the reader the config asks for, or nil when the
 // label reader is off (no provider, or no key for it).
-func newLabelReader(config util.Config) labelReader {
-	httpClient := &http.Client{Timeout: labelReadTimeout}
+func NewLabelReader(config util.Config) LabelReader {
+	httpClient := &http.Client{Timeout: LabelReadTimeout}
 	switch strings.ToLower(strings.TrimSpace(config.LabelReaderProvider)) {
 	case labelProviderGroq:
 		if config.GroqAPIKey == "" {
@@ -71,34 +71,34 @@ func newLabelReader(config util.Config) labelReader {
 		}
 		model := config.LabelReaderModel
 		if model == "" {
-			model = defaultGroqLabelModel
+			model = DefaultGroqLabelModel
 		}
-		return &groqLabelReader{apiKey: config.GroqAPIKey, model: model, url: groqChatURL, http: httpClient}
+		return &GroqLabelReader{ApiKey: config.GroqAPIKey, Model: model, Url: groqChatURL, Http: httpClient}
 	case labelProviderAnthropic:
 		if config.AnthropicAPIKey == "" {
 			return nil
 		}
 		model := config.LabelReaderModel
 		if model == "" {
-			model = defaultAnthropicLabelModel
+			model = DefaultAnthropicLabelModel
 		}
-		return newAnthropicLabelReader(model, option.WithAPIKey(config.AnthropicAPIKey), option.WithHTTPClient(httpClient))
+		return NewAnthropicLabelReader(model, option.WithAPIKey(config.AnthropicAPIKey), option.WithHTTPClient(httpClient))
 	}
 	return nil
 }
 
 // --- Groq: an OpenAI-style chat completion with the picture inline ---
 
-type groqLabelReader struct {
-	apiKey string
-	model  string
-	url    string
-	http   *http.Client
+type GroqLabelReader struct {
+	ApiKey string
+	Model  string
+	Url    string
+	Http   *http.Client
 }
 
-func (r *groqLabelReader) Read(ctx context.Context, image []byte, contentType string) (labelReading, error) {
+func (r *GroqLabelReader) Read(ctx context.Context, image []byte, contentType string) (LabelReading, error) {
 	body, err := json.Marshal(map[string]any{
-		"model": r.model,
+		"model": r.Model,
 		"messages": []any{map[string]any{
 			"role": "user",
 			"content": []any{
@@ -112,25 +112,25 @@ func (r *groqLabelReader) Read(ctx context.Context, image []byte, contentType st
 		"max_tokens":      512,
 	})
 	if err != nil {
-		return labelReading{}, err
+		return LabelReading{}, err
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, r.url, bytes.NewReader(body))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, r.Url, bytes.NewReader(body))
 	if err != nil {
-		return labelReading{}, err
+		return LabelReading{}, err
 	}
-	req.Header.Set("Authorization", "Bearer "+r.apiKey)
+	req.Header.Set("Authorization", "Bearer "+r.ApiKey)
 	req.Header.Set("Content-Type", "application/json")
-	resp, err := r.http.Do(req)
+	resp, err := r.Http.Do(req)
 	if err != nil {
-		return labelReading{}, fmt.Errorf("groq: %w", err)
+		return LabelReading{}, fmt.Errorf("groq: %w", err)
 	}
 	defer resp.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
 	if err != nil {
-		return labelReading{}, fmt.Errorf("groq: %w", err)
+		return LabelReading{}, fmt.Errorf("groq: %w", err)
 	}
 	if resp.StatusCode != http.StatusOK {
-		return labelReading{}, fmt.Errorf("groq: %s: %s", resp.Status, strings.TrimSpace(string(raw)))
+		return LabelReading{}, fmt.Errorf("groq: %s: %s", resp.Status, strings.TrimSpace(string(raw)))
 	}
 	var out struct {
 		Choices []struct {
@@ -140,23 +140,23 @@ func (r *groqLabelReader) Read(ctx context.Context, image []byte, contentType st
 		} `json:"choices"`
 	}
 	if err := json.Unmarshal(raw, &out); err != nil {
-		return labelReading{}, fmt.Errorf("groq: %w", err)
+		return LabelReading{}, fmt.Errorf("groq: %w", err)
 	}
 	if len(out.Choices) == 0 {
-		return labelReading{}, errors.New("groq: no answer")
+		return LabelReading{}, errors.New("groq: no answer")
 	}
-	return parseLabelJSON(out.Choices[0].Message.Content)
+	return ParseLabelJSON(out.Choices[0].Message.Content)
 }
 
 // --- Anthropic: Claude with structured output ---
 
-type anthropicLabelReader struct {
+type AnthropicLabelReader struct {
 	client anthropic.Client
-	model  string
+	Model  string
 }
 
-func newAnthropicLabelReader(model string, opts ...option.RequestOption) *anthropicLabelReader {
-	return &anthropicLabelReader{client: anthropic.NewClient(opts...), model: model}
+func NewAnthropicLabelReader(model string, opts ...option.RequestOption) *AnthropicLabelReader {
+	return &AnthropicLabelReader{client: anthropic.NewClient(opts...), Model: model}
 }
 
 var labelReadingSchema = map[string]any{
@@ -171,9 +171,9 @@ var labelReadingSchema = map[string]any{
 	"additionalProperties": false,
 }
 
-func (r *anthropicLabelReader) Read(ctx context.Context, image []byte, contentType string) (labelReading, error) {
+func (r *AnthropicLabelReader) Read(ctx context.Context, image []byte, contentType string) (LabelReading, error) {
 	msg, err := r.client.Messages.New(ctx, anthropic.MessageNewParams{
-		Model:     r.model,
+		Model:     r.Model,
 		MaxTokens: 4096,
 		// Reading one label is simple: low effort keeps it quick and cheap.
 		OutputConfig: anthropic.OutputConfigParam{
@@ -186,10 +186,10 @@ func (r *anthropicLabelReader) Read(ctx context.Context, image []byte, contentTy
 		)},
 	})
 	if err != nil {
-		return labelReading{}, fmt.Errorf("anthropic: %w", err)
+		return LabelReading{}, fmt.Errorf("anthropic: %w", err)
 	}
 	if msg.StopReason == anthropic.StopReasonRefusal {
-		return labelReading{}, errors.New("anthropic: the model declined to read this picture")
+		return LabelReading{}, errors.New("anthropic: the model declined to read this picture")
 	}
 	var text strings.Builder
 	for _, block := range msg.Content {
@@ -197,39 +197,39 @@ func (r *anthropicLabelReader) Read(ctx context.Context, image []byte, contentTy
 			text.WriteString(t.Text)
 		}
 	}
-	return parseLabelJSON(text.String())
+	return ParseLabelJSON(text.String())
 }
 
 // parseLabelJSON takes the model's answer: the JSON object, even when it
 // came wrapped in a code fence or a sentence.
-func parseLabelJSON(text string) (labelReading, error) {
+func ParseLabelJSON(text string) (LabelReading, error) {
 	start := strings.Index(text, "{")
 	end := strings.LastIndex(text, "}")
 	if start < 0 || end < start {
-		return labelReading{}, fmt.Errorf("no JSON in the answer: %q", clip(text, 200))
+		return LabelReading{}, fmt.Errorf("no JSON in the answer: %q", Clip(text, 200))
 	}
-	var reading labelReading
+	var reading LabelReading
 	if err := json.Unmarshal([]byte(text[start:end+1]), &reading); err != nil {
-		return labelReading{}, fmt.Errorf("bad JSON in the answer: %w", err)
+		return LabelReading{}, fmt.Errorf("bad JSON in the answer: %w", err)
 	}
 	return reading, nil
 }
 
 // labelFields is a reading cleaned up for storing: trimmed, the price in
 // cents, the barcode digits only and kept only when its check digit holds.
-type labelFields struct {
+type LabelFields struct {
 	Name       string
 	Code       string
 	Barcode    string
 	PriceCents *int64
 }
 
-func cleanLabelReading(r labelReading) labelFields {
-	f := labelFields{
-		Name: clip(strings.Join(strings.Fields(r.Name), " "), maxLabelNameLen),
-		Code: clip(strings.Join(strings.Fields(r.Code), ""), maxLabelCodeLen),
+func CleanLabelReading(r LabelReading) LabelFields {
+	f := LabelFields{
+		Name: Clip(strings.Join(strings.Fields(r.Name), " "), MaxLabelNameLen),
+		Code: Clip(strings.Join(strings.Fields(r.Code), ""), maxLabelCodeLen),
 	}
-	if digits := digitsOnly(r.Barcode); validGTIN(digits) {
+	if digits := digitsOnly(r.Barcode); ValidGTIN(digits) {
 		f.Barcode = digits
 	}
 	if r.Price != nil && *r.Price > 0 && *r.Price < 1e7 {
@@ -239,7 +239,7 @@ func cleanLabelReading(r labelReading) labelFields {
 	return f
 }
 
-func clip(s string, n int) string {
+func Clip(s string, n int) string {
 	runes := []rune(s)
 	if len(runes) > n {
 		return strings.TrimSpace(string(runes[:n]))
@@ -260,7 +260,7 @@ func digitsOnly(s string) string {
 // validGTIN checks an EAN-8, UPC-A, EAN-13 or GTIN-14 by its check digit:
 // a misread digit almost never still adds up, so a reading that passes is
 // the printed barcode.
-func validGTIN(digits string) bool {
+func ValidGTIN(digits string) bool {
 	switch len(digits) {
 	case 8, 12, 13, 14:
 	default:
@@ -279,7 +279,7 @@ func validGTIN(digits string) bool {
 }
 
 // labelPlan is what to do with one pictured line once its sale has landed.
-type labelPlan struct {
+type LabelPlan struct {
 	Barcode string
 	Code    string
 	Name    string
@@ -295,8 +295,8 @@ type labelPlan struct {
 // cleanLabelReading only kept when its check digit holds. With no barcode
 // the line is left for a person: a product without one couldn't be found
 // again at the next sale.
-func planLabelProduct(f labelFields, scannedBarcode string, unitPrice int64) labelPlan {
-	plan := labelPlan{Code: f.Code, Name: f.Name}
+func PlanLabelProduct(f LabelFields, scannedBarcode string, unitPrice int64) LabelPlan {
+	plan := LabelPlan{Code: f.Code, Name: f.Name}
 	plan.Barcode = strings.TrimSpace(scannedBarcode)
 	if plan.Barcode == "" {
 		plan.Barcode = f.Barcode

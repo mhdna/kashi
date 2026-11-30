@@ -14,6 +14,9 @@ import (
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/geoip"
+	"github.com/mhdna/kashi/internal/labelreader"
+	"github.com/mhdna/kashi/internal/livehub"
 	"github.com/mhdna/kashi/token"
 	"github.com/mhdna/kashi/util"
 )
@@ -29,7 +32,7 @@ type Server struct {
 	branchHub        *branchHub
 	adminHub         *adminHub
 	// liveHub and liveFlags are the live view of tills (live_view.go).
-	liveHub   *liveHub
+	liveHub   *livehub.LiveHub
 	liveFlags liveViewFlags
 	// recordActivity writes the home page's "In kashi" feed
 	// (admin_activity.go); tests replace it.
@@ -45,7 +48,7 @@ type Server struct {
 	// labelReader reads unknown item pictures (label_reader.go); nil when
 	// it's off. labelMu keeps two readings of one sale from racing to make
 	// the same product.
-	labelReader labelReader
+	labelReader labelreader.LabelReader
 	labelMu     sync.Mutex
 }
 
@@ -60,11 +63,11 @@ func NewServer(config util.Config, store db.Store) (*Server, error) {
 		store:       store,
 		tokenMaker:  tokenMaker,
 		branchHub:   newBranchHub(),
-		labelReader: newLabelReader(config),
+		labelReader: labelreader.NewLabelReader(config),
 		adminHub:    newAdminHub(),
-		liveHub:     newLiveHub(),
+		liveHub:     livehub.NewLiveHub(),
 	}
-	server.security = newSecurityGuard(store, newGeoIP(config.GeoIPDir))
+	server.security = newSecurityGuard(store, geoip.NewGeoIP(config.GeoIPDir))
 	server.security.notify = func() {
 		server.adminHub.broadcastAll(adminWSMessage{Type: "security_alert"})
 	}

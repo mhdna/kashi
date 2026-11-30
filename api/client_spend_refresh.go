@@ -6,6 +6,7 @@ import (
 	"time"
 
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/phone"
 )
 
 const clientSpendRefreshEvery = 5 * time.Minute
@@ -47,7 +48,7 @@ func (server *Server) backfillClientPhoneFlags(ctx context.Context) error {
 	var valids []bool
 	var countries []string
 	for _, r := range rows {
-		_, region, valid := parseAnyPhone(r.Phone)
+		_, region, valid := phone.ParseAnyPhone(r.Phone)
 		if valid == r.PhoneValid && region == "" {
 			continue
 		}
