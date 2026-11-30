@@ -585,6 +585,16 @@
                 hide-details
                 :label="t('Oldest invoice first')"
               />
+              <v-switch
+                v-model="emailDraft.splitByRegister"
+                color="primary"
+                density="compact"
+                hide-details
+                :label="t('One file per register')"
+              />
+              <p class="text-body-2 text-medium-emphasis mt-n1 mb-0">
+                {{ t('Attach one file per register instead of one for everything. The send dialog and each schedule can switch it.') }}
+              </p>
 
               <h3 class="text-subtitle-1 mt-8 mb-1">{{ t('Columns') }}</h3>
               <p class="text-body-2 text-medium-emphasis mb-3">
@@ -1319,6 +1329,7 @@
     attachmentFormat: 'csv',
     groupByRegister: true,
     oldestFirst: false,
+    splitByRegister: false,
     apiKey: '',
   })
   const emailDraft = reactive({ ...emailSaved, csvColumns: [...emailSaved.csvColumns] })
@@ -1337,6 +1348,7 @@
     || emailDraft.attachmentFormat !== emailSaved.attachmentFormat
     || emailDraft.groupByRegister !== emailSaved.groupByRegister
     || emailDraft.oldestFirst !== emailSaved.oldestFirst
+    || emailDraft.splitByRegister !== emailSaved.splitByRegister
     || emailDraft.apiKey.trim() !== '',
   )
 
@@ -1368,6 +1380,7 @@
       attachmentFormat: settings.email_attachment_format || 'csv',
       groupByRegister: settings.email_group_by_register ?? true,
       oldestFirst: Boolean(settings.email_oldest_first),
+      splitByRegister: Boolean(settings.email_split_by_register),
       apiKey: '',
     })
     seedEmailDraft()
@@ -1397,6 +1410,7 @@
         email_attachment_format: emailDraft.attachmentFormat,
         email_group_by_register: emailDraft.groupByRegister,
         email_oldest_first: emailDraft.oldestFirst,
+        email_split_by_register: emailDraft.splitByRegister,
         // Only sent when replacing the key; absent keeps the saved one.
         ...(emailDraft.apiKey.trim() ? { email_resend_api_key: emailDraft.apiKey.trim() } : {}),
       }))

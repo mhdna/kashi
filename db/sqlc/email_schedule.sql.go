@@ -36,28 +36,29 @@ func (q *Queries) ClaimEmailScheduleRun(ctx context.Context, arg ClaimEmailSched
 const createEmailSchedule = `-- name: CreateEmailSchedule :one
 INSERT INTO email_schedules (
   name, enabled, period, register_ids, recipients, bcc, format, note, skip_empty,
-  frequency, at_minute, weekdays, month_day, next_run_at, created_by
+  frequency, at_minute, weekdays, month_day, next_run_at, created_by, split_by_register
 ) VALUES (
-  $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15
-) RETURNING id, name, enabled, period, register_ids, recipients, format, note, skip_empty, frequency, at_minute, weekdays, month_day, next_run_at, last_run_at, last_status, last_error, created_by, created_at, updated_at, bcc
+  $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16
+) RETURNING id, name, enabled, period, register_ids, recipients, format, note, skip_empty, frequency, at_minute, weekdays, month_day, next_run_at, last_run_at, last_status, last_error, created_by, created_at, updated_at, bcc, split_by_register
 `
 
 type CreateEmailScheduleParams struct {
-	Name        string       `json:"name"`
-	Enabled     bool         `json:"enabled"`
-	Period      string       `json:"period"`
-	RegisterIds []int64      `json:"register_ids"`
-	Recipients  string       `json:"recipients"`
-	Bcc         string       `json:"bcc"`
-	Format      string       `json:"format"`
-	Note        string       `json:"note"`
-	SkipEmpty   bool         `json:"skip_empty"`
-	Frequency   string       `json:"frequency"`
-	AtMinute    int32        `json:"at_minute"`
-	Weekdays    []int32      `json:"weekdays"`
-	MonthDay    int32        `json:"month_day"`
-	NextRunAt   sql.NullTime `json:"next_run_at"`
-	CreatedBy   string       `json:"created_by"`
+	Name            string       `json:"name"`
+	Enabled         bool         `json:"enabled"`
+	Period          string       `json:"period"`
+	RegisterIds     []int64      `json:"register_ids"`
+	Recipients      string       `json:"recipients"`
+	Bcc             string       `json:"bcc"`
+	Format          string       `json:"format"`
+	Note            string       `json:"note"`
+	SkipEmpty       bool         `json:"skip_empty"`
+	Frequency       string       `json:"frequency"`
+	AtMinute        int32        `json:"at_minute"`
+	Weekdays        []int32      `json:"weekdays"`
+	MonthDay        int32        `json:"month_day"`
+	NextRunAt       sql.NullTime `json:"next_run_at"`
+	CreatedBy       string       `json:"created_by"`
+	SplitByRegister bool         `json:"split_by_register"`
 }
 
 func (q *Queries) CreateEmailSchedule(ctx context.Context, arg CreateEmailScheduleParams) (EmailSchedule, error) {
@@ -77,6 +78,7 @@ func (q *Queries) CreateEmailSchedule(ctx context.Context, arg CreateEmailSchedu
 		arg.MonthDay,
 		arg.NextRunAt,
 		arg.CreatedBy,
+		arg.SplitByRegister,
 	)
 	var i EmailSchedule
 	err := row.Scan(
@@ -101,6 +103,7 @@ func (q *Queries) CreateEmailSchedule(ctx context.Context, arg CreateEmailSchedu
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.Bcc,
+		&i.SplitByRegister,
 	)
 	return i, err
 }
@@ -115,7 +118,7 @@ func (q *Queries) DeleteEmailSchedule(ctx context.Context, id int64) error {
 }
 
 const getEmailSchedule = `-- name: GetEmailSchedule :one
-SELECT id, name, enabled, period, register_ids, recipients, format, note, skip_empty, frequency, at_minute, weekdays, month_day, next_run_at, last_run_at, last_status, last_error, created_by, created_at, updated_at, bcc FROM email_schedules WHERE id = $1
+SELECT id, name, enabled, period, register_ids, recipients, format, note, skip_empty, frequency, at_minute, weekdays, month_day, next_run_at, last_run_at, last_status, last_error, created_by, created_at, updated_at, bcc, split_by_register FROM email_schedules WHERE id = $1
 `
 
 func (q *Queries) GetEmailSchedule(ctx context.Context, id int64) (EmailSchedule, error) {
@@ -143,12 +146,13 @@ func (q *Queries) GetEmailSchedule(ctx context.Context, id int64) (EmailSchedule
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.Bcc,
+		&i.SplitByRegister,
 	)
 	return i, err
 }
 
 const listDueEmailSchedules = `-- name: ListDueEmailSchedules :many
-SELECT id, name, enabled, period, register_ids, recipients, format, note, skip_empty, frequency, at_minute, weekdays, month_day, next_run_at, last_run_at, last_status, last_error, created_by, created_at, updated_at, bcc FROM email_schedules
+SELECT id, name, enabled, period, register_ids, recipients, format, note, skip_empty, frequency, at_minute, weekdays, month_day, next_run_at, last_run_at, last_status, last_error, created_by, created_at, updated_at, bcc, split_by_register FROM email_schedules
 WHERE enabled AND next_run_at IS NOT NULL AND next_run_at <= now()
 ORDER BY next_run_at
 `
@@ -184,6 +188,7 @@ func (q *Queries) ListDueEmailSchedules(ctx context.Context) ([]EmailSchedule, e
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.Bcc,
+			&i.SplitByRegister,
 		); err != nil {
 			return nil, err
 		}
@@ -199,7 +204,7 @@ func (q *Queries) ListDueEmailSchedules(ctx context.Context) ([]EmailSchedule, e
 }
 
 const listEmailSchedules = `-- name: ListEmailSchedules :many
-SELECT id, name, enabled, period, register_ids, recipients, format, note, skip_empty, frequency, at_minute, weekdays, month_day, next_run_at, last_run_at, last_status, last_error, created_by, created_at, updated_at, bcc FROM email_schedules ORDER BY name, id
+SELECT id, name, enabled, period, register_ids, recipients, format, note, skip_empty, frequency, at_minute, weekdays, month_day, next_run_at, last_run_at, last_status, last_error, created_by, created_at, updated_at, bcc, split_by_register FROM email_schedules ORDER BY name, id
 `
 
 func (q *Queries) ListEmailSchedules(ctx context.Context) ([]EmailSchedule, error) {
@@ -233,6 +238,7 @@ func (q *Queries) ListEmailSchedules(ctx context.Context) ([]EmailSchedule, erro
 			&i.CreatedAt,
 			&i.UpdatedAt,
 			&i.Bcc,
+			&i.SplitByRegister,
 		); err != nil {
 			return nil, err
 		}
@@ -268,27 +274,28 @@ const updateEmailSchedule = `-- name: UpdateEmailSchedule :one
 UPDATE email_schedules SET
   name = $2, enabled = $3, period = $4, register_ids = $5, recipients = $6,
   bcc = $7, format = $8, note = $9, skip_empty = $10, frequency = $11, at_minute = $12,
-  weekdays = $13, month_day = $14, next_run_at = $15, updated_at = now()
+  weekdays = $13, month_day = $14, next_run_at = $15, split_by_register = $16, updated_at = now()
 WHERE id = $1
-RETURNING id, name, enabled, period, register_ids, recipients, format, note, skip_empty, frequency, at_minute, weekdays, month_day, next_run_at, last_run_at, last_status, last_error, created_by, created_at, updated_at, bcc
+RETURNING id, name, enabled, period, register_ids, recipients, format, note, skip_empty, frequency, at_minute, weekdays, month_day, next_run_at, last_run_at, last_status, last_error, created_by, created_at, updated_at, bcc, split_by_register
 `
 
 type UpdateEmailScheduleParams struct {
-	ID          int64        `json:"id"`
-	Name        string       `json:"name"`
-	Enabled     bool         `json:"enabled"`
-	Period      string       `json:"period"`
-	RegisterIds []int64      `json:"register_ids"`
-	Recipients  string       `json:"recipients"`
-	Bcc         string       `json:"bcc"`
-	Format      string       `json:"format"`
-	Note        string       `json:"note"`
-	SkipEmpty   bool         `json:"skip_empty"`
-	Frequency   string       `json:"frequency"`
-	AtMinute    int32        `json:"at_minute"`
-	Weekdays    []int32      `json:"weekdays"`
-	MonthDay    int32        `json:"month_day"`
-	NextRunAt   sql.NullTime `json:"next_run_at"`
+	ID              int64        `json:"id"`
+	Name            string       `json:"name"`
+	Enabled         bool         `json:"enabled"`
+	Period          string       `json:"period"`
+	RegisterIds     []int64      `json:"register_ids"`
+	Recipients      string       `json:"recipients"`
+	Bcc             string       `json:"bcc"`
+	Format          string       `json:"format"`
+	Note            string       `json:"note"`
+	SkipEmpty       bool         `json:"skip_empty"`
+	Frequency       string       `json:"frequency"`
+	AtMinute        int32        `json:"at_minute"`
+	Weekdays        []int32      `json:"weekdays"`
+	MonthDay        int32        `json:"month_day"`
+	NextRunAt       sql.NullTime `json:"next_run_at"`
+	SplitByRegister bool         `json:"split_by_register"`
 }
 
 func (q *Queries) UpdateEmailSchedule(ctx context.Context, arg UpdateEmailScheduleParams) (EmailSchedule, error) {
@@ -308,6 +315,7 @@ func (q *Queries) UpdateEmailSchedule(ctx context.Context, arg UpdateEmailSchedu
 		pq.Array(arg.Weekdays),
 		arg.MonthDay,
 		arg.NextRunAt,
+		arg.SplitByRegister,
 	)
 	var i EmailSchedule
 	err := row.Scan(
@@ -332,6 +340,7 @@ func (q *Queries) UpdateEmailSchedule(ctx context.Context, arg UpdateEmailSchedu
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.Bcc,
+		&i.SplitByRegister,
 	)
 	return i, err
 }

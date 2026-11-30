@@ -569,6 +569,7 @@ type AppSetting struct {
 	BusinessType               string          `json:"business_type"`
 	LiveViewEnabled            bool            `json:"live_view_enabled"`
 	LiveViewControlEnabled     bool            `json:"live_view_control_enabled"`
+	EmailSplitByRegister       bool            `json:"email_split_by_register"`
 }
 
 type AppUpdateEvent struct {
@@ -1382,27 +1383,28 @@ type EmailReport struct {
 }
 
 type EmailSchedule struct {
-	ID          int64        `json:"id"`
-	Name        string       `json:"name"`
-	Enabled     bool         `json:"enabled"`
-	Period      string       `json:"period"`
-	RegisterIds []int64      `json:"register_ids"`
-	Recipients  string       `json:"recipients"`
-	Format      string       `json:"format"`
-	Note        string       `json:"note"`
-	SkipEmpty   bool         `json:"skip_empty"`
-	Frequency   string       `json:"frequency"`
-	AtMinute    int32        `json:"at_minute"`
-	Weekdays    []int32      `json:"weekdays"`
-	MonthDay    int32        `json:"month_day"`
-	NextRunAt   sql.NullTime `json:"next_run_at"`
-	LastRunAt   sql.NullTime `json:"last_run_at"`
-	LastStatus  string       `json:"last_status"`
-	LastError   string       `json:"last_error"`
-	CreatedBy   string       `json:"created_by"`
-	CreatedAt   time.Time    `json:"created_at"`
-	UpdatedAt   time.Time    `json:"updated_at"`
-	Bcc         string       `json:"bcc"`
+	ID              int64        `json:"id"`
+	Name            string       `json:"name"`
+	Enabled         bool         `json:"enabled"`
+	Period          string       `json:"period"`
+	RegisterIds     []int64      `json:"register_ids"`
+	Recipients      string       `json:"recipients"`
+	Format          string       `json:"format"`
+	Note            string       `json:"note"`
+	SkipEmpty       bool         `json:"skip_empty"`
+	Frequency       string       `json:"frequency"`
+	AtMinute        int32        `json:"at_minute"`
+	Weekdays        []int32      `json:"weekdays"`
+	MonthDay        int32        `json:"month_day"`
+	NextRunAt       sql.NullTime `json:"next_run_at"`
+	LastRunAt       sql.NullTime `json:"last_run_at"`
+	LastStatus      string       `json:"last_status"`
+	LastError       string       `json:"last_error"`
+	CreatedBy       string       `json:"created_by"`
+	CreatedAt       time.Time    `json:"created_at"`
+	UpdatedAt       time.Time    `json:"updated_at"`
+	Bcc             string       `json:"bcc"`
+	SplitByRegister bool         `json:"split_by_register"`
 }
 
 type Employee struct {
