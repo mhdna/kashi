@@ -8,6 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/gorilla/websocket"
+	"github.com/mhdna/kashi/internal/livehub"
 )
 
 // branchHub tracks which branches currently have a live WebSocket
@@ -32,7 +33,7 @@ type branchHub struct {
 	// conns is keyed by register id: a branch with several tills has one
 	// live connection per register. registerBranch maps each connected
 	// register back to its branch, for branch-wide notifications.
-	conns          map[int64]*wsConn
+	conns          map[int64]*livehub.WsConn
 	registerBranch map[int64]int64
 	// syncing tracks registers currently mid "Sync everything" run in
 	// kashi-pos, as a lease: the start call (which kashi-pos repeats as a
@@ -71,7 +72,7 @@ type syncLease struct {
 
 func newBranchHub() *branchHub {
 	return &branchHub{
-		conns:          make(map[int64]*wsConn),
+		conns:          make(map[int64]*livehub.WsConn),
 		registerBranch: make(map[int64]int64),
 		syncing:        make(map[int64]syncLease),
 		recent:         make(map[int64]recentConn),
@@ -150,14 +151,14 @@ func (server *Server) expireSyncLeasesLoop() {
 	}
 }
 
-func (h *branchHub) add(branchID, registerID int64, conn *wsConn) {
+func (h *branchHub) add(branchID, registerID int64, conn *livehub.WsConn) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if existing, ok := h.conns[registerID]; ok {
 		// A register reconnecting (e.g. after a network blip) shouldn't
 		// leave the old socket open and leaking — replace it, closing the
 		// old one.
-		existing.close()
+		existing.Close()
 	}
 	h.conns[registerID] = conn
 	h.registerBranch[registerID] = branchID
@@ -167,7 +168,7 @@ func (h *branchHub) add(branchID, registerID int64, conn *wsConn) {
 // remove takes a register's socket out of the hub, if it's still the one
 // on record (a reconnect may already have replaced it), and starts its
 // connGrace.
-func (h *branchHub) remove(registerID int64, conn *wsConn) {
+func (h *branchHub) remove(registerID int64, conn *livehub.WsConn) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	if h.conns[registerID] == conn {
@@ -243,10 +244,10 @@ func (h *branchHub) connectedRegisterIDs() []int64 {
 // can write to them after the lock is released: a till that stopped reading
 // then delays only that push (by up to wsWriteWait), never a connect, a
 // disconnect or the connected list.
-func (h *branchHub) sockets(match func(registerID, branchID int64) bool) map[int64]*wsConn {
+func (h *branchHub) sockets(match func(registerID, branchID int64) bool) map[int64]*livehub.WsConn {
 	h.mu.RLock()
 	defer h.mu.RUnlock()
-	out := make(map[int64]*wsConn)
+	out := make(map[int64]*livehub.WsConn)
 	for registerID, conn := range h.conns {
 		if conn != nil && match(registerID, h.registerBranch[registerID]) {
 			out[registerID] = conn
@@ -255,9 +256,9 @@ func (h *branchHub) sockets(match func(registerID, branchID int64) bool) map[int
 	return out
 }
 
-func writeToRegisters(conns map[int64]*wsConn, message branchWSMessage) {
+func writeToRegisters(conns map[int64]*livehub.WsConn, message branchWSMessage) {
 	for registerID, conn := range conns {
-		if err := conn.writeJSON(message); err != nil {
+		if err := conn.WriteJSON(message); err != nil {
 			log.Printf("branch hub: notify register %d failed: %v", registerID, err)
 		}
 	}
@@ -372,8 +373,8 @@ func (server *Server) branchWS(ctx *gin.Context) {
 	}
 	defer conn.Close()
 
-	wrapped := newWSConn(conn)
-	if err := wrapped.writeJSON(branchWSMessage{Type: "hello", Features: append([]string{"sync_changed", "quick_access", "app_updates"}, server.liveViewFeatures()...)}); err != nil {
+	wrapped := livehub.NewWSConn(conn)
+	if err := wrapped.WriteJSON(branchWSMessage{Type: "hello", Features: append([]string{"sync_changed", "quick_access", "app_updates"}, server.liveViewFeatures()...)}); err != nil {
 		log.Printf("branch %d register %d: websocket hello failed: %v", branchID, registerID, err)
 		return
 	}
@@ -381,8 +382,8 @@ func (server *Server) branchWS(ctx *gin.Context) {
 	// A till whose socket dropped while it was being watched (or that was
 	// restarted) is asked to start sharing again; the session is waiting.
 	for _, virtual := range []bool{false, true} {
-		if server.liveFlags.view.Load() && server.liveHub.wanted(liveKey{ID: registerID, Virtual: virtual}) {
-			_ = wrapped.writeJSON(branchWSMessage{Type: "live_view_start", Control: server.liveFlags.control.Load(), Virtual: virtual})
+		if server.liveFlags.view.Load() && server.liveHub.Wanted(livehub.LiveKey{ID: registerID, Virtual: virtual}) {
+			_ = wrapped.WriteJSON(branchWSMessage{Type: "live_view_start", Control: server.liveFlags.control.Load(), Virtual: virtual})
 		}
 	}
 	server.broadcastBranchConnections()
@@ -403,7 +404,7 @@ func (server *Server) branchWS(ctx *gin.Context) {
 	// once the read loop below returns.
 	done := make(chan struct{})
 	defer close(done)
-	wrapped.startHeartbeat(done)
+	wrapped.StartHeartbeat(done)
 
 	for {
 		if _, _, err := conn.ReadMessage(); err != nil {

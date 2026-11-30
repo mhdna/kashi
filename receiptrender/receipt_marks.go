@@ -12,7 +12,7 @@ package receiptrender
 // pixels, bold), so an edited one can be drawn alike; a section's band runs
 // from where it starts to where the next part starts, so leaving it out
 // closes the gap as the till does.
-type receiptMark struct {
+type ReceiptMark struct {
 	// Kind is "section" (one of receiptSections, which can be left out),
 	// "text" (one receiptTexts wording) or "icons" (the socials row's icons).
 	Kind   string `json:"kind"`
@@ -51,21 +51,21 @@ const (
 
 // markSection records a section (one of receiptSections) from top to bottom.
 func (c *receiptCanvas) markSection(section string, top, bottom int) {
-	c.marks = append(c.marks, receiptMark{Kind: "section", Part: section, Top: top, Bottom: bottom})
+	c.marks = append(c.marks, ReceiptMark{Kind: "section", Part: section, Top: top, Bottom: bottom})
 }
 
 // markText records a text part drawn from top to bottom at size, in the
 // pixels the face is built at (see faceRole).
 func (c *receiptCanvas) markText(part, text string, top, bottom int, size float64, bold bool) {
-	c.marks = append(c.marks, receiptMark{
+	c.marks = append(c.marks, ReceiptMark{
 		Kind: "text", Part: part, Top: top, Bottom: bottom, Text: text,
 		SizePx: size * c.bodyFactor() * 2.6, Bold: bold,
 	})
 }
 
 // shiftMarks moves every mark up by top, the rows cropped off the image.
-func shiftMarks(marks []receiptMark, top int) []receiptMark {
-	out := make([]receiptMark, 0, len(marks))
+func shiftMarks(marks []ReceiptMark, top int) []ReceiptMark {
+	out := make([]ReceiptMark, 0, len(marks))
 	for _, m := range marks {
 		m.Top -= top
 		m.Bottom -= top

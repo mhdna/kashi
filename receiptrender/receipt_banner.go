@@ -582,8 +582,8 @@ func (c *receiptCanvas) styledBoxAt(left, top, right, bottom int, style string, 
 // designer's gallery.
 func renderBannerPreview(b receiptBanner) ([]byte, error) {
 	c := &receiptCanvas{
-		img: image.NewRGBA(image.Rect(0, 0, raster80mmWidth, 400)), width: raster80mmWidth,
-		margin: 24, contentW: raster80mmWidth - 48, faces: map[string]font.Face{},
+		img: image.NewRGBA(image.Rect(0, 0, Raster80mmWidth, 400)), width: Raster80mmWidth,
+		margin: 24, contentW: Raster80mmWidth - 48, faces: map[string]font.Face{},
 	}
 	for i := range c.img.Pix {
 		c.img.Pix[i] = 0xff
@@ -592,7 +592,7 @@ func renderBannerPreview(b receiptBanner) ([]byte, error) {
 	if bottom > 400 {
 		bottom = 400
 	}
-	return encodeBilevelPNGLevel(c.img.SubImage(image.Rect(0, 0, raster80mmWidth, bottom)).(*image.RGBA), png.BestSpeed)
+	return encodeBilevelPNGLevel(c.img.SubImage(image.Rect(0, 0, Raster80mmWidth, bottom)).(*image.RGBA), png.BestSpeed)
 }
 
 // lebanonFlag is the flag emoji, regional indicators L and B.

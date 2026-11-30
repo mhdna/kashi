@@ -294,9 +294,9 @@ var arabicLabelLines = map[string]bool{
 // client who shared it.
 func arabicReferralNote(rewardTo string) string {
 	switch rewardTo {
-	case referralRewardBoth:
+	case ReferralRewardBoth:
 		return arabicDefaults["referral_note"]
-	case referralRewardFriend:
+	case ReferralRewardFriend:
 		return "شارك هالكود مع حدا ما زارنا قبل، وبياخد حسم {percent} على أول فاتورة إلو."
 	}
 	return "شارك هالكود مع حدا ما زارنا قبل، ولما يشتري فيه بتاخد انت حسم {percent} على زيارتك الجاية."
@@ -308,7 +308,7 @@ var percentNumber = regexp.MustCompile(`(\d+)\s*%`)
 // branch's own Arabic, else the default, with the English words in value
 // swapped for it so whatever follows them (a name, a date, a code) stays.
 // "" when the line has no Arabic.
-func (t receiptTexts) arabicWords(key, value string) string {
+func (t ReceiptTexts) ArabicWords(key, value string) string {
 	e := t.element(key)
 	ar := strings.TrimSpace(e.TextAr)
 	info, _ := receiptElementByKey(key)
@@ -372,7 +372,7 @@ func mirrorAlign(align string) string {
 
 // arabicLang is the line's language and the alignment its Arabic takes: the
 // branch's own alignment when set, else the look's mirrored.
-func (t receiptTexts) arabicLang(key, lookAlign string) (lang, align string) {
+func (t ReceiptTexts) arabicLang(key, lookAlign string) (lang, align string) {
 	e := t.element(key)
 	if e.Align != "" {
 		return e.Lang, e.Align

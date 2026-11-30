@@ -8,11 +8,12 @@ import (
 	"github.com/golang/mock/gomock"
 	mockdb "github.com/mhdna/kashi/db/mock"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 	"github.com/stretchr/testify/require"
 )
 
 func beirut(y int, m time.Month, d, h, min int) time.Time {
-	return time.Date(y, m, d, h, min, 0, 0, businessZone)
+	return time.Date(y, m, d, h, min, 0, 0, businesstime.Zone)
 }
 
 func TestNextEmailScheduleRun(t *testing.T) {

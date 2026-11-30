@@ -10,6 +10,7 @@ import (
 	"github.com/golang/mock/gomock"
 	mockdb "github.com/mhdna/kashi/db/mock"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 	"github.com/stretchr/testify/require"
 )
 
@@ -57,8 +58,8 @@ func TestListBranchInvoicesSearchPagination(t *testing.T) {
 func TestListBranchInvoicesFilters(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	store := mockdb.NewMockStore(ctrl)
-	from := dayStart(time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC))
-	to := dayStart(time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)) // 31 Oct is inclusive
+	from := businesstime.DayStart(time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC))
+	to := businesstime.DayStart(time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)) // 31 Oct is inclusive
 	store.EXPECT().ListBranchInvoicesPage(gomock.Any(), db.ListBranchInvoicesPageParams{
 		RegisterID: sql.NullInt64{Int64: 3, Valid: true},
 		Kind:       sql.NullString{String: "return", Valid: true},

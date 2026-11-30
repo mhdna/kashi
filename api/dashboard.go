@@ -7,6 +7,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 )
 
 // dashboard.go backs the home dashboard's Overview tab. Everything here is
@@ -36,7 +37,7 @@ type dashboardListFilter struct {
 // *after* date_to so the whole of that last day is included. Defaults to
 // the current calendar month when either bound is missing/unparseable.
 func (f dashboardFilter) resolveRange() (from, to time.Time) {
-	today := businessToday()
+	today := businesstime.Today()
 	fromDay := time.Date(today.Year(), today.Month(), 1, 0, 0, 0, 0, time.UTC)
 	toDay := fromDay.AddDate(0, 1, 0)
 
@@ -46,7 +47,7 @@ func (f dashboardFilter) resolveRange() (from, to time.Time) {
 	if parsed, err := time.Parse("2006-01-02", f.DateTo); err == nil {
 		toDay = parsed.AddDate(0, 0, 1)
 	}
-	return dayStart(fromDay), dayStart(toDay)
+	return businesstime.DayStart(fromDay), businesstime.DayStart(toDay)
 }
 
 func (f dashboardFilter) branchArg() sql.NullInt64 {
@@ -315,7 +316,7 @@ func (server *Server) getDashboardSummary(ctx *gin.Context) {
 	targets := make([]dashboardTargetRow, 0)
 	if req.wantsBranch() {
 		rows, err := server.store.DashboardTargetList(ctx, db.DashboardTargetListParams{
-			AsOf:     businessToday(),
+			AsOf:     businesstime.Today(),
 			BranchID: branch,
 		})
 		if err != nil {

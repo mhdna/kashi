@@ -1,4 +1,4 @@
-package api
+package forecast
 
 import (
 	"math"
@@ -27,7 +27,7 @@ import (
 
 const (
 	forecastLevelDays   = 28
-	forecastWeekdayDays = 84
+	ForecastWeekdayDays = 84
 	forecastErrorDays   = 56
 	forecastBandZ       = 1.28
 )
@@ -45,7 +45,7 @@ type salesForecaster struct {
 	sales []float64
 }
 
-func newSalesForecaster(start time.Time, byDay map[string]int64, until time.Time) *salesForecaster {
+func NewSalesForecaster(start time.Time, byDay map[string]int64, until time.Time) *salesForecaster {
 	f := &salesForecaster{start: start}
 	for d := start; d.Before(until); d = d.AddDate(0, 0, 1) {
 		f.sales = append(f.sales, float64(byDay[d.Format("2006-01-02")]))
@@ -67,7 +67,7 @@ func (f *salesForecaster) window(i, n int) []float64 {
 	return f.sales[lo:hi]
 }
 
-func mean(values []float64) float64 {
+func Mean(values []float64) float64 {
 	if len(values) == 0 {
 		return 0
 	}
@@ -81,14 +81,14 @@ func mean(values []float64) float64 {
 // predict forecasts `day` from what was known before `cutoff` (an index).
 func (f *salesForecaster) predict(day time.Time, cutoff int) float64 {
 	// Weekday factors over the last 12 weeks.
-	weekStart := max(0, cutoff-forecastWeekdayDays)
+	weekStart := max(0, cutoff-ForecastWeekdayDays)
 	var sums, counts [7]float64
 	for i := weekStart; i < cutoff && i < len(f.sales); i++ {
 		wd := f.start.AddDate(0, 0, i).Weekday()
 		sums[wd] += f.sales[i]
 		counts[wd]++
 	}
-	overall := mean(f.window(cutoff, forecastWeekdayDays))
+	overall := Mean(f.window(cutoff, ForecastWeekdayDays))
 	factor := func(wd time.Weekday) float64 {
 		if overall <= 0 || counts[wd] == 0 {
 			return 1
@@ -116,8 +116,8 @@ func (f *salesForecaster) predict(day time.Time, cutoff int) float64 {
 	lastYearDay := f.index(day.AddDate(-1, 0, 0))
 	lastYearCutoff := cutoff - (f.index(day) - lastYearDay)
 	if lastYearCutoff-forecastLevelDays >= 0 {
-		around := mean(f.window(lastYearDay+forecastLevelDays/2, forecastLevelDays))
-		before := mean(f.window(lastYearCutoff, forecastLevelDays))
+		around := Mean(f.window(lastYearDay+forecastLevelDays/2, forecastLevelDays))
+		before := Mean(f.window(lastYearCutoff, forecastLevelDays))
 		if before > 0 && around > 0 {
 			season = math.Min(3, math.Max(1.0/3, around/before))
 		}
@@ -129,7 +129,7 @@ func (f *salesForecaster) predict(day time.Time, cutoff int) float64 {
 // forecastRange forecasts every day in [from, to). Days before `today`
 // are each forecast from the days before them (what the model would have
 // said that morning), days from `today` on from everything before today.
-func (f *salesForecaster) forecastRange(from, to, today time.Time) map[string]forecastPoint {
+func (f *salesForecaster) ForecastRange(from, to, today time.Time) map[string]forecastPoint {
 	todayIdx := f.index(today)
 
 	// How far off one-day-ahead forecasts were over the last 8 weeks.
@@ -139,7 +139,7 @@ func (f *salesForecaster) forecastRange(from, to, today time.Time) map[string]fo
 			errs = append(errs, f.sales[i]/p-1)
 		}
 	}
-	m := mean(errs)
+	m := Mean(errs)
 	var variance float64
 	for _, e := range errs {
 		variance += (e - m) * (e - m)

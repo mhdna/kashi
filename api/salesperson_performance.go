@@ -8,6 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 )
 
 // Salesperson Performance: every sale in a period with its lines, in one
@@ -61,14 +62,14 @@ func (r salespersonPerformanceRequest) bounds() (time.Time, time.Time, error) {
 	from := time.Date(2000, 1, 1, 0, 0, 0, 0, time.UTC)
 	to := time.Now().AddDate(1, 0, 0)
 	if r.From != "" {
-		t, err := time.ParseInLocation(time.DateOnly, r.From, businessZone)
+		t, err := time.ParseInLocation(time.DateOnly, r.From, businesstime.Zone)
 		if err != nil {
 			return from, to, errors.New("from must be YYYY-MM-DD")
 		}
 		from = t
 	}
 	if r.To != "" {
-		t, err := time.ParseInLocation(time.DateOnly, r.To, businessZone)
+		t, err := time.ParseInLocation(time.DateOnly, r.To, businesstime.Zone)
 		if err != nil {
 			return from, to, errors.New("to must be YYYY-MM-DD")
 		}
@@ -149,7 +150,7 @@ func (server *Server) getSalespersonPerformance(ctx *gin.Context) {
 
 	// Targets by calendar day: the period's first day and the day after its
 	// last (toAt is the start of that day).
-	fromDay, endDay := dateOnly(fromAt.In(businessZone)), dateOnly(toAt.In(businessZone))
+	fromDay, endDay := dateOnly(fromAt.In(businesstime.Zone)), dateOnly(toAt.In(businesstime.Zone))
 	targetRows, err := server.store.ReportTargetsInRange(ctx, db.ReportTargetsInRangeParams{DateFrom: fromDay, DateTo: endDay})
 	if err != nil {
 		server.writeError(ctx, http.StatusInternalServerError, err)

@@ -16,6 +16,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/labelreader"
 	"github.com/mhdna/kashi/token"
 )
 
@@ -151,7 +152,7 @@ func (server *Server) createUnknownSession(ctx *gin.Context) {
 		if err := server.store.CreateUnknownItemSlot(ctx, db.CreateUnknownItemSlotParams{
 			SessionID: session.ID, SlotRef: slot.SlotRef, Position: int32(i),
 			Label: slot.Label, UnitPrice: slot.UnitPrice, Discount: slot.Discount, LineRef: slot.LineRef,
-			Barcode: clip(strings.TrimSpace(slot.Barcode), 64),
+			Barcode: labelreader.Clip(strings.TrimSpace(slot.Barcode), 64),
 		}); err != nil {
 			server.writeError(ctx, http.StatusInternalServerError, err)
 			return

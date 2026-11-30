@@ -17,8 +17,8 @@ import (
 // typo or a theme removed later never leaves a till unable to print.
 
 const (
-	defaultReceiptTheme  = "classic"
-	defaultReceiptLayout = "A"
+	DefaultReceiptTheme  = "classic"
+	DefaultReceiptLayout = "A"
 )
 
 //go:embed assets/fonts/themes/IBMPlexMono-Regular.ttf
@@ -250,7 +250,7 @@ func resolveReceiptTheme(themeID, layoutID string) (receiptTheme, receiptLayoutS
 
 // normalizeReceiptLook returns the canonical ids for a theme/layout pair, so
 // what is stored and synced is always a pair the renderer will honour.
-func normalizeReceiptLook(themeID, layoutID string) (string, string) {
+func NormalizeReceiptLook(themeID, layoutID string) (string, string) {
 	theme, layout := resolveReceiptTheme(themeID, layoutID)
 	return theme.ID, layout.ID
 }
@@ -271,7 +271,7 @@ type receiptLayoutInfo struct {
 	Description string `json:"description"`
 }
 
-func receiptThemeCatalog() []receiptThemeInfo {
+func ReceiptThemeCatalog() []receiptThemeInfo {
 	themes := receiptThemes()
 	out := make([]receiptThemeInfo, 0, len(themes))
 	for _, theme := range themes {

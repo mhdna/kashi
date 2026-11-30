@@ -14,6 +14,7 @@ import (
 	"github.com/golang/mock/gomock"
 	mockdb "github.com/mhdna/kashi/db/mock"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/geoip"
 	"github.com/stretchr/testify/require"
 )
 
@@ -70,7 +71,7 @@ func serveFrom(router *gin.Engine, method, path, ip string) int {
 }
 
 func TestGuardRefusesBannedIPsAndCountsRequests(t *testing.T) {
-	g := newSecurityGuard(nil, newGeoIP(t.TempDir()))
+	g := newSecurityGuard(nil, geoip.NewGeoIP(t.TempDir()))
 	g.bans["203.0.113.9"] = time.Now().Add(time.Hour)
 	g.bans["203.0.113.10"] = time.Now().Add(-time.Minute) // expired
 	router := guardedRouter(g)
@@ -96,7 +97,7 @@ func TestGuardBansAfterRepeatedFailedLogins(t *testing.T) {
 		return nil
 	})
 
-	g := newSecurityGuard(store, newGeoIP(t.TempDir()))
+	g := newSecurityGuard(store, geoip.NewGeoIP(t.TempDir()))
 	g.cfg.autoBanAt = 6
 	router := guardedRouter(g)
 

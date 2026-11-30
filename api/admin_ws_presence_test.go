@@ -3,6 +3,7 @@ package api
 import (
 	"testing"
 
+	"github.com/mhdna/kashi/internal/livehub"
 	"github.com/stretchr/testify/require"
 )
 
@@ -12,7 +13,7 @@ func TestAdminHubOnlineUsers(t *testing.T) {
 
 	// Two tabs for user 2 must count once; output is ordered by ID
 	// regardless of connection order.
-	a, b, c := &wsConn{}, &wsConn{}, &wsConn{}
+	a, b, c := &livehub.WsConn{}, &livehub.WsConn{}, &livehub.WsConn{}
 	h.add(a, onlineUser{ID: 2, Name: "bob"})
 	h.add(b, onlineUser{ID: 1, Name: "alice"})
 	h.add(c, onlineUser{ID: 2, Name: "bob"})

@@ -13,6 +13,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/phone"
 )
 
 type branchClientRequest struct {
@@ -45,16 +46,16 @@ type branchClientRequest struct {
 // flag. The stored phone text stays exactly as reported (branch matching keys
 // on it). A "nophone-..." placeholder isn't a typed number, so it isn't marked
 // invalid and has no country.
-func syncedPhoneValid(phone string) bool {
-	if strings.HasPrefix(phone, "nophone-") {
+func syncedPhoneValid(number string) bool {
+	if strings.HasPrefix(number, "nophone-") {
 		return true
 	}
-	_, _, valid := parseAnyPhone(phone)
+	_, _, valid := phone.ParseAnyPhone(number)
 	return valid
 }
 
-func syncedPhoneCountry(phone string) string {
-	_, region, _ := parseAnyPhone(phone)
+func syncedPhoneCountry(number string) string {
+	_, region, _ := phone.ParseAnyPhone(number)
 	return region
 }
 

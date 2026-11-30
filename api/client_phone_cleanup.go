@@ -5,6 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/phone"
 )
 
 type normalizeClientPhonesRequest struct {
@@ -88,7 +89,7 @@ func (server *Server) normalizeClientPhones(ctx *gin.Context) {
 
 	byCanonical := make(map[string][]db.ListAllClientPhonesRow)
 	for _, r := range rows {
-		canon, _, ok := parseAnyPhone(r.Phone)
+		canon, _, ok := phone.ParseAnyPhone(r.Phone)
 		if !ok {
 			result.Invalid = append(result.Invalid, phoneInvalidEntry{ClientID: r.ID, Phone: r.Phone})
 			pending = append(pending, pendingPhoneUpdate{id: r.ID, phone: r.Phone, valid: false, country: ""})
@@ -107,7 +108,7 @@ func (server *Server) normalizeClientPhones(ctx *gin.Context) {
 			continue
 		}
 		r := group[0]
-		_, region, _ := parseAnyPhone(r.Phone)
+		_, region, _ := phone.ParseAnyPhone(r.Phone)
 		if r.Phone != canon {
 			result.Fixed = append(result.Fixed, phoneFixEntry{ClientID: r.ID, Before: r.Phone, After: canon})
 		} else {

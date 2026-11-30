@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/mhdna/kashi/internal/forecast"
 	"github.com/stretchr/testify/require"
 )
 
@@ -26,8 +27,8 @@ func TestForecastFollowsTheWeekdayPattern(t *testing.T) {
 		}
 		return 10_000
 	})
-	f := newSalesForecaster(start, byDay, today)
-	got := f.forecastRange(today, today.AddDate(0, 0, 14), today)
+	f := forecast.NewSalesForecaster(start, byDay, today)
+	got := f.ForecastRange(today, today.AddDate(0, 0, 14), today)
 
 	require.InDelta(t, 20_000, got["2026-09-05"].Forecast, 50, "a Saturday")
 	require.InDelta(t, 10_000, got["2026-09-07"].Forecast, 50, "a Monday")
@@ -45,8 +46,8 @@ func TestForecastCarriesLastYearsSeason(t *testing.T) {
 		}
 		return 10_000
 	})
-	f := newSalesForecaster(start, byDay, today)
-	got := f.forecastRange(today, day("2026-01-01"), today)
+	f := forecast.NewSalesForecaster(start, byDay, today)
+	got := f.ForecastRange(today, day("2026-01-01"), today)
 
 	// Last year is averaged over the 4 weeks around the date, so the run-up
 	// starts showing about two weeks before December.
@@ -64,8 +65,8 @@ func TestForecastBandWidensWithDistance(t *testing.T) {
 		}
 		return 12_000
 	})
-	f := newSalesForecaster(start, byDay, today)
-	got := f.forecastRange(today, today.AddDate(0, 0, 60), today)
+	f := forecast.NewSalesForecaster(start, byDay, today)
+	got := f.ForecastRange(today, today.AddDate(0, 0, 60), today)
 
 	near := got["2026-09-01"]
 	far := got["2026-10-30"]

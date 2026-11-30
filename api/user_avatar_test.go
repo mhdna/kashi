@@ -8,10 +8,11 @@ import (
 	"github.com/golang/mock/gomock"
 	mockdb "github.com/mhdna/kashi/db/mock"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/livehub"
 	"github.com/stretchr/testify/require"
 )
 
-// The signed-in user saves their own avatar colour; '' resets it, and
+// The signed-in user saves their own avatar colour; ” resets it, and
 // anything that isn't a #RRGGBB colour is refused before touching the store.
 func TestSetMyAvatarColor(t *testing.T) {
 	ctrl := gomock.NewController(t)
@@ -37,7 +38,7 @@ func TestSetMyAvatarColor(t *testing.T) {
 // A colour change reaches every live connection of that user, and only theirs.
 func TestAdminHubSetAvatarColor(t *testing.T) {
 	hub := newAdminHub()
-	a, b, c := &wsConn{}, &wsConn{}, &wsConn{}
+	a, b, c := &livehub.WsConn{}, &livehub.WsConn{}, &livehub.WsConn{}
 	hub.add(a, onlineUser{ID: 1, Name: "Alex"})
 	hub.add(b, onlineUser{ID: 1, Name: "Alex"})
 	hub.add(c, onlineUser{ID: 2, Name: "Owner", AvatarColor: "#43A047"})

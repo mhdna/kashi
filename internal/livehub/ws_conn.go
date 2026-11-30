@@ -1,4 +1,4 @@
-package api
+package livehub
 
 import (
 	"sync"
@@ -23,7 +23,7 @@ const (
 // stopped reading -- a tab asleep behind Cloudflare, a till whose network
 // died -- would otherwise let a write block forever once the TCP buffers
 // fill. A var only so tests can shorten it.
-var wsWriteWait = 10 * time.Second
+var WsWriteWait = 10 * time.Second
 
 // wsConn wraps a gorilla *websocket.Conn with a write mutex.
 //
@@ -34,40 +34,40 @@ var wsWriteWait = 10 * time.Second
 // broadcastAll/notify), so every write has to go through this lock. Reads
 // stay on the bare Conn in the handler's read loop, which is a separate
 // goroutine and allowed to run alongside a write.
-type wsConn struct {
-	conn *websocket.Conn
+type WsConn struct {
+	Conn *websocket.Conn
 	wmu  sync.Mutex
 }
 
-func newWSConn(conn *websocket.Conn) *wsConn {
-	return &wsConn{conn: conn}
+func NewWSConn(conn *websocket.Conn) *WsConn {
+	return &WsConn{Conn: conn}
 }
 
 // writeJSON sends one message within wsWriteWait. A socket that can't take
 // it is closed: a write that timed out leaves it unusable anyway, and
 // closing ends the handler's read loop, which takes the peer out of its hub
 // so later pushes don't wait on it again.
-func (c *wsConn) writeJSON(v any) error {
+func (c *WsConn) WriteJSON(v any) error {
 	c.wmu.Lock()
 	defer c.wmu.Unlock()
-	_ = c.conn.SetWriteDeadline(time.Now().Add(wsWriteWait))
-	err := c.conn.WriteJSON(v)
+	_ = c.Conn.SetWriteDeadline(time.Now().Add(WsWriteWait))
+	err := c.Conn.WriteJSON(v)
 	if err != nil {
-		_ = c.conn.Close()
+		_ = c.Conn.Close()
 	}
 	return err
 }
 
-func (c *wsConn) close() error {
-	return c.conn.Close()
+func (c *WsConn) Close() error {
+	return c.Conn.Close()
 }
 
 // writePing sends a control-frame ping, going through the same write mutex
 // as writeJSON so it can't race a concurrent WriteJSON/WriteMessage call.
-func (c *wsConn) writePing() error {
+func (c *WsConn) writePing() error {
 	c.wmu.Lock()
 	defer c.wmu.Unlock()
-	return c.conn.WriteControl(websocket.PingMessage, nil, time.Now().Add(wsWriteWait))
+	return c.Conn.WriteControl(websocket.PingMessage, nil, time.Now().Add(WsWriteWait))
 }
 
 // startHeartbeat arms the read-deadline/pong-handler pair and starts a
@@ -76,10 +76,10 @@ func (c *wsConn) writePing() error {
 // eventually notice. Callers must call conn.SetReadDeadline once up front
 // (done here) before their read loop starts, and stop the returned
 // goroutine by closing done once the read loop exits.
-func (c *wsConn) startHeartbeat(done <-chan struct{}) {
-	c.conn.SetReadDeadline(time.Now().Add(wsPongWait))
-	c.conn.SetPongHandler(func(string) error {
-		c.conn.SetReadDeadline(time.Now().Add(wsPongWait))
+func (c *WsConn) StartHeartbeat(done <-chan struct{}) {
+	c.Conn.SetReadDeadline(time.Now().Add(wsPongWait))
+	c.Conn.SetPongHandler(func(string) error {
+		c.Conn.SetReadDeadline(time.Now().Add(wsPongWait))
 		return nil
 	})
 
@@ -102,13 +102,13 @@ func (c *wsConn) startHeartbeat(done <-chan struct{}) {
 // writeText sends one ready-made text frame within wsWriteWait, closing the
 // socket if it can't take it (see writeJSON). The live view relays rrweb
 // frames this way without parsing them.
-func (c *wsConn) writeText(data []byte) error {
+func (c *WsConn) WriteText(data []byte) error {
 	c.wmu.Lock()
 	defer c.wmu.Unlock()
-	_ = c.conn.SetWriteDeadline(time.Now().Add(wsWriteWait))
-	err := c.conn.WriteMessage(websocket.TextMessage, data)
+	_ = c.Conn.SetWriteDeadline(time.Now().Add(WsWriteWait))
+	err := c.Conn.WriteMessage(websocket.TextMessage, data)
 	if err != nil {
-		_ = c.conn.Close()
+		_ = c.Conn.Close()
 	}
 	return err
 }

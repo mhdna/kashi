@@ -8,12 +8,12 @@ func TestAnyDealBannerCoversDealsOnItems(t *testing.T) {
 	b := receiptBanner{Style: "ribbon", Title: "STUDENT DEAL", When: "deal"}
 	cases := []struct {
 		name string
-		data printReceiptData
+		data PrintReceiptData
 		want bool
 	}{
-		{"nothing", printReceiptData{Items: []invoiceItem{{}}}, false},
-		{"item deal", printReceiptData{Items: []invoiceItem{{}, {Deal: "Students 15%"}}}, true},
-		{"invoice deal", printReceiptData{InvoiceDiscount: invoiceDiscount{Name: "Students 15%", Cents: 500}}, true},
+		{"nothing", PrintReceiptData{Items: []InvoiceItem{{}}}, false},
+		{"item deal", PrintReceiptData{Items: []InvoiceItem{{}, {Deal: "Students 15%"}}}, true},
+		{"invoice deal", PrintReceiptData{InvoiceDiscount: InvoiceDiscount{Name: "Students 15%", Cents: 500}}, true},
 	}
 	for _, c := range cases {
 		cv := &receiptCanvas{data: c.data}
@@ -24,12 +24,12 @@ func TestAnyDealBannerCoversDealsOnItems(t *testing.T) {
 }
 
 func TestBannerStyleAndOwnStyleSurviveNormalizing(t *testing.T) {
-	in := receiptTexts{BannerStyle: "burst", Banners: []receiptBanner{{Style: "ribbon", Title: "A", OwnStyle: true}, {Style: "burst", Title: "B"}}}
-	out := normalizeReceiptTexts(in)
+	in := ReceiptTexts{BannerStyle: "burst", Banners: []receiptBanner{{Style: "ribbon", Title: "A", OwnStyle: true}, {Style: "burst", Title: "B"}}}
+	out := NormalizeReceiptTexts(in)
 	if out.BannerStyle != "burst" || !out.Banners[0].OwnStyle || out.Banners[1].OwnStyle {
 		t.Fatalf("lost: %+v", out)
 	}
-	if normalizeReceiptTexts(receiptTexts{BannerStyle: "nope"}).BannerStyle != "" {
+	if NormalizeReceiptTexts(ReceiptTexts{BannerStyle: "nope"}).BannerStyle != "" {
 		t.Fatal("unknown global style kept")
 	}
 }

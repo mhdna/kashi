@@ -17,6 +17,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/phone"
 )
 
 type createClientRequest struct {
@@ -36,7 +37,7 @@ func (server *Server) createClient(ctx *gin.Context) {
 		req.ClientType = "retail"
 	}
 
-	phoneE164, region, _ := parseAnyPhone(req.Phone)
+	phoneE164, region, _ := phone.ParseAnyPhone(req.Phone)
 	// Keep the input as typed if it doesn't parse: phone_valid=false is
 	// how that's surfaced on the clients page rather than silently storing
 	// something other than what was entered.
@@ -375,7 +376,7 @@ var clientExportColumns = map[string]struct {
 	"name":  {"Name", func(r clientExportRow) string { return r.Name }},
 	"phone": {"Phone", func(r clientExportRow) string { return r.Phone }},
 	"phone_check": {"Phone check", func(r clientExportRow) string {
-		if _, kind := parseLebanesePhone(r.Phone); kind == phoneInvalid {
+		if _, kind := phone.ParseLebanesePhone(r.Phone); kind == phone.PhoneInvalid {
 			return "Invalid"
 		}
 		return "Valid"
@@ -434,7 +435,7 @@ func dedupeClientExportFiles(files []clientExportFile) {
 	for fi := range files {
 		best := map[string]int{}
 		for i, r := range files[fi].rows {
-			key := phoneIdentity(r.Phone)
+			key := phone.PhoneIdentity(r.Phone)
 			if key == "" {
 				continue
 			}
@@ -444,7 +445,7 @@ func dedupeClientExportFiles(files []clientExportFile) {
 		}
 		kept := files[fi].rows[:0:0]
 		for i, r := range files[fi].rows {
-			if key := phoneIdentity(r.Phone); key == "" || best[key] == i {
+			if key := phone.PhoneIdentity(r.Phone); key == "" || best[key] == i {
 				kept = append(kept, r)
 			}
 		}
@@ -454,7 +455,7 @@ func dedupeClientExportFiles(files []clientExportFile) {
 	filesWith := map[string]int{}
 	for _, f := range files {
 		for _, r := range f.rows {
-			if key := phoneIdentity(r.Phone); key != "" {
+			if key := phone.PhoneIdentity(r.Phone); key != "" {
 				filesWith[key]++
 			}
 		}
@@ -462,7 +463,7 @@ func dedupeClientExportFiles(files []clientExportFile) {
 	for fi := range files {
 		kept := files[fi].rows[:0:0]
 		for _, r := range files[fi].rows {
-			if key := phoneIdentity(r.Phone); key == "" || filesWith[key] == 1 {
+			if key := phone.PhoneIdentity(r.Phone); key == "" || filesWith[key] == 1 {
 				kept = append(kept, r)
 			}
 		}
@@ -647,7 +648,7 @@ func (server *Server) updateClient(ctx *gin.Context) {
 	// Only a phone that was actually edited is normalised again: renaming a
 	// client must not move their stored phone onto another client's number.
 	if strings.TrimSpace(req.Phone) != existing.Phone {
-		phoneE164, region, _ := parseAnyPhone(req.Phone)
+		phoneE164, region, _ := phone.ParseAnyPhone(req.Phone)
 		arg.Phone = req.Phone
 		if phoneE164 != "" {
 			arg.Phone = phoneE164

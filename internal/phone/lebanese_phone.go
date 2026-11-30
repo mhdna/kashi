@@ -1,4 +1,4 @@
-package api
+package phone
 
 import (
 	"regexp"
@@ -15,19 +15,19 @@ var (
 	lebaneseLandline = regexp.MustCompile(`^[1456789]\d{6}$`)
 )
 
-type phoneKind int
+type PhoneKind int
 
 const (
-	phoneInvalid phoneKind = iota
-	phoneMobile
-	phoneLandline
+	PhoneInvalid PhoneKind = iota
+	PhoneMobile
+	PhoneLandline
 )
 
 // parseLebanesePhone reads a phone as typed -- spaces, dashes, brackets,
 // a leading + or 00, the 961 country code and the trunk 0 are all
 // accepted -- and returns the 7/8-digit national number and what kind of
 // number it is. phoneInvalid means it is not a Lebanese number at all.
-func parseLebanesePhone(raw string) (string, phoneKind) {
+func ParseLebanesePhone(raw string) (string, PhoneKind) {
 	var digits strings.Builder
 	for _, r := range raw {
 		switch {
@@ -37,7 +37,7 @@ func parseLebanesePhone(raw string) (string, phoneKind) {
 			digits.WriteRune('0' + (r - '٠'))
 		case strings.ContainsRune(" -.()+/\t", r):
 		default:
-			return "", phoneInvalid
+			return "", PhoneInvalid
 		}
 	}
 	n := digits.String()
@@ -48,18 +48,18 @@ func parseLebanesePhone(raw string) (string, phoneKind) {
 	n = strings.TrimPrefix(n, "0")
 	switch {
 	case lebaneseMobile.MatchString(n):
-		return n, phoneMobile
+		return n, PhoneMobile
 	case lebaneseLandline.MatchString(n):
-		return n, phoneLandline
+		return n, PhoneLandline
 	}
-	return "", phoneInvalid
+	return "", PhoneInvalid
 }
 
 // phoneIdentity is what makes two clients the same person: the canonical
 // national number when it is a valid Lebanese one, else just the digits
 // typed. Empty when there is no phone to compare.
-func phoneIdentity(raw string) string {
-	if n, kind := parseLebanesePhone(raw); kind != phoneInvalid {
+func PhoneIdentity(raw string) string {
+	if n, kind := ParseLebanesePhone(raw); kind != PhoneInvalid {
 		return n
 	}
 	var digits strings.Builder
@@ -88,7 +88,7 @@ func phoneIdentity(raw string) string {
 // number of any kind (mobile or otherwise -- the mobile-only restriction in
 // kashi-pos's normalizeClientPhone is a checkout-time policy about who can
 // receive an SMS receipt, not a fact about whether a number is valid).
-func parseAnyPhone(raw string) (e164 string, region string, valid bool) {
+func ParseAnyPhone(raw string) (e164 string, region string, valid bool) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
 		return "", "", false

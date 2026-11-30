@@ -10,6 +10,7 @@ import (
 	"time"
 
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/labelreader"
 )
 
 // What the label reader (label_reader.go) does with a picture: read it as
@@ -26,14 +27,14 @@ func (server *Server) readUnknownLabel(imageID, sessionID int64, path, contentTy
 		return
 	}
 	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), labelReadTimeout)
+		ctx, cancel := context.WithTimeout(context.Background(), labelreader.LabelReadTimeout)
 		defer cancel()
 		data, err := os.ReadFile(path)
 		if err == nil {
-			var reading labelReading
+			var reading labelreader.LabelReading
 			reading, err = reader.Read(ctx, data, contentType)
 			if err == nil {
-				f := cleanLabelReading(reading)
+				f := labelreader.CleanLabelReading(reading)
 				price := sql.NullInt64{}
 				if f.PriceCents != nil {
 					price = sql.NullInt64{Int64: *f.PriceCents, Valid: true}
@@ -50,7 +51,7 @@ func (server *Server) readUnknownLabel(imageID, sessionID int64, path, contentTy
 		}
 		log.Printf("label reader: image %d: %v", imageID, err)
 		_ = server.store.SetUnknownItemImageLabel(ctx, db.SetUnknownItemImageLabelParams{
-			ID: imageID, LabelStatus: "failed", LabelError: clip(err.Error(), 300),
+			ID: imageID, LabelStatus: "failed", LabelError: labelreader.Clip(err.Error(), 300),
 		})
 	}()
 }
@@ -87,11 +88,11 @@ func (server *Server) autoResolveLabels(ctx context.Context, sessionID int64) {
 
 	created := false
 	for _, g := range groups {
-		f := labelFields{Name: g.row.LabelName, Code: g.row.LabelCode, Barcode: g.row.LabelBarcode}
+		f := labelreader.LabelFields{Name: g.row.LabelName, Code: g.row.LabelCode, Barcode: g.row.LabelBarcode}
 		if g.row.LabelPrice.Valid {
 			f.PriceCents = &g.row.LabelPrice.Int64
 		}
-		plan := planLabelProduct(f, g.row.ScannedBarcode, g.row.UnitPrice)
+		plan := labelreader.PlanLabelProduct(f, g.row.ScannedBarcode, g.row.UnitPrice)
 		if plan.Skip != "" {
 			continue
 		}
@@ -122,7 +123,7 @@ var errLabelCodeTaken = errors.New("the label's code and its barcode are both ta
 // labelVariant finds the product the barcode already belongs to, or makes
 // one: the label's name and code (the barcode as the code when the label's
 // is taken or missing), the cashier's price, tagged as made from a photo.
-func (server *Server) labelVariant(ctx context.Context, plan labelPlan, unitPrice int64) (int64, bool, error) {
+func (server *Server) labelVariant(ctx context.Context, plan labelreader.LabelPlan, unitPrice int64) (int64, bool, error) {
 	if variant, err := server.store.GetProductVariantByBarcode(ctx, plan.Barcode); err == nil {
 		return variant.ID, false, nil
 	} else if !errors.Is(err, sql.ErrNoRows) {

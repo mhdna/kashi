@@ -7,6 +7,7 @@ import (
 	"image"
 	"image/color"
 	"image/draw"
+	"github.com/mhdna/kashi/receiptrender/money"
 	"strings"
 )
 
@@ -91,7 +92,7 @@ func (c *receiptCanvas) centerRole(y int, value string, size float64, role fontR
 func (c *receiptCanvas) drawMeta(y int) int {
 	t := c.data.Texts
 	all := [][3]string{
-		{"meta_customer", "Customer", fallbackReceiptValue(c.data.Customer, receiptWalkInLabel)},
+		{"meta_customer", "Customer", FallbackReceiptValue(c.data.Customer, ReceiptWalkInLabel)},
 		{"meta_salesperson", "Salesman", formatReceiptSalesperson(c.data.Salesperson)},
 		{"meta_date", "Date", c.now().Format(t.dateLayout())},
 	}
@@ -118,7 +119,7 @@ func (c *receiptCanvas) drawMeta(y int) int {
 		}
 		ar := ""
 		if lang != "" {
-			ar = t.arabicWords(pair.key, pair.label+": "+pair.value)
+			ar = t.ArabicWords(pair.key, pair.label+": "+pair.value)
 		}
 		if lang != receiptLangArabic || ar == "" {
 			switch {
@@ -152,10 +153,10 @@ func (c *receiptCanvas) drawTotal(y int, grandTotal float64) (bottom int) {
 	amount := fmt.Sprintf("$%.2f", grandTotal)
 	var second [2]string
 	if currency := c.data.RoundingCurrency; currency.UnitsPerUsdMicros > 0 {
-		if rounded, err := roundCurrencyUnitsFromCents(c.data.GrandTotalCents, currency.UnitsPerUsdMicros, currency.CashRoundingUnit, c.data.RoundingMode); err == nil {
+		if rounded, err := money.RoundCurrencyUnitsFromCents(c.data.GrandTotalCents, currency.UnitsPerUsdMicros, currency.CashRoundingUnit, c.data.RoundingMode); err == nil {
 			if !c.data.Texts.elementHidden("equivalent") {
 				label := strings.ReplaceAll(c.data.Texts.word("equivalent", "{currency} equivalent"), "{currency}", currency.Code)
-				second = [2]string{label, formatInt(rounded) + " " + currency.Symbol}
+				second = [2]string{label, FormatInt(rounded) + " " + currency.Symbol}
 			}
 		}
 	}

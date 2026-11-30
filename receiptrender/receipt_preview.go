@@ -8,6 +8,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"github.com/mhdna/kashi/receiptrender/money"
 	"time"
 )
 
@@ -18,8 +19,8 @@ import (
 
 // sampleReceiptItems is a mixed basket: long names that wrap, discounts, a
 // multi-quantity line, and size and colour for the themes that show them.
-func sampleReceiptItems() []invoiceItem {
-	return []invoiceItem{
+func sampleReceiptItems() []InvoiceItem {
+	return []InvoiceItem{
 		{Name: "Blue Linen Shirt", Code: "SH-1042", Color: "Navy", Size: "M", Price: 20, Discount: 10, Qty: 2},
 		{Name: "Black Slim Fit Stretch Jeans", Code: "JN-220", Color: "Black", Size: "32", Price: 45, Qty: 1},
 		{Name: "Cotton Socks", Code: "SK-007", Color: "White", Size: "L", Price: 2, Qty: 5},
@@ -34,7 +35,7 @@ func sampleReceiptItems() []invoiceItem {
 // sampleReceiptData is a finished sale for the given shop, ready to render.
 // base carries the branch's real printing settings (fonts, sizes, width,
 // return policy, socials); only the sale itself is invented.
-func sampleReceiptData(base printReceiptData) printReceiptData {
+func SampleReceiptData(base PrintReceiptData) PrintReceiptData {
 	data := base
 	data.Items = sampleReceiptItems()
 	if data.StoreName == "" {
@@ -52,18 +53,18 @@ func sampleReceiptData(base printReceiptData) printReceiptData {
 	data.Cutoff = true
 	var sub, disc float64
 	for _, item := range data.Items {
-		gross, discount, _ := itemAmounts(item)
+		gross, discount, _ := ItemAmounts(item)
 		sub += gross
 		disc += discount
 	}
 	total := int64((sub-disc)*100 + 0.5)
 	data.GrandTotalCents = total
-	data.RoundingCurrency = receiptCurrency{
+	data.RoundingCurrency = ReceiptCurrency{
 		Code: "LBP", Symbol: "L.L.",
-		UnitsPerUsdMicros: 90000 * unitsPerUsdMicroScale, CashRoundingUnit: 10000,
+		UnitsPerUsdMicros: 90000 * money.UnitsPerUsdMicroScale, CashRoundingUnit: 10000,
 	}
-	data.RoundingMode = roundingHalfUp
-	data.Payments = []receiptPayment{
+	data.RoundingMode = money.RoundingHalfUp
+	data.Payments = []ReceiptPayment{
 		{AccountName: "Cash", CurrencyCode: "USD", AmountCents: total + 500, EntryType: "payment"},
 		{AccountName: "Cash", CurrencyCode: "USD", AmountCents: -500, EntryType: "change"},
 	}
@@ -73,8 +74,8 @@ func sampleReceiptData(base printReceiptData) printReceiptData {
 // Receipt Designer modes: the same shop's receipt in each case central can
 // preview (receiptPreviewData).
 const (
-	receiptModeSale     = "sale"
-	receiptModeReferral = "referral"
+	ReceiptModeSale     = "sale"
+	ReceiptModeReferral = "referral"
 	receiptModeClient   = "client"
 	receiptModeExchange = "exchange"
 	receiptModeReturn   = "return"
@@ -83,36 +84,36 @@ const (
 	receiptModeItemDeal = "item_deal"
 )
 
-var receiptPreviewModes = []string{receiptModeSale, receiptModeReferral, receiptModeClient, receiptModeExchange, receiptModeReturn}
+var receiptPreviewModes = []string{ReceiptModeSale, ReceiptModeReferral, receiptModeClient, receiptModeExchange, receiptModeReturn}
 
 // The referral sample's reward and code.
 const (
-	sampleReferralPercent = 15
+	SampleReferralPercent = 15
 	sampleReferralCode    = "K7M4QH"
 )
 
 // receiptPreviewData is the sample receipt in one mode: a plain sale, a sale
 // to a client (with their referral code when referrals are on), an exchange
 // or a return. Unknown modes are the plain sale.
-func receiptPreviewData(base printReceiptData, mode string) printReceiptData {
-	data := sampleReceiptData(base)
+func ReceiptPreviewData(base PrintReceiptData, mode string) PrintReceiptData {
+	data := SampleReceiptData(base)
 	switch mode {
-	case receiptModeReferral:
+	case ReceiptModeReferral:
 		data.Customer = "Maya Haddad"
 		data.ReferralCode = sampleReferralCode
-		data.ReferralNote = data.Texts.referralNote(sampleReferralPercent)
+		data.ReferralNote = data.Texts.ReferralNoteText(SampleReferralPercent)
 	case receiptModeClient:
 		data.Customer = "Maya Haddad"
 	case receiptModeItemDeal:
 		// Buy 2 get 1 on the shirts: the third comes free.
 		data.Customer = "Maya Haddad"
-		data.Items = []invoiceItem{
+		data.Items = []InvoiceItem{
 			{Name: "Blue Linen Shirt", Code: "SH-1042", Color: "Navy", Size: "M", Price: 20, Qty: 2, Deal: "Buy 2 get 1"},
 			{Name: "Blue Linen Shirt" + freeTag, Code: "SH-1042", Color: "Navy", Size: "M", Price: 20, Qty: 1, Deal: "Buy 2 get 1", Free: true, Discount: 100, DealDiscount: 20},
 			{Name: "Black Slim Fit Stretch Jeans", Code: "JN-220", Color: "Black", Size: "32", Price: 45, Qty: 1},
 		}
 		data.GrandTotalCents = 4000 + 4500
-		data.Payments = []receiptPayment{
+		data.Payments = []ReceiptPayment{
 			{AccountName: "Cash", CurrencyCode: "USD", AmountCents: data.GrandTotalCents + 500, EntryType: "payment"},
 			{AccountName: "Cash", CurrencyCode: "USD", AmountCents: -500, EntryType: "change"},
 		}
@@ -120,28 +121,28 @@ func receiptPreviewData(base printReceiptData, mode string) printReceiptData {
 		// The shirt goes back, the jeans come home instead.
 		data.Customer = "Maya Haddad"
 		data.ReceiptNo = "EX/CT/2026/00031"
-		data.Items = []invoiceItem{
+		data.Items = []InvoiceItem{
 			{Name: "Blue Linen Shirt", Code: "SH-1042", Color: "Navy", Size: "M", Price: 20, Discount: 10, Qty: -1},
 			{Name: "Black Slim Fit Stretch Jeans", Code: "JN-220", Color: "Black", Size: "32", Price: 45, Qty: 1},
 		}
 		data.GrandTotalCents = 4500 - 1800
-		data.Payments = []receiptPayment{{AccountName: "Cash", CurrencyCode: "USD", AmountCents: data.GrandTotalCents, EntryType: "payment"}}
+		data.Payments = []ReceiptPayment{{AccountName: "Cash", CurrencyCode: "USD", AmountCents: data.GrandTotalCents, EntryType: "payment"}}
 	case receiptModeReturn:
 		data.Customer = "Maya Haddad"
 		data.ReceiptNo = "RS/CT/2026/00068"
-		data.Items = []invoiceItem{
+		data.Items = []InvoiceItem{
 			{Name: "Canvas Tote Bag", Code: "BG-115", Price: 12, Discount: 10, Qty: -3},
 			{Name: "Sport Cap", Code: "CP-001", Price: 9, Qty: -2},
 		}
 		data.GrandTotalCents = -(3240 + 1800)
-		data.Payments = []receiptPayment{{AccountName: "Cash", CurrencyCode: "USD", AmountCents: data.GrandTotalCents, EntryType: "change"}}
+		data.Payments = []ReceiptPayment{{AccountName: "Cash", CurrencyCode: "USD", AmountCents: data.GrandTotalCents, EntryType: "change"}}
 	}
 	return data
 }
 
 // sampleSocials are the socials central's previews show when the shop's own
 // aren't known, so the "Follow us" row is always there to see and reword.
-func sampleSocials(base printReceiptData) printReceiptData {
+func sampleSocials(base PrintReceiptData) PrintReceiptData {
 	if len(socialFooterItems(base.SocialPlatforms, base.SocialHandles)) == 0 {
 		base.SocialPlatforms = []string{"instagram", "facebook", "tiktok"}
 		base.SocialHandles = map[string]string{"instagram": "@yourstore", "facebook": "yourstore", "tiktok": "@yourstore"}
@@ -152,14 +153,14 @@ func sampleSocials(base printReceiptData) printReceiptData {
 // renderReceiptPreview renders data in the named look as the printer will
 // print it: pure black and white, using the same threshold as the raster
 // encoder, so thin fonts that would break up on paper break up here too.
-func renderReceiptPreview(data printReceiptData, themeID, layoutID string) ([]byte, error) {
+func RenderReceiptPreview(data PrintReceiptData, themeID, layoutID string) ([]byte, error) {
 	png, _, err := renderReceiptPreviewMarked(data, themeID, layoutID)
 	return png, err
 }
 
 // renderReceiptPreviewMarked is renderReceiptPreview with where each editable
 // part is on the image (receipt_marks.go).
-func renderReceiptPreviewMarked(data printReceiptData, themeID, layoutID string) ([]byte, []receiptMark, error) {
+func renderReceiptPreviewMarked(data PrintReceiptData, themeID, layoutID string) ([]byte, []ReceiptMark, error) {
 	data.Theme, data.Layout = themeID, layoutID
 	previousNow := receiptNow
 	receiptNow = func() time.Time { return time.Date(2026, 10, 19, 14, 30, 0, 0, time.UTC) }

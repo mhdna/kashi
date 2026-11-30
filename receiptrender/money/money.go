@@ -1,6 +1,6 @@
 // Code copied from kashi-pos by make receipt-renderer. DO NOT EDIT; change it there.
 
-package receiptrender
+package money
 
 import (
 	"fmt"
@@ -9,9 +9,9 @@ import (
 )
 
 const (
-	roundingHalfUp = "half_up"
-	roundingDown   = "down"
-	roundingUp     = "up"
+	RoundingHalfUp = "half_up"
+	RoundingDown   = "down"
+	RoundingUp     = "up"
 )
 
 // unitsPerUsdMicroScale is the fixed-point scale used by
@@ -19,31 +19,31 @@ const (
 // (1/1,000,000) of a currency equal one USD, so both weaker and
 // stronger-than-USD currencies can be represented as a plain integer with
 // no floating point precision loss.
-const unitsPerUsdMicroScale = 1_000_000
+const UnitsPerUsdMicroScale = 1_000_000
 
-func normalizeRoundingMode(mode string) (string, error) {
+func NormalizeRoundingMode(mode string) (string, error) {
 	if mode == "" {
-		return roundingHalfUp, nil
+		return RoundingHalfUp, nil
 	}
 	switch mode {
-	case roundingHalfUp, roundingDown, roundingUp:
+	case RoundingHalfUp, RoundingDown, RoundingUp:
 		return mode, nil
 	default:
 		return "", fmt.Errorf("unsupported rounding mode %q", mode)
 	}
 }
 
-func roundRatio(numerator, denominator int64, mode string) int64 {
+func RoundRatio(numerator, denominator int64, mode string) int64 {
 	if numerator <= 0 {
 		return 0
 	}
 	quotient, remainder := numerator/denominator, numerator%denominator
 	switch mode {
-	case roundingUp:
+	case RoundingUp:
 		if remainder != 0 {
 			quotient++
 		}
-	case roundingHalfUp:
+	case RoundingHalfUp:
 		if remainder*2 >= denominator {
 			quotient++
 		}
@@ -51,7 +51,7 @@ func roundRatio(numerator, denominator int64, mode string) int64 {
 	return quotient
 }
 
-func roundFloatToCents(value float64, mode string) (int64, error) {
+func RoundFloatToCents(value float64, mode string) (int64, error) {
 	if math.IsNaN(value) || math.IsInf(value, 0) || value < 0 {
 		return 0, fmt.Errorf("invalid monetary value")
 	}
@@ -60,9 +60,9 @@ func roundFloatToCents(value float64, mode string) (int64, error) {
 	}
 	scaled := value * 100
 	switch mode {
-	case roundingDown:
+	case RoundingDown:
 		return int64(math.Floor(scaled + 1e-9)), nil
-	case roundingUp:
+	case RoundingUp:
 		return int64(math.Ceil(scaled - 1e-9)), nil
 	default:
 		return int64(math.Floor(scaled + 0.5)), nil
@@ -74,7 +74,7 @@ func roundFloatToCents(value float64, mode string) (int64, error) {
 // is left over, or for "half_up" when the remainder is at least half of the
 // denominator. An exact amount is never bumped.
 func applyRoundingRemainder(quotient, remainder, denominator *big.Int, mode string) {
-	if (mode == roundingUp && remainder.Sign() != 0) || (mode == roundingHalfUp && new(big.Int).Mul(remainder, big.NewInt(2)).Cmp(denominator) >= 0) {
+	if (mode == RoundingUp && remainder.Sign() != 0) || (mode == RoundingHalfUp && new(big.Int).Mul(remainder, big.NewInt(2)).Cmp(denominator) >= 0) {
 		quotient.Add(quotient, big.NewInt(1))
 	}
 }
@@ -88,16 +88,16 @@ func applyRoundingRemainder(quotient, remainder, denominator *big.Int, mode stri
 // other currency's own configured rate/unit works the same way. The
 // conversion is integer-based so the printed amount cannot drift from the
 // amount used by checkout.
-func roundCurrencyUnitsFromCents(cents, unitsPerUsdMicros, cashRoundingUnit int64, mode string) (int64, error) {
+func RoundCurrencyUnitsFromCents(cents, unitsPerUsdMicros, cashRoundingUnit int64, mode string) (int64, error) {
 	if cents < 0 || unitsPerUsdMicros <= 0 || cashRoundingUnit <= 0 {
 		return 0, fmt.Errorf("invalid currency conversion")
 	}
-	normalizedMode, err := normalizeRoundingMode(mode)
+	normalizedMode, err := NormalizeRoundingMode(mode)
 	if err != nil {
 		return 0, err
 	}
 	numerator := new(big.Int).Mul(big.NewInt(cents), big.NewInt(unitsPerUsdMicros))
-	denominator := big.NewInt(100 * unitsPerUsdMicroScale * cashRoundingUnit)
+	denominator := big.NewInt(100 * UnitsPerUsdMicroScale * cashRoundingUnit)
 	quotient, remainder := new(big.Int), new(big.Int)
 	quotient.QuoRem(numerator, denominator, remainder)
 	applyRoundingRemainder(quotient, remainder, denominator, normalizedMode)
@@ -112,15 +112,15 @@ func roundCurrencyUnitsFromCents(cents, unitsPerUsdMicros, cashRoundingUnit int6
 // currency's major units back to the accounting currency, so mixed-currency
 // shift totals can be reconciled. This is the inverse of
 // roundCurrencyUnitsFromCents (without the cash-rounding-unit step).
-func roundCentsFromCurrencyUnits(units, unitsPerUsdMicros int64, mode string) (int64, error) {
+func RoundCentsFromCurrencyUnits(units, unitsPerUsdMicros int64, mode string) (int64, error) {
 	if units < 0 || unitsPerUsdMicros <= 0 {
 		return 0, fmt.Errorf("invalid currency conversion")
 	}
-	normalizedMode, err := normalizeRoundingMode(mode)
+	normalizedMode, err := NormalizeRoundingMode(mode)
 	if err != nil {
 		return 0, err
 	}
-	numerator := new(big.Int).Mul(big.NewInt(units), big.NewInt(100*unitsPerUsdMicroScale))
+	numerator := new(big.Int).Mul(big.NewInt(units), big.NewInt(100*UnitsPerUsdMicroScale))
 	denominator := big.NewInt(unitsPerUsdMicros)
 	quotient, remainder := new(big.Int), new(big.Int)
 	quotient.QuoRem(numerator, denominator, remainder)
@@ -135,24 +135,24 @@ func roundCentsFromCurrencyUnits(units, unitsPerUsdMicros int64, mode string) (i
 // cash-rounded value in the given currency and then back to accounting
 // cents. This is the canonical amount to store when a cash payment in that
 // currency is rounded at checkout.
-func roundCashEquivalentCents(cents, unitsPerUsdMicros, cashRoundingUnit int64, mode string) (int64, error) {
+func RoundCashEquivalentCents(cents, unitsPerUsdMicros, cashRoundingUnit int64, mode string) (int64, error) {
 	if cents < 0 {
 		return 0, fmt.Errorf("invalid cash conversion")
 	}
-	roundedUnits, err := roundCurrencyUnitsFromCents(cents, unitsPerUsdMicros, cashRoundingUnit, mode)
+	roundedUnits, err := RoundCurrencyUnitsFromCents(cents, unitsPerUsdMicros, cashRoundingUnit, mode)
 	if err != nil {
 		return 0, err
 	}
-	return roundCentsFromCurrencyUnits(roundedUnits, unitsPerUsdMicros, mode)
+	return RoundCentsFromCurrencyUnits(roundedUnits, unitsPerUsdMicros, mode)
 }
 
 // roundCentsByCurrency rounds the canonical accounting amount to the given
 // currency's cash-rounding grid (e.g. nearest whole dollar for USD, nearest
 // 10,000 for LBP, or whatever a shop has configured for any currency it
 // adds), then returns the equivalent accounting cents.
-func roundCentsByCurrency(cents, unitsPerUsdMicros, cashRoundingUnit int64, mode string) (int64, error) {
+func RoundCentsByCurrency(cents, unitsPerUsdMicros, cashRoundingUnit int64, mode string) (int64, error) {
 	negative := cents < 0
-	rounded, err := roundCashEquivalentCents(absInt64(cents), unitsPerUsdMicros, cashRoundingUnit, mode)
+	rounded, err := RoundCashEquivalentCents(AbsInt64(cents), unitsPerUsdMicros, cashRoundingUnit, mode)
 	if err != nil {
 		return 0, err
 	}
@@ -160,4 +160,11 @@ func roundCentsByCurrency(cents, unitsPerUsdMicros, cashRoundingUnit int64, mode
 		return -rounded, nil
 	}
 	return rounded, nil
+}
+
+func AbsInt64(value int64) int64 {
+	if value < 0 {
+		return -value
+	}
+	return value
 }

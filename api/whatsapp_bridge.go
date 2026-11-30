@@ -23,6 +23,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 )
 
 // Post-sale messages from the business's own WhatsApp numbers, through the
@@ -125,7 +126,7 @@ func whatsAppMessageValues(sender db.GetWhatsAppSenderSettingsRow, hidden []stri
 		"branch":  branchName,
 		"invoice": invoice,
 		"total":   fmt.Sprintf("$%.2f", float64(totalCents)/100),
-		"date":    at.In(businessZone).Format("02/01/2006"),
+		"date":    at.In(businesstime.Zone).Format("02/01/2006"),
 		"channel": strings.TrimSpace(sender.WhatsappChannelUrl),
 		"review":  "",
 	}
@@ -1082,7 +1083,7 @@ func (server *Server) sendWhatsAppTest(ctx *gin.Context) {
 	sale := branchWhatsAppThankYouRequest{
 		ClientName:      "Test",
 		ClientPhone:     to,
-		InvoiceCode:     "TEST-" + time.Now().In(businessZone).Format("150405"),
+		InvoiceCode:     "TEST-" + time.Now().In(businesstime.Zone).Format("150405"),
 		GrandTotalCents: 15625,
 	}
 	entry := db.CreateWhatsAppMessageParams{

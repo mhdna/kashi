@@ -6,8 +6,8 @@ import "time"
 
 import "strings"
 
-type printReceiptData struct {
-	Items           []invoiceItem
+type PrintReceiptData struct {
+	Items           []InvoiceItem
 	StoreName       string
 	Branch          string
 	Phone           string
@@ -33,19 +33,19 @@ type printReceiptData struct {
 	TaxCents        int64
 	// The sale's invoice discount: a row of its own, apart from the item
 	// discounts (Items are priced before it).
-	InvoiceDiscount invoiceDiscount
+	InvoiceDiscount InvoiceDiscount
 	// The customer's referral code and the line explaining it (referrals.go);
 	// both empty when it isn't printed.
 	ReferralCode string
 	ReferralNote string
 	// The branch's wording and the parts it leaves out (receipt_texts.go).
-	Texts            receiptTexts
-	Payments         []receiptPayment
-	RoundingCurrency receiptCurrency
+	Texts            ReceiptTexts
+	Payments         []ReceiptPayment
+	RoundingCurrency ReceiptCurrency
 	RoundingMode     string
 	ReceiptWidth     int64
 	ReceiptHeight    int64
-	ShiftReport      *shiftReportData
+	ShiftReport      *ShiftReportData
 	// Theme and Layout pick the receipt's look (receipt_theme.go); empty
 	// means the default.
 	Theme  string
@@ -58,30 +58,30 @@ type printReceiptData struct {
 // receiptCurrency carries the fields a receipt needs to display an amount
 // in a given currency (resolved from the currencies table at build time),
 // so printing code never hardcodes a currency literal.
-type receiptCurrency struct {
+type ReceiptCurrency struct {
 	Code              string
 	Symbol            string
 	UnitsPerUsdMicros int64
 	CashRoundingUnit  int64
 }
 
-type receiptPayment struct {
+type ReceiptPayment struct {
 	AccountID    int64
 	AccountName  string
 	CurrencyCode string
-	Currency     receiptCurrency
+	Currency     ReceiptCurrency
 	AmountCents  int64
 	EntryType    string
 }
 
-func aggregateReceiptPayments(payments []receiptPayment) []receiptPayment {
+func AggregateReceiptPayments(payments []ReceiptPayment) []ReceiptPayment {
 	type paymentKey struct {
 		accountID    int64
 		currencyCode string
 		entryType    string
 	}
 
-	aggregated := make([]receiptPayment, 0, len(payments))
+	aggregated := make([]ReceiptPayment, 0, len(payments))
 	indexByKey := make(map[paymentKey]int, len(payments))
 	for _, payment := range payments {
 		key := paymentKey{

@@ -13,6 +13,7 @@ import (
 	"github.com/golang/mock/gomock"
 	mockdb "github.com/mhdna/kashi/db/mock"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 	"github.com/stretchr/testify/require"
 )
 
@@ -91,7 +92,7 @@ func TestSalespersonPerformanceWithReturnsAndTargets(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	store := mockdb.NewMockStore(ctrl)
 	at := func(s string) time.Time {
-		t, _ := time.ParseInLocation("2006-01-02 15:04", s, businessZone)
+		t, _ := time.ParseInLocation("2006-01-02 15:04", s, businesstime.Zone)
 		return t
 	}
 	sale := func(id, sp int64, name, code, when string, total int64) db.SalespersonPerformanceInvoicesRow {

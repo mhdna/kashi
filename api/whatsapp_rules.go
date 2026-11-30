@@ -11,6 +11,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/businesstime"
 )
 
 // The WhatsApp page: rules deciding which post-sale messages go out, the
@@ -467,11 +468,11 @@ type whatsAppRangeRequest struct {
 
 // bounds turns the inclusive From..To days into [fromAt, toAt).
 func (r whatsAppRangeRequest) bounds() (time.Time, time.Time, error) {
-	from, err := time.ParseInLocation(time.DateOnly, r.From, businessZone)
+	from, err := time.ParseInLocation(time.DateOnly, r.From, businesstime.Zone)
 	if err != nil {
 		return time.Time{}, time.Time{}, fmt.Errorf("from: %w", err)
 	}
-	to, err := time.ParseInLocation(time.DateOnly, r.To, businessZone)
+	to, err := time.ParseInLocation(time.DateOnly, r.To, businesstime.Zone)
 	if err != nil {
 		return time.Time{}, time.Time{}, fmt.Errorf("to: %w", err)
 	}

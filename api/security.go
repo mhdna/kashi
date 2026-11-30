@@ -15,6 +15,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
+	"github.com/mhdna/kashi/internal/geoip"
 	"github.com/mhdna/kashi/token"
 )
 
@@ -172,7 +173,7 @@ type visitorDelta struct {
 
 type securityGuard struct {
 	store db.Store
-	geo   *geoIP
+	geo   *geoip.GeoIP
 	// notify tells admin pages a new alert came in (nil in tests).
 	notify func()
 
@@ -184,7 +185,7 @@ type securityGuard struct {
 	foreign  map[string]time.Time // IP -> when its last foreign-visit alert went out
 }
 
-func newSecurityGuard(store db.Store, geo *geoIP) *securityGuard {
+func newSecurityGuard(store db.Store, geo *geoip.GeoIP) *securityGuard {
 	return &securityGuard{
 		store:    store,
 		geo:      geo,
@@ -227,9 +228,9 @@ func (g *securityGuard) middleware() gin.HandlerFunc {
 		// Review links are opened from anywhere: link preview fetchers
 		// (WhatsApp, Meta, the bridge) and clients abroad (review_link.go).
 		metaWebhook := path == whatsAppWebhookPath || isReviewLinkPath(path)
-		var loc geoLocation
+		var loc geoip.GeoLocation
 		if !internal {
-			loc = g.geo.lookup(ipText)
+			loc = g.geo.Lookup(ipText)
 		}
 		cfg := g.config()
 
@@ -294,7 +295,7 @@ func (g *securityGuard) middleware() gin.HandlerFunc {
 	}
 }
 
-func placeName(loc geoLocation) string {
+func placeName(loc geoip.GeoLocation) string {
 	parts := []string{}
 	for _, p := range []string{loc.City, loc.Country} {
 		if p != "" {
@@ -337,7 +338,7 @@ func (g *securityGuard) record(ip string, d *visitorDelta) {
 
 // failedLogin tracks failed sign-ins per IP over the last 15 minutes:
 // alert at 5, and at the configured limit ban the IP for a while.
-func (g *securityGuard) failedLogin(ip string, loc geoLocation, cfg securityConfig) {
+func (g *securityGuard) failedLogin(ip string, loc geoip.GeoLocation, cfg securityConfig) {
 	now := time.Now()
 	g.mu.Lock()
 	recent := []time.Time{}
@@ -385,7 +386,7 @@ func (g *securityGuard) firstForeignVisitToday(ip string) bool {
 }
 
 // alert records (or bumps) a security alert off the request path.
-func (g *securityGuard) alert(kind, ip string, loc geoLocation, detail string) {
+func (g *securityGuard) alert(kind, ip string, loc geoip.GeoLocation, detail string) {
 	go func() {
 		if err := g.store.RecordSecurityAlert(context.Background(), db.RecordSecurityAlertParams{
 			Kind: kind, Ip: ip, CountryCode: loc.CountryCode, Detail: detail,
@@ -407,7 +408,7 @@ func (g *securityGuard) flush(ctx context.Context) {
 	g.mu.Unlock()
 
 	for ip, d := range pending {
-		loc := g.geo.lookup(ip)
+		loc := g.geo.Lookup(ip)
 		kind := d.kind
 		if kind == "" {
 			kind = "public"
@@ -472,7 +473,7 @@ func (g *securityGuard) reload(ctx context.Context) {
 // databases up to date, until ctx ends. main starts it.
 func (g *securityGuard) Run(ctx context.Context) {
 	g.reload(ctx)
-	go g.geo.runUpdates(ctx)
+	go g.geo.RunUpdates(ctx)
 	flush := time.NewTicker(securityFlushEvery)
 	refresh := time.NewTicker(securityRefreshEvery)
 	defer flush.Stop()
@@ -501,7 +502,7 @@ type securityLocation struct {
 }
 
 func (g *securityGuard) locate(ip string) securityLocation {
-	loc := g.geo.lookup(ip)
+	loc := g.geo.Lookup(ip)
 	return securityLocation{loc.CountryCode, loc.Country, loc.Region, loc.City, loc.Network}
 }
 
@@ -532,9 +533,7 @@ func (server *Server) getSecurityOverview(ctx *gin.Context) {
 		return
 	}
 	g := server.security
-	g.geo.mu.RLock()
-	geoReady := g.geo.city != nil
-	g.geo.mu.RUnlock()
+	geoReady := g.geo.Ready()
 
 	server.writeJSON(ctx, http.StatusOK, envelope{
 		"settings":    settings,
@@ -739,7 +738,7 @@ func (server *Server) updateSecuritySettings(ctx *gin.Context) {
 	})
 	myIP := visitorIP(ctx)
 	if parsed := net.ParseIP(myIP); !internalIP(parsed) {
-		if loc := server.security.geo.lookup(myIP); candidate.countryRefused(parsed, loc.CountryCode) {
+		if loc := server.security.geo.Lookup(myIP); candidate.countryRefused(parsed, loc.CountryCode) {
 			server.writeError(ctx, http.StatusBadRequest, fmt.Errorf(
 				"this would block you: your IP %s is in %s -- add that country or your IP to the always-allowed list first", myIP, placeName(loc)))
 			return

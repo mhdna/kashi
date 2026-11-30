@@ -10,13 +10,14 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
+	"github.com/mhdna/kashi/internal/livehub"
 	"github.com/stretchr/testify/require"
 )
 
 // wsPair opens a real WebSocket and returns kashi's end, wrapped, and the
 // peer's end. A peer that never reads is a till or tab that stopped
 // listening without closing.
-func wsPair(t *testing.T) (*wsConn, *websocket.Conn) {
+func wsPair(t *testing.T) (*livehub.WsConn, *websocket.Conn) {
 	t.Helper()
 	serverSide := make(chan *websocket.Conn, 1)
 	httpServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -30,13 +31,13 @@ func wsPair(t *testing.T) (*wsConn, *websocket.Conn) {
 	t.Cleanup(func() { peer.Close() })
 	conn := <-serverSide
 	t.Cleanup(func() { conn.Close() })
-	return newWSConn(conn), peer
+	return livehub.NewWSConn(conn), peer
 }
 
 func shortWriteWait(t *testing.T, d time.Duration) {
-	old := wsWriteWait
-	wsWriteWait = d
-	t.Cleanup(func() { wsWriteWait = old })
+	old := livehub.WsWriteWait
+	livehub.WsWriteWait = d
+	t.Cleanup(func() { livehub.WsWriteWait = old })
 }
 
 func sorted(ids []int64) []int64 {
@@ -108,19 +109,19 @@ func TestWSConnWriteTimeoutClosesSocket(t *testing.T) {
 	start := time.Now()
 	var err error
 	for i := 0; i < 64 && err == nil; i++ {
-		err = conn.writeJSON(big)
+		err = conn.WriteJSON(big)
 	}
 	require.Error(t, err, "writes to a peer that never reads must fail")
 	require.Less(t, time.Since(start), 3*time.Second)
 	// Closed: reading fails at once rather than waiting on the peer.
-	_, _, readErr := conn.conn.ReadMessage()
+	_, _, readErr := conn.Conn.ReadMessage()
 	require.Error(t, readErr)
 }
 
 // A healthy till gets its messages as before, within the write limit.
 func TestWSConnWritesToReadingPeer(t *testing.T) {
 	conn, peer := wsPair(t)
-	require.NoError(t, conn.writeJSON(branchWSMessage{Type: "hello"}))
+	require.NoError(t, conn.WriteJSON(branchWSMessage{Type: "hello"}))
 	require.NoError(t, peer.SetReadDeadline(time.Now().Add(2*time.Second)))
 	var got branchWSMessage
 	require.NoError(t, peer.ReadJSON(&got))
@@ -155,7 +156,7 @@ func hubWithClock() (*branchHub, *fakeClock) {
 // (the 18:25:04 drop in the prod log) never shows the branch offline.
 func TestBranchHubShortGapStaysConnected(t *testing.T) {
 	hub, clock := hubWithClock()
-	first := &wsConn{}
+	first := &livehub.WsConn{}
 	hub.add(1, 10, first)
 	hub.remove(10, first)
 
@@ -164,7 +165,7 @@ func TestBranchHubShortGapStaysConnected(t *testing.T) {
 	require.Equal(t, []int64{10}, hub.connectedRegisterIDs())
 	require.False(t, hub.expireRecentConns(clock.now()))
 
-	hub.add(1, 10, &wsConn{})
+	hub.add(1, 10, &livehub.WsConn{})
 	require.Empty(t, hub.recent, "a reconnect ends the grace")
 	clock.advance(time.Hour)
 	require.False(t, hub.expireRecentConns(clock.now()))
@@ -175,7 +176,7 @@ func TestBranchHubShortGapStaysConnected(t *testing.T) {
 // expiry reports it so admin pages are told.
 func TestBranchHubGraceRunsOut(t *testing.T) {
 	hub, clock := hubWithClock()
-	conn := &wsConn{}
+	conn := &livehub.WsConn{}
 	hub.add(1, 10, conn)
 	hub.remove(10, conn)
 
@@ -195,7 +196,7 @@ func TestBranchHubGraceRunsOut(t *testing.T) {
 func TestBranchHubReplacedSocketClosingLate(t *testing.T) {
 	hub, clock := hubWithClock()
 	oldConn, _ := wsPair(t)
-	newConn := &wsConn{}
+	newConn := &livehub.WsConn{}
 	hub.add(1, 10, oldConn)
 	hub.add(1, 10, newConn) // closes oldConn
 	hub.remove(10, oldConn)
@@ -210,10 +211,10 @@ func TestBranchHubReplacedSocketClosingLate(t *testing.T) {
 // the branch connected after the grace, and lists only the live register.
 func TestBranchHubOneOfTwoRegistersLeaves(t *testing.T) {
 	hub, clock := hubWithClock()
-	ct1, ct2 := &wsConn{}, &wsConn{}
+	ct1, ct2 := &livehub.WsConn{}, &livehub.WsConn{}
 	hub.add(1, 10, ct1)
 	hub.add(1, 11, ct2)
-	hub.add(2, 20, &wsConn{})
+	hub.add(2, 20, &livehub.WsConn{})
 	hub.remove(11, ct2)
 
 	require.Equal(t, []int64{10, 11, 20}, sorted(hub.connectedRegisterIDs()))
@@ -229,7 +230,7 @@ func TestBranchHubNotifySkipsGraceAndOtherBranches(t *testing.T) {
 	hub, _ := hubWithClock()
 	live, livePeer := wsPair(t)
 	other, otherPeer := wsPair(t)
-	gone := &wsConn{}
+	gone := &livehub.WsConn{}
 	hub.add(1, 10, live)
 	hub.add(1, 11, gone)
 	hub.remove(11, gone)
