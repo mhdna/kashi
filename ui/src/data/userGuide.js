@@ -413,6 +413,7 @@ export const guideSections = () => [
     [
       t('<b>Send report</b>: choose a day, a date range or a shift, choose <b>CSV</b> or <b>Excel</b>, pick the registers, add who to send to and an optional note.'),
       t('<b>Schedules</b>: reports sent by themselves at a set time (Beirut time). Use <b>New schedule</b>, <b>Send now</b> or <b>Edit</b>.'),
+      t('<b>One file per register</b>: attach a separate file for each register instead of one for everything. The default is in <b>Settings &gt; Email</b>; each send and each schedule can switch it.'),
       t('<b>History</b>: everything sent, and whether it worked.'),
     ],
     t('Email needs its key set once in <b>Settings &gt; Email</b>. Until then the page says it is not set up.')),

@@ -65,6 +65,14 @@
             </span>
           </template>
         </v-select>
+        <v-switch
+          v-model="form.splitByRegister"
+          class="mt-n2 mb-2"
+          color="primary"
+          density="compact"
+          hide-details
+          :label="t('One file per register')"
+        />
 
         <div class="text-subtitle-2 mb-2">{{ t('When') }}</div>
         <div class="d-flex flex-wrap align-center ga-3 mb-3">
@@ -225,6 +233,7 @@
     name: '',
     period: 'today',
     format: 'csv',
+    splitByRegister: false,
     registerIds: [],
     frequency: 'daily',
     time: '22:00',
@@ -257,6 +266,7 @@
         name: s.name,
         period: s.period,
         format: s.format || 'csv',
+        splitByRegister: Boolean(s.split_by_register),
         registerIds: [...(s.register_ids ?? [])],
         frequency: s.frequency,
         time: minutesToTime(s.at_minute),
@@ -272,6 +282,7 @@
         name: '',
         period: 'today',
         format: 'csv',
+        splitByRegister: false,
         registerIds: [],
         frequency: 'daily',
         time: '22:00',
@@ -293,6 +304,7 @@
       pastRecipients.value = past.recipients
       if (!s) {
         form.format = settings?.settings?.email_attachment_format || 'csv'
+        form.splitByRegister = Boolean(settings?.settings?.email_split_by_register)
         const defaults = String(settings?.settings?.email_default_recipients || '').split(',').map(r => r.trim()).filter(Boolean)
         form.recipients = defaults.length > 0 ? defaults : [...past.last]
       }
@@ -337,6 +349,7 @@
         recipients: form.recipients.map(r => String(r).trim()).join(', '),
         bcc: form.bcc.map(r => String(r).trim()).join(', '),
         format: form.format,
+        split_by_register: form.splitByRegister,
         note: form.note,
         skip_empty: form.skipEmpty,
         frequency: form.frequency,

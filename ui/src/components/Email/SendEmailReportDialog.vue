@@ -107,6 +107,15 @@
           variant="outlined"
         />
 
+        <v-switch
+          v-model="splitByRegister"
+          class="mt-n2 mb-2"
+          color="primary"
+          density="compact"
+          hide-details
+          :label="t('One file per register')"
+        />
+
         <!-- Type an address and press Enter (or comma) for each person;
              past recipients are suggested. -->
         <v-combobox
@@ -162,7 +171,7 @@
           <template v-else-if="preview">
             <div class="font-weight-medium text-truncate" :title="preview.subject">{{ preview.subject }}</div>
             <div class="text-medium-emphasis text-truncate">
-              {{ t(preview.invoice_count === 1 ? '{count} invoice, net {total}, {file}' : '{count} invoices, net {total}, {file}', { count: preview.invoice_count.toLocaleString(), total: money(preview.total_cents), file: preview.filename }) }}
+              <span :title="attachmentTitle(preview)">{{ t(preview.invoice_count === 1 ? '{count} invoice, net {total}, {file}' : '{count} invoices, net {total}, {file}', { count: preview.invoice_count.toLocaleString(), total: money(preview.total_cents), file: attachmentText(preview) }) }}</span>
             </div>
           </template>
           <span v-else class="text-medium-emphasis">{{ loadingPreview ? t('Checking…') : '' }}</span>
@@ -199,6 +208,7 @@
   import { useNotify } from '@/composables/useNotify'
   import { t } from '@/i18n'
   import { useAuthStore } from '@/stores/auth'
+  import { attachmentText, attachmentTitle } from '@/utils/emailAttachments'
 
   const props = defineProps({
     // YYYY-MM-DD the dialog opens on; today when unset.
@@ -232,6 +242,7 @@
   const bcc = ref([])
   const note = ref('')
   const format = ref('csv')
+  const splitByRegister = ref(false)
   const pastRecipients = ref([])
   const EMAIL_RE = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/
   const invalidRecipients = computed(() => recipients.value.filter(r => !EMAIL_RE.test(String(r).trim())))
@@ -272,6 +283,7 @@
       }
       configured.value = Boolean(data?.configured)
       format.value = data?.settings?.email_attachment_format || 'csv'
+      splitByRegister.value = Boolean(data?.settings?.email_split_by_register)
       pastRecipients.value = past.recipients
       // Settings' default recipients, else whoever got the last report.
       const defaults = splitRecipients(data?.settings?.email_default_recipients)
@@ -317,6 +329,7 @@
     register_ids: scope.value === 'shift' ? '' : registerIds.value.join(','),
     shift_id: scope.value === 'shift' ? shiftId.value : null,
     format: format.value,
+    split_by_register: splitByRegister.value,
   }))
   const preview = ref(null)
   const previewError = ref('')

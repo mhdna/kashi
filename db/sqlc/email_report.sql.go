@@ -117,7 +117,8 @@ func (q *Queries) GetEmailResendAPIKey(ctx context.Context) (string, error) {
 const getEmailSettings = `-- name: GetEmailSettings :one
 SELECT email_sender_name, email_sender_address, email_reply_to,
        email_default_recipients, email_business_name, email_csv_columns,
-       email_attachment_format, email_group_by_register, email_oldest_first
+       email_attachment_format, email_group_by_register, email_oldest_first,
+       email_split_by_register
 FROM app_settings WHERE id = 1
 `
 
@@ -131,6 +132,7 @@ type GetEmailSettingsRow struct {
 	EmailAttachmentFormat  string          `json:"email_attachment_format"`
 	EmailGroupByRegister   bool            `json:"email_group_by_register"`
 	EmailOldestFirst       bool            `json:"email_oldest_first"`
+	EmailSplitByRegister   bool            `json:"email_split_by_register"`
 }
 
 func (q *Queries) GetEmailSettings(ctx context.Context) (GetEmailSettingsRow, error) {
@@ -146,6 +148,7 @@ func (q *Queries) GetEmailSettings(ctx context.Context) (GetEmailSettingsRow, er
 		&i.EmailAttachmentFormat,
 		&i.EmailGroupByRegister,
 		&i.EmailOldestFirst,
+		&i.EmailSplitByRegister,
 	)
 	return i, err
 }
@@ -669,6 +672,7 @@ UPDATE app_settings SET
     email_attachment_format = $7,
     email_group_by_register = $8,
     email_oldest_first = $9,
+    email_split_by_register = $10,
     updated_at = now()
 WHERE id = 1
 `
@@ -683,6 +687,7 @@ type SetEmailSettingsParams struct {
 	EmailAttachmentFormat  string          `json:"email_attachment_format"`
 	EmailGroupByRegister   bool            `json:"email_group_by_register"`
 	EmailOldestFirst       bool            `json:"email_oldest_first"`
+	EmailSplitByRegister   bool            `json:"email_split_by_register"`
 }
 
 func (q *Queries) SetEmailSettings(ctx context.Context, arg SetEmailSettingsParams) error {
@@ -696,6 +701,7 @@ func (q *Queries) SetEmailSettings(ctx context.Context, arg SetEmailSettingsPara
 		arg.EmailAttachmentFormat,
 		arg.EmailGroupByRegister,
 		arg.EmailOldestFirst,
+		arg.EmailSplitByRegister,
 	)
 	return err
 }

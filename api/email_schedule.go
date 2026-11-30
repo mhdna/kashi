@@ -113,6 +113,8 @@ func emailScheduleRequest(s db.EmailSchedule, runAt time.Time) emailDelivery {
 			To:          to.Format("2006-01-02"),
 			RegisterIDs: strings.Join(ids, ","),
 			Format:      s.Format,
+			// Explicit, so a schedule never follows Settings' default.
+			SplitByRegister: &s.SplitByRegister,
 		},
 		recipients: recipients,
 		bcc:        bcc,
@@ -228,9 +230,11 @@ type emailScheduleRequestBody struct {
 	Recipients  string  `json:"recipients" binding:"required"`
 	Bcc         string  `json:"bcc"`
 	Format      string  `json:"format" binding:"omitempty,oneof=csv xlsx"`
-	Note        string  `json:"note" binding:"max=2000"`
-	SkipEmpty   bool    `json:"skip_empty"`
-	Frequency   string  `json:"frequency" binding:"required,oneof=daily weekly monthly"`
+	// One attachment per register.
+	SplitByRegister bool   `json:"split_by_register"`
+	Note            string `json:"note" binding:"max=2000"`
+	SkipEmpty       bool   `json:"skip_empty"`
+	Frequency       string `json:"frequency" binding:"required,oneof=daily weekly monthly"`
 	// "HH:MM", in the shops' zone.
 	Time     string  `json:"time" binding:"required"`
 	Weekdays []int32 `json:"weekdays"`
@@ -259,19 +263,20 @@ func cleanEmailSchedule(req emailScheduleRequestBody) (db.EmailSchedule, error) 
 		return db.EmailSchedule{}, errors.New("time must be HH:MM")
 	}
 	s := db.EmailSchedule{
-		Name:        strings.TrimSpace(req.Name),
-		Enabled:     req.Enabled,
-		Period:      req.Period,
-		RegisterIds: req.RegisterIDs,
-		Recipients:  strings.Join(recipients, ", "),
-		Bcc:         strings.Join(bcc, ", "),
-		Format:      req.Format,
-		Note:        strings.TrimSpace(req.Note),
-		SkipEmpty:   req.SkipEmpty,
-		Frequency:   req.Frequency,
-		AtMinute:    int32(at.Hour()*60 + at.Minute()),
-		Weekdays:    []int32{},
-		MonthDay:    1,
+		Name:            strings.TrimSpace(req.Name),
+		Enabled:         req.Enabled,
+		Period:          req.Period,
+		RegisterIds:     req.RegisterIDs,
+		Recipients:      strings.Join(recipients, ", "),
+		Bcc:             strings.Join(bcc, ", "),
+		Format:          req.Format,
+		SplitByRegister: req.SplitByRegister,
+		Note:            strings.TrimSpace(req.Note),
+		SkipEmpty:       req.SkipEmpty,
+		Frequency:       req.Frequency,
+		AtMinute:        int32(at.Hour()*60 + at.Minute()),
+		Weekdays:        []int32{},
+		MonthDay:        1,
 	}
 	if s.RegisterIds == nil {
 		s.RegisterIds = []int64{}
@@ -321,7 +326,7 @@ func (server *Server) createEmailSchedule(ctx *gin.Context) {
 	}
 	created, err := server.store.CreateEmailSchedule(ctx, db.CreateEmailScheduleParams{
 		Name: s.Name, Enabled: s.Enabled, Period: s.Period, RegisterIds: s.RegisterIds,
-		Recipients: s.Recipients, Bcc: s.Bcc, Format: s.Format, Note: s.Note, SkipEmpty: s.SkipEmpty,
+		Recipients: s.Recipients, Bcc: s.Bcc, Format: s.Format, Note: s.Note, SkipEmpty: s.SkipEmpty, SplitByRegister: s.SplitByRegister,
 		Frequency: s.Frequency, AtMinute: s.AtMinute, Weekdays: s.Weekdays, MonthDay: s.MonthDay,
 		NextRunAt: s.NextRunAt, CreatedBy: createdBy,
 	})
@@ -354,7 +359,7 @@ func (server *Server) updateEmailSchedule(ctx *gin.Context) {
 	}
 	updated, err := server.store.UpdateEmailSchedule(ctx, db.UpdateEmailScheduleParams{
 		ID: uri.ID, Name: s.Name, Enabled: s.Enabled, Period: s.Period, RegisterIds: s.RegisterIds,
-		Recipients: s.Recipients, Bcc: s.Bcc, Format: s.Format, Note: s.Note, SkipEmpty: s.SkipEmpty,
+		Recipients: s.Recipients, Bcc: s.Bcc, Format: s.Format, Note: s.Note, SkipEmpty: s.SkipEmpty, SplitByRegister: s.SplitByRegister,
 		Frequency: s.Frequency, AtMinute: s.AtMinute, Weekdays: s.Weekdays, MonthDay: s.MonthDay,
 		NextRunAt: s.NextRunAt,
 	})

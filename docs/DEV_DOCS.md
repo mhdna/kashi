@@ -310,7 +310,7 @@ Everything here is best-effort after the sale is stored: a failure is logged, ne
 | Sync listener | `listenForSyncChanges` + lease expiry loop, for the life of the process (`Start`). |
 | Security flush | Visitor counters written in batches. |
 | Image optimise / cleanup | `imageopt`, thumbnails, unknown-image cleanup. |
-| Email reports | Scheduled reports (`email_schedule`, xlsx). |
+| Email reports | Scheduled reports (`email_schedule`, csv/xlsx). `split_by_register` (per send, per schedule, default `app_settings.email_split_by_register`) attaches one file per register via `emailReportParts`; the history row lists every filename. |
 
 ::: group Frontend
 

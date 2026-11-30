@@ -326,6 +326,7 @@ type updateEmailSettingsRequest struct {
 	AttachmentFormat  string   `json:"email_attachment_format" binding:"omitempty,oneof=csv xlsx"`
 	GroupByRegister   bool     `json:"email_group_by_register"`
 	OldestFirst       bool     `json:"email_oldest_first"`
+	SplitByRegister   bool     `json:"email_split_by_register"`
 	// Write-only: absent keeps the saved key, "" clears it.
 	ResendAPIKey *string `json:"email_resend_api_key"`
 }
@@ -402,6 +403,7 @@ func (server *Server) updateEmailSettings(ctx *gin.Context) {
 		EmailAttachmentFormat:  emailAttachmentFormat(req.AttachmentFormat),
 		EmailGroupByRegister:   req.GroupByRegister,
 		EmailOldestFirst:       req.OldestFirst,
+		EmailSplitByRegister:   req.SplitByRegister,
 	}); err != nil {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return
@@ -454,6 +456,9 @@ type emailReportRequest struct {
 	ShiftID     int64  `json:"shift_id" form:"shift_id"`
 	// "csv" or "xlsx"; empty uses Settings' format.
 	Format string `json:"format" form:"format" binding:"omitempty,oneof=csv xlsx"`
+	// One attachment per register instead of one for everything; absent
+	// uses Settings' default.
+	SplitByRegister *bool `json:"split_by_register" form:"split_by_register"`
 }
 
 type emailReport struct {
@@ -462,13 +467,18 @@ type emailReport struct {
 	subject  string
 	format   string
 	filename string
-	fromDay  sql.NullTime
-	toDay    sql.NullTime
-	branchID sql.NullInt64
-	shiftID  sql.NullInt64
-	rows     []db.ListEmailReportInvoicesRow
-	total    int64
-	settings db.GetEmailSettingsRow
+	// split attaches one file per register (emailReportFiles); filePrefix
+	// and filePeriod are what those files' names are built from.
+	split      bool
+	filePrefix string
+	filePeriod string
+	fromDay    sql.NullTime
+	toDay      sql.NullTime
+	branchID   sql.NullInt64
+	shiftID    sql.NullInt64
+	rows       []db.ListEmailReportInvoicesRow
+	total      int64
+	settings   db.GetEmailSettingsRow
 }
 
 // errEmailReportRequest marks a problem with what the caller asked for (a
@@ -519,6 +529,7 @@ func (server *Server) buildEmailReport(ctx context.Context, req emailReportReque
 		}
 		scopeLabel += " · " + emailShiftSpan(shift.OpenedAt, shift.ClosedAt, shift.OccurredAt, loc)
 		fileLabel = fmt.Sprintf("%s-shift-%d-%s", emailSlug(branch.Name), shift.ID, day.Format("2006-01-02"))
+		report.filePeriod = fmt.Sprintf("shift-%d-%s", shift.ID, day.Format("2006-01-02"))
 	default:
 		if req.From == "" {
 			return report, errEmailReportRequest{errors.New("pick a day")}
@@ -544,6 +555,7 @@ func (server *Server) buildEmailReport(ctx context.Context, req emailReportReque
 			scopeLabel += " to " + toDay.Format("2006-01-02")
 			fileLabel += "_to_" + toDay.Format("2006-01-02")
 		}
+		report.filePeriod = fileLabel
 		if report.branchID.Valid {
 			branch, err := server.store.GetBranch(ctx, report.branchID.Int64)
 			if errors.Is(err, sql.ErrNoRows) {
@@ -608,7 +620,77 @@ func (server *Server) buildEmailReport(ctx context.Context, req emailReportReque
 		report.format = "csv"
 	}
 	report.filename = slug + "-" + fileLabel + "." + report.format
+	report.filePrefix = slug
+	report.split = settings.EmailSplitByRegister
+	if req.SplitByRegister != nil {
+		report.split = *req.SplitByRegister
+	}
 	return report, nil
+}
+
+// emailReportFile is one attachment.
+type emailReportFile struct {
+	filename string
+	content  []byte
+}
+
+// emailReportPart is the slice of a report one attachment holds: the whole
+// report, or with split one register's invoices under its own label and
+// file name ("grandbazaar-centro-ct1-2026-11-29.xlsx"), by branch name then
+// register code.
+func emailReportParts(report emailReport) []emailReport {
+	if !report.split {
+		return []emailReport{report}
+	}
+	var parts []emailReport
+	used := map[string]int{}
+	for _, group := range groupEmailReportRows(report.rows, true, false) {
+		part := report
+		part.rows = group.rows
+		part.total = 0
+		for _, row := range group.rows {
+			part.total += row.GrandTotal
+		}
+		first := group.rows[0]
+		register := first.BranchName
+		name := []string{report.filePrefix, emailSlug(first.BranchName)}
+		if first.RegisterCode != "" {
+			register += " · " + first.RegisterCode
+			name = append(name, emailSlug(first.RegisterCode))
+		}
+		part.label = register + " · " + report.label
+		base := strings.Join(append(name, report.filePeriod), "-")
+		// Codes that slug alike ("CT-1", "CT1") still get their own file.
+		if used[base]++; used[base] > 1 {
+			base += "-" + strconv.Itoa(used[base])
+		}
+		part.filename = base + "." + report.format
+		parts = append(parts, part)
+	}
+	return parts
+}
+
+// emailReportFilenames is what the email will attach, in order.
+func emailReportFilenames(report emailReport) []string {
+	parts := emailReportParts(report)
+	names := make([]string, len(parts))
+	for i, part := range parts {
+		names[i] = part.filename
+	}
+	return names
+}
+
+// emailReportFiles builds every attachment.
+func emailReportFiles(report emailReport) ([]emailReportFile, error) {
+	var files []emailReportFile
+	for _, part := range emailReportParts(report) {
+		content, err := buildEmailReportAttachment(part)
+		if err != nil {
+			return nil, err
+		}
+		files = append(files, emailReportFile{filename: part.filename, content: content})
+	}
+	return files, nil
 }
 
 // pickEmailReportRegisters resolves "3,7,9" to register ids plus how the
@@ -746,6 +828,7 @@ func (server *Server) previewEmailReport(ctx *gin.Context) {
 		"label":         report.label,
 		"subject":       report.subject,
 		"filename":      report.filename,
+		"filenames":     emailReportFilenames(report),
 		"invoice_count": len(report.rows),
 		"total_cents":   report.total,
 	})
@@ -811,7 +894,9 @@ func (server *Server) listEmailReportShifts(ctx *gin.Context) {
 // order Settings asks for.
 func buildEmailReportAttachment(report emailReport) ([]byte, error) {
 	columns := pickEmailReportColumns(report.settings.EmailCsvColumns)
-	groups := groupEmailReportRows(report.rows, report.settings.EmailGroupByRegister, report.settings.EmailOldestFirst)
+	// A file of one register's invoices needs no register sections.
+	byRegister := report.settings.EmailGroupByRegister && !report.split
+	groups := groupEmailReportRows(report.rows, byRegister, report.settings.EmailOldestFirst)
 	if report.format == "xlsx" {
 		return buildEmailReportXLSX(report, groups, columns)
 	}
@@ -874,9 +959,15 @@ func (server *Server) deliverEmailReport(ctx context.Context, d emailDelivery) (
 		return db.EmailReport{}, fmt.Errorf("%w for %s", errEmailReportEmpty, report.label)
 	}
 	report.note = strings.TrimSpace(d.note)
-	attachment, err := buildEmailReportAttachment(report)
+	files, err := emailReportFiles(report)
 	if err != nil {
 		return db.EmailReport{}, err
+	}
+	attachments := make([]resendAttachment, len(files))
+	filenames := make([]string, len(files))
+	for i, file := range files {
+		attachments[i] = resendAttachment{Filename: file.filename, Content: base64.StdEncoding.EncodeToString(file.content)}
+		filenames[i] = file.filename
 	}
 
 	from := report.settings.EmailSenderAddress
@@ -884,17 +975,14 @@ func (server *Server) deliverEmailReport(ctx context.Context, d emailDelivery) (
 		from = (&mail.Address{Name: name, Address: from}).String()
 	}
 	providerID, sendErr := resendSendEmail(apiKey, resendEmail{
-		From:    from,
-		To:      d.recipients,
-		Bcc:     d.bcc,
-		ReplyTo: report.settings.EmailReplyTo,
-		Subject: report.subject,
-		HTML:    emailReportHTML(report),
-		Text:    emailReportText(report),
-		Attachments: []resendAttachment{{
-			Filename: report.filename,
-			Content:  base64.StdEncoding.EncodeToString(attachment),
-		}},
+		From:        from,
+		To:          d.recipients,
+		Bcc:         d.bcc,
+		ReplyTo:     report.settings.EmailReplyTo,
+		Subject:     report.subject,
+		HTML:        emailReportHTML(report),
+		Text:        emailReportText(report),
+		Attachments: attachments,
 	})
 
 	entry := db.CreateEmailReportParams{
@@ -908,7 +996,7 @@ func (server *Server) deliverEmailReport(ctx context.Context, d emailDelivery) (
 		Recipients:    strings.Join(d.recipients, ", "),
 		Bcc:           strings.Join(d.bcc, ", "),
 		Subject:       report.subject,
-		Filename:      report.filename,
+		Filename:      strings.Join(filenames, ", "),
 		InvoiceCount:  int32(len(report.rows)),
 		TotalCents:    report.total,
 		Status:        "sent",
@@ -1001,6 +1089,15 @@ func emailReportHTML(report emailReport) string {
 			html.EscapeString(row[0]), html.EscapeString(row[1]))
 	}
 	b.WriteString(`</table>`)
+	if parts := emailReportParts(report); len(parts) > 1 {
+		b.WriteString(`<p style="margin:0 0 8px">Please find the attached sales reports, one per register:</p><table style="border-collapse:collapse">`)
+		for _, part := range parts {
+			fmt.Fprintf(&b, `<tr><td style="padding:2px 16px 2px 0">%s</td><td style="padding:2px 16px 2px 0;color:#666">%d</td><td style="padding:2px 0">%s</td></tr>`,
+				html.EscapeString(part.filename), len(part.rows), html.EscapeString(emailReportUSD(part.total)))
+		}
+		b.WriteString(`</table></div>`)
+		return b.String()
+	}
 	fmt.Fprintf(&b, `<p style="margin:0">Please find the attached sales report (%s).</p></div>`, html.EscapeString(report.filename))
 	return b.String()
 }
@@ -1010,8 +1107,15 @@ func emailReportText(report emailReport) string {
 	if report.note != "" {
 		note = report.note + "\n\n"
 	}
-	return note + fmt.Sprintf("%s\n\nCovers: %s\nInvoices: %d\nNet total (USD): %s\n\nPlease find the attached sales report (%s).\n",
-		report.subject, report.label, len(report.rows), emailReportUSD(report.total), report.filename)
+	attached := fmt.Sprintf("Please find the attached sales report (%s).\n", report.filename)
+	if parts := emailReportParts(report); len(parts) > 1 {
+		attached = "Please find the attached sales reports, one per register:\n"
+		for _, part := range parts {
+			attached += fmt.Sprintf("  %s: %d invoices, %s\n", part.filename, len(part.rows), emailReportUSD(part.total))
+		}
+	}
+	return note + fmt.Sprintf("%s\n\nCovers: %s\nInvoices: %d\nNet total (USD): %s\n\n%s",
+		report.subject, report.label, len(report.rows), emailReportUSD(report.total), attached)
 }
 
 type resendAttachment struct {
