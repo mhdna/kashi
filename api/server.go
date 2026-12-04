@@ -268,6 +268,7 @@ func (server *Server) setupRoutes() {
 	authRoutes.GET("/whatsapp/chats/:phone", server.getWhatsAppChat)
 	authRoutes.GET("/whatsapp/chat_messages/:id/media", server.getWhatsAppChatMedia)
 	authRoutes.GET("/salesperson_performance", server.getSalespersonPerformance)
+	authRoutes.GET("/on_account_report", server.getOnAccountReport)
 	authRoutes.GET("/whatsapp/clients", server.listWhatsAppClients)
 	authRoutes.GET("/whatsapp/replies", server.listWhatsAppReplies)
 	// Sending from our own numbers through the bridge (whatsapp_bridge.go).

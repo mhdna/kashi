@@ -64,6 +64,7 @@ var accessSections = []accessSection{
 		{"sales-analysis", "Sales Analysis"},
 		{"sales-dashboard", "Sales Dashboard"},
 		{"salesperson-performance", "Salesperson Performance"},
+		{"on-account", "On Account"},
 	}},
 	{"sales", "Sales", "Invoices", []accessPage{
 		{"invoices", "Invoices"},
@@ -290,6 +291,7 @@ var routeRules = []routeRule{
 	rule("/reports/settings", "analytics", "analytics"),
 	rule("/sales_analysis", "", "analytics"),
 	rule("/salesperson_performance", "", "analytics"),
+	rule("/on_account_report", "", "analytics"),
 	rule("/financials", "", "analytics"),
 	rule("/branch_sales_stats", "", "analytics", "sales"),
 	rule("/branch_product_revenue", "", "analytics", "inventory"),
