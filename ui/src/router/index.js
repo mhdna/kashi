@@ -21,6 +21,7 @@ const routes = [
   { path: '/sales-analysis', component: () => import('@/pages/sales-analysis.vue'), meta: { title: 'Sales Analysis', section: 'analytics', page: 'sales-analysis' } },
   { path: '/sales-dashboard', component: () => import('@/pages/sales-dashboard.vue'), meta: { title: 'Sales Dashboard', section: 'analytics', page: 'sales-dashboard' } },
   { path: '/salesperson-performance', component: () => import('@/pages/salesperson-performance.vue'), meta: { title: 'Salesperson Performance', section: 'analytics', page: 'salesperson-performance' } },
+  { path: '/on-account', component: () => import('@/pages/on-account.vue'), meta: { title: 'On Account', section: 'analytics', page: 'on-account' } },
   { path: '/about', component: () => import('@/pages/About.vue'), meta: { title: 'About' } },
   {
     path: '/login',

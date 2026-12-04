@@ -906,6 +906,15 @@ export const guideSections = () => [
       ]),
     ]),
 
+  entry('on-account', 'Accounting', t('On Account'),
+    t('What clients still owe on till sales paid <b>On Account</b>, grouped by person, with a total.'),
+    [
+      t('Pick a period with the quick buttons or the <b>Start date</b> and <b>End date</b>, and a branch if you like.'),
+      t('Untick a person to leave them out of the total. Kashi remembers who you left out.'),
+      t('Open a person to see each sale. <b>Export PDF</b> prints the people left in and their sales.'),
+    ],
+    t('A sale drops off once it is settled on the till, so the page always shows what is still owed.')),
+
   entry('loans', 'Accounting', t('Loans'),
     t('Money borrowed, in <b>Central</b> and <b>Branch</b> tabs.'),
     [
@@ -1068,6 +1077,7 @@ export const guideIcons = {
   'attributes': 'mdi-tag-multiple',
   'autofill-rules': 'mdi-auto-fix',
   'expenses': 'mdi-currency-usd-off',
+  'on-account': 'mdi-account-cash',
   'loans': 'mdi-hand-coin',
   'currencies': 'mdi-cash-multiple',
   'calendar': 'mdi-calendar',
