@@ -8,7 +8,7 @@ const oldPages = [
   '/product-revenues', '/conversion', '/sales-analytics', '/sales-analysis', '/financials', '/sales-dashboard', '/employees',
   '/attendance', '/salesperson-performance', '/assets-treemap', '/warehouses-treemap', '/branches', '/branch-settings',
   '/default-branch-settings', '/price-lists', '/discount-lists', '/pricing', '/products', '/colors-sizes', '/attributes',
-  '/autofill-rules', '/expenses', '/loans', '/currencies', '/inventory', '/inventory-analysis', '/batches', '/transfers',
+  '/autofill-rules', '/expenses', '/loans', '/on-account', '/currencies', '/inventory', '/inventory-analysis', '/batches', '/transfers',
   '/stock-counts', '/stock-movements', '/barcodes', '/assets', '/suppliers', '/purchase-invoice', '/calendar', '/reports',
   '/storage', '/logs', '/audit-log', '/app-updates', '/security', '/user-guide', '/receipt-designer', '/barcode-designer', '/settings',
 ]

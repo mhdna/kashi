@@ -11477,6 +11477,21 @@ func (mr *MockStoreMockRecorder) MarkWhatsAppReviewClicked(arg0, arg1 interface{
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MarkWhatsAppReviewClicked", reflect.TypeOf((*MockStore)(nil).MarkWhatsAppReviewClicked), arg0, arg1)
 }
 
+// OnAccountReport mocks base method.
+func (m *MockStore) OnAccountReport(arg0 context.Context, arg1 db.OnAccountReportParams) ([]db.OnAccountReportRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "OnAccountReport", arg0, arg1)
+	ret0, _ := ret[0].([]db.OnAccountReportRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// OnAccountReport indicates an expected call of OnAccountReport.
+func (mr *MockStoreMockRecorder) OnAccountReport(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "OnAccountReport", reflect.TypeOf((*MockStore)(nil).OnAccountReport), arg0, arg1)
+}
+
 // PeriodReportByBranch mocks base method.
 func (m *MockStore) PeriodReportByBranch(arg0 context.Context, arg1 db.PeriodReportByBranchParams) ([]db.PeriodReportByBranchRow, error) {
 	m.ctrl.T.Helper()

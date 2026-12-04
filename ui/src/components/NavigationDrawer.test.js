@@ -105,7 +105,7 @@ describe('NavigationDrawer', () => {
     await open('/')
     expect(find('rail-design').exists()).toBe(false)
     await find('rail-money').trigger('click')
-    expect(pageLinks()).toEqual(['/loans', '/currencies'])
+    expect(pageLinks()).toEqual(['/loans', '/on-account', '/currencies'])
   })
 
   it('a section whose page wants a look shows a dot on its icon', async () => {

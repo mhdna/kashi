@@ -1667,6 +1667,12 @@ type Querier interface {
 	MarkUnknownItemSlotAutoResolved(ctx context.Context, id int64) error
 	MarkUnknownItemSlotResolved(ctx context.Context, arg MarkUnknownItemSlotResolvedParams) error
 	MarkWhatsAppReviewClicked(ctx context.Context, id int64) error
+	// Till sales in [from_at, to_at) with a part still "On Account", one row per
+	// sale with that part summed. Settling a sale rewrites its payment lines
+	// (createBranchInvoiceSettlement), so what is left is what is still owed.
+	// The client is the sale's own (client_uid) or the till's linked client;
+	// client_id 0 means the sale has none.
+	OnAccountReport(ctx context.Context, arg OnAccountReportParams) ([]OnAccountReportRow, error)
 	PeriodReportByBranch(ctx context.Context, arg PeriodReportByBranchParams) ([]PeriodReportByBranchRow, error)
 	// Every known customer who bought in the period: visits (sales), what they
 	// spent net of returns, and when they first bought anywhere -- which says

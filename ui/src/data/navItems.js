@@ -101,6 +101,7 @@ export const navSections = [
     items: [
       { get title () { return t('Expenses') }, icon: 'mdi-currency-usd-off', to: '/expenses' },
       { get title () { return t('Loans') }, icon: 'mdi-hand-coin', to: '/loans' },
+      { get title () { return t('On Account') }, icon: 'mdi-account-cash', to: '/on-account' },
       { get title () { return t('Currencies & Payments') }, icon: 'mdi-cash-multiple', to: '/currencies' },
     ],
   },
