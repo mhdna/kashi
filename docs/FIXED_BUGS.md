@@ -3,6 +3,21 @@
 One entry per bug fixed in kashi, newest first: what went wrong, why, and
 what changed. Add an entry in the same commit as the fix.
 
+## 2026-12-07: A returned on-account sale still showed on the On Account page
+
+**Symptom:** SA/CT/2026/03022 was returned but the On Account page still listed
+it as owed, next to the new sale that rebilled the same items.
+
+**Cause:** the report summed On Account lines per invoice and never looked at
+returns. Tills since kashi-pos 09c18cf0 refund an on-account sale as a negative
+On Account line on the return, which showed as its own row or not at all. This
+return (2026-11-09, older till) was also refunded as Cash.
+
+**Fix:** `db/query/on_account_report.sql` nets a return's On Account lines into
+its sale's row, so a fully returned sale drops out. The 03022 return's refund
+was changed to On Account on prod. Test: `TestOnAccountReportNetsReturns` in
+`db/sqlc/on_account_report_test.go`.
+
 ## 2026-11-29: Salesperson performance showed amounts as "9 603,19 $US"
 
 **Symptom:** in a browser set to French, salesperson performance wrote every

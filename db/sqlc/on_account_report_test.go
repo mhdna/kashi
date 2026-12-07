@@ -141,3 +141,64 @@ func TestOnAccountReportRandomTotals(t *testing.T) {
 	}
 	require.Equal(t, want, got)
 }
+
+// A return of an on-account sale refunds its On Account part as a negative
+// On Account line on the return (kashi-pos settleRefundOnAccount). The report
+// nets that into the sale's own row: a fully returned sale drops out, a part
+// return lowers what is owed, and the return never shows as a row of its own.
+// A return refunded in cash leaves the debt as it was (money went out).
+func TestOnAccountReportNetsReturns(t *testing.T) {
+	ctx := context.Background()
+	till := newLoyaltyTill(t)
+	client := newLoyaltyClient(t, "Returning Client", "retail")
+	link := sql.NullInt64{Int64: till.link(t, client.ID), Valid: true}
+	from := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	to := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+
+	mk := func(kind string, at time.Time, related string, total int64, account string, amount int64) BranchInvoice {
+		inv, err := testQueries.CreateBranchInvoice(ctx, CreateBranchInvoiceParams{
+			BranchID: till.branchID, ClientRef: "oan-" + util.RandomString(12), Kind: kind,
+			BranchInvoiceCode: "ON" + util.RandomString(6), BranchCashboxAccountID: 1, BranchShiftID: 1, BranchInventoryID: 1,
+			BranchClientID: link, RelatedClientRef: sql.NullString{String: related, Valid: related != ""},
+			OccurredAt: at, RegisterID: till.registerID, GrandTotal: total,
+		})
+		require.NoError(t, err)
+		_, err = testQueries.CreateBranchInvoicePayment(ctx, CreateBranchInvoicePaymentParams{BranchInvoiceID: inv.ID, AccountName: account, Amount: amount})
+		require.NoError(t, err)
+		return inv
+	}
+	day := func(d int) time.Time { return from.AddDate(0, 0, d) }
+
+	// Returned in full (SA/CT/2026/03022 once its refund is On Account).
+	full := mk("sales", day(8), "", 6556, "On Account", 6556)
+	mk("return", day(8).Add(time.Hour), full.ClientRef, -6556, "On Account", -6556)
+	// Part return: 2000 of 5000 comes off.
+	part := mk("sales", day(9), "", 5000, "On Account", 5000)
+	mk("return", day(9).Add(time.Hour), part.ClientRef, -2000, "On Account", -2000)
+	// Returned after the period ends: still netted, the sale is what is dated.
+	late := mk("sales", day(10), "", 3000, "On Account", 3000)
+	mk("return", to.AddDate(0, 0, 3), late.ClientRef, -3000, "On Account", -3000)
+	// Refunded in cash (tills before kashi-pos 09c18cf0): the record says the
+	// money went out, so the debt stands; such a sale needs its refund fixed.
+	cash := mk("sales", day(11), "", 1278, "On Account", 1278)
+	mk("return", day(11).Add(time.Hour), cash.ClientRef, -1278, "Cash $$", -1278)
+	// A cancelled return gives nothing back.
+	kept := mk("sales", day(12), "", 900, "On Account", 900)
+	cancelledReturn := mk("return", day(12).Add(time.Hour), kept.ClientRef, -900, "On Account", -900)
+	require.NoError(t, testQueries.MarkBranchInvoicesCancelled(ctx, MarkBranchInvoicesCancelledParams{BranchID: till.branchID, ClientRefs: []string{cancelledReturn.ClientRef}}))
+	// A return whose sale is outside the period (or unknown) shows nowhere.
+	old := mk("sales", from.AddDate(0, 0, -5), "", 4000, "On Account", 4000)
+	mk("return", day(2), old.ClientRef, -4000, "On Account", -4000)
+
+	rows, err := testQueries.OnAccountReport(ctx, OnAccountReportParams{FromAt: from, ToAt: to, BranchID: till.branchID})
+	require.NoError(t, err)
+	got := map[int64]int64{}
+	var total int64
+	for _, r := range rows {
+		require.Equal(t, "sales", r.Kind, "returns never show as rows")
+		got[r.ID] = r.OnAccount
+		total += r.OnAccount
+	}
+	require.Equal(t, map[int64]int64{part.ID: 3000, cash.ID: 1278, kept.ID: 900}, got)
+	require.Equal(t, int64(5178), total)
+}

@@ -1670,6 +1670,10 @@ type Querier interface {
 	// Till sales in [from_at, to_at) with a part still "On Account", one row per
 	// sale with that part summed. Settling a sale rewrites its payment lines
 	// (createBranchInvoiceSettlement), so what is left is what is still owed.
+	// A return of the sale refunds its On Account part as a negative On Account
+	// line on the return (kashi-pos settleRefundOnAccount); that line is netted
+	// into the sale's row, whenever the return happened, so a returned sale drops
+	// out instead of showing next to its return.
 	// The client is the sale's own (client_uid) or the till's linked client;
 	// client_id 0 means the sale has none.
 	OnAccountReport(ctx context.Context, arg OnAccountReportParams) ([]OnAccountReportRow, error)
