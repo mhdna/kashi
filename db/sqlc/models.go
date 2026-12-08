@@ -983,6 +983,7 @@ type BranchSetting struct {
 	DealsStack                         bool            `json:"deals_stack"`
 	RememberItemDiscounts              bool            `json:"remember_item_discounts"`
 	TillLanguage                       string          `json:"till_language"`
+	PaymentReminder                    string          `json:"payment_reminder"`
 }
 
 type BranchShift struct {
