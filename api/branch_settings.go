@@ -80,6 +80,9 @@ type branchSettingsRequest struct {
 	// receipt_texts: the receipt's wording and the parts it leaves out, as
 	// JSON (receiptTextsJSON); '' is every default.
 	ReceiptTexts *string `json:"receipt_texts"`
+	// payment_reminder: the "please pay" card the tills show after each
+	// checkout, as JSON (payment_reminder.go); '' is off.
+	PaymentReminder *string `json:"payment_reminder"`
 	// The cashier/manager sign-off lines on the end-of-shift receipt. Nil
 	// (a till that predates it) keeps them on, the till's own default.
 	ShiftReportSignatures *bool `json:"shift_report_signatures"`
@@ -250,6 +253,11 @@ func (server *Server) applyBranchSettingsPatch(ctx *gin.Context, branchID int64,
 	// Empty is a branch with nothing saved yet: it takes the default.
 	if req.TillLanguage != nil && *req.TillLanguage != "" && !validTillLanguage(*req.TillLanguage) {
 		return nil, errors.New("till_language must be fr or en")
+	}
+	if req.PaymentReminder != nil {
+		if err := validPaymentReminder(*req.PaymentReminder); err != nil {
+			return nil, err
+		}
 	}
 	if req.ShiftReceiptUploadMode != nil && (*req.ShiftReceiptUploadMode < 0 || *req.ShiftReceiptUploadMode > 3) {
 		return nil, errors.New("shift_receipt_upload_mode must be 0 to 3")
@@ -542,6 +550,7 @@ func (server *Server) upsertBranchSettings(ctx *gin.Context, branchID int64, req
 		DealsStack:                         orZero(req.DealsStack),
 		RememberItemDiscounts:              orZero(req.RememberItemDiscounts),
 		TillLanguage:                       tillLanguage,
+		PaymentReminder:                    paymentReminderJSON(req.PaymentReminder),
 		VariantPickRequired:                orZero(req.VariantPickRequired),
 		SyncVerbose:                        orZero(req.SyncVerbose),
 		InvoiceRatingsEnabled:              orTrue(req.InvoiceRatingsEnabled),

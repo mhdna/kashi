@@ -118,6 +118,7 @@
                 <v-tab class="text-none" :text="t('Attendance')" value="attendance" />
                 <v-tab class="text-none" :text="t('Users')" value="users" />
                 <v-tab class="text-none" :text="t('Page access')" value="pages" />
+                <v-tab class="text-none" :text="t('Payment reminder')" value="payment_reminder" />
               </v-tabs>
 
               <v-divider vertical />
@@ -1104,6 +1105,18 @@
 
                   </div>
 
+                  <div v-if="sectionTab === 'payment_reminder'">
+                    <section class="bs-section bs-section--wide">
+                      <div class="bs-section-title">{{ t('Payment reminder') }}</div>
+                      <PaymentReminderSettings
+                        :branch-id="selectedId"
+                        :can-edit="canEdit"
+                        :value="paymentReminderRaw"
+                        @saved="v => (paymentReminderRaw = v)"
+                      />
+                    </section>
+                  </div>
+
                   <div v-show="sectionTab === 'pages'">
                     <section class="bs-section">
                       <div class="bs-section-title">{{ t('Page access (non-admin users)') }}</div>
@@ -1442,6 +1455,7 @@
   import BranchQuickAccess from '@/components/BranchQuickAccess.vue'
   import CurrencySelect from '@/components/CurrencySelect.vue'
   import PageSidebar from '@/components/PageSidebar.vue'
+  import PaymentReminderSettings from '@/components/PaymentReminderSettings.vue'
   import ReceiptLookPicker from '@/components/ReceiptLookPicker.vue'
   import { useBranchCommands } from '@/composables/useBranchCommands'
   import { useBranches } from '@/composables/useBranches'
@@ -1724,6 +1738,9 @@
     loadSettings(id)
   })
 
+  // branch_settings.payment_reminder, edited and saved by its own tab.
+  const paymentReminderRaw = ref('')
+
   async function loadSettings (id) {
     settingsLoading.value = true
     sectionTab.value = 'general'
@@ -1734,6 +1751,7 @@
       const data = await getBranchSettings(id)
       if (data) {
         settingsForm.value = formFromSettings(data)
+        paymentReminderRaw.value = data.payment_reminder ?? ''
         displayForm.value = displayFormFrom(data.display_prefs)
         managedLocally.value = Array.isArray(data.managed_locally) ? [...data.managed_locally] : []
         socialPlatformsText.value = JSON.stringify(data.social_platforms ?? [])
