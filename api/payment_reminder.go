@@ -21,6 +21,7 @@ type paymentReminderCard struct {
 	Message           string `json:"message"`
 	LockSeconds       int64  `json:"lock_seconds"`
 	PrintDelaySeconds int64  `json:"print_delay_seconds"`
+	StopDate          string `json:"stop_date"` // YYYY-MM-DD, a note only
 }
 
 // validPaymentReminder checks a payment_reminder value before it is stored

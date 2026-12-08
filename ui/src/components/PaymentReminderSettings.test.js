@@ -31,6 +31,15 @@ describe('PaymentReminderSettings', () => {
     expect(preview).toContain('VPS hosting')
     expect(preview).toContain('2 months unpaid: $80')
     expect(preview).toContain('Past due since 01/11/2026')
+    expect(wrapper.find('[data-test=pr-preview-stop]').exists()).toBe(false)
+  })
+
+  it('previews the countdown to the stop date', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 8, 15))
+    show({ value: stored.replace('}', ',"stop_date":"2026-12-20"}') })
+    expect(wrapper.find('[data-test=pr-preview-stop]').text()).toBe('This till stops working in 12 days, on 20/12/2026.')
+    vi.useRealTimers()
   })
 
   it('turns it on with the typed card and sends it to the branch', async () => {

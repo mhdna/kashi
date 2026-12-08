@@ -23,4 +23,9 @@ export default {
   'Pick an image file': 'Choisissez une image',
   'The logo is too big, use a picture under 220 KB': 'Le logo est trop lourd, utilisez une image de moins de 220 Ko',
   'Could not read the picture': 'Impossible de lire l\'image',
+  'Till stops working on': 'La caisse cesse de fonctionner le',
+  'The card counts the days down to it. Nothing stops on that day.': 'La carte compte les jours jusqu\'à cette date. Rien ne s\'arrête ce jour-là.',
+  'This till stops working today.': 'Cette caisse cesse de fonctionner aujourd\'hui.',
+  'This till stops working tomorrow, {date}.': 'Cette caisse cesse de fonctionner demain, le {date}.',
+  'This till stops working in {days} days, on {date}.': 'Cette caisse cesse de fonctionner dans {days} jours, le {date}.',
 }

@@ -109,6 +109,19 @@
             variant="outlined"
           />
         </div>
+        <v-text-field
+          v-model="form.stop_date"
+          class="mt-3"
+          clearable
+          data-test="pr-stop-date"
+          density="compact"
+          :disabled="!canEdit"
+          :hint="t('The card counts the days down to it. Nothing stops on that day.')"
+          :label="t('Till stops working on')"
+          persistent-hint
+          type="date"
+          variant="outlined"
+        />
       </div>
 
       <div class="pr-preview" data-test="pr-preview">
@@ -119,6 +132,7 @@
           <div class="pr-card__title">{{ form.title || t('Service renewal') }}</div>
           <div v-if="form.subtitle" class="pr-card__subtitle">{{ form.subtitle }}</div>
           <div class="pr-card__message">{{ form.message || t('Past due. Renew now to avoid permanent cancellation.') }}</div>
+          <div v-if="stopNote" class="pr-card__stop" data-test="pr-preview-stop">{{ stopNote }}</div>
         </div>
       </div>
     </div>
@@ -136,7 +150,7 @@
 </template>
 
 <script setup lang="ts">
-  import { ref, watch } from 'vue'
+  import { computed, ref, watch } from 'vue'
   import { useBranchSettings } from '@/composables/useBranchSettings'
   import { useNotify } from '@/composables/useNotify'
   import { t } from '@/i18n'
@@ -155,6 +169,18 @@
   const form = ref(parseReminder(props.value))
   const saving = ref(false)
   const fileInput = ref<HTMLInputElement | null>(null)
+
+  // The till's countdown line, as of today.
+  const stopNote = computed(() => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(form.value.stop_date || '')
+    if (!m) {return ''}
+    const now = new Date()
+    const days = Math.max(0, Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86_400_000))
+    const date = `${m[3]}/${m[2]}/${m[1]}`
+    if (days === 0) {return t('This till stops working today.')}
+    if (days === 1) {return t('This till stops working tomorrow, {date}.', { date })}
+    return t('This till stops working in {days} days, on {date}.', { days, date })
+  })
 
   watch(() => [props.branchId, props.value], () => { form.value = parseReminder(props.value) })
 
@@ -227,6 +253,11 @@
 }
 .pr-card__subtitle {
   margin-top: 4px;
+}
+.pr-card__stop {
+  color: #c62828;
+  font-weight: 700;
+  margin-top: 10px;
 }
 .pr-card__message {
   color: #c62828;

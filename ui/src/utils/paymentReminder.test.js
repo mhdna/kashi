@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { emptyReminder, MAX_LOGO_BYTES, parseReminder, readLogo, reminderJSON } from './paymentReminder'
 
-const stored = '{"enabled":true,"logo":"data:image/png;base64,AAAA","badge":"CANCELLATION WARNING","title":"VPS hosting","subtitle":"2 months unpaid: $80","message":"Past due since 01/11/2026","lock_seconds":15,"print_delay_seconds":5}'
+const stored = '{"enabled":true,"logo":"data:image/png;base64,AAAA","badge":"CANCELLATION WARNING","title":"VPS hosting","subtitle":"2 months unpaid: $80","message":"Past due since 01/11/2026","lock_seconds":15,"print_delay_seconds":5,"stop_date":"2027-01-15"}'
 
 describe('payment reminder', () => {
   it('round-trips the stored card', () => {
@@ -18,6 +18,14 @@ describe('payment reminder', () => {
   it('sends nothing when off, so a branch that paid is clean', () => {
     expect(reminderJSON({ ...parseReminder(stored), enabled: false })).toBe('')
     expect(reminderJSON(null)).toBe('')
+  })
+
+  it('sends the stop date only as YYYY-MM-DD', () => {
+    const on = (stop_date) => JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, stop_date })).stop_date
+    expect(on('2027-01-15')).toBe('2027-01-15')
+    expect(on('15/01/2027')).toBe('')
+    expect(on(null)).toBe('')
+    expect(on('')).toBe('')
   })
 
   it('keeps the seconds in the till\'s range and trims the texts', () => {
