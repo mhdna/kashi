@@ -1989,6 +1989,10 @@ type Querier interface {
 	SetProductLowStockAlertsEnabled(ctx context.Context, arg SetProductLowStockAlertsEnabledParams) error
 	SetProductSource(ctx context.Context, arg SetProductSourceParams) error
 	SetProductVariantActive(ctx context.Context, arg SetProductVariantActiveParams) error
+	// A punch snapshot as the photo: only for someone with no photo, or a punch
+	// photo older than sqlc.arg(refresh_before). Never over an upload. 0 rows =
+	// nothing changed.
+	SetPunchSalespersonPhoto(ctx context.Context, arg SetPunchSalespersonPhotoParams) (int64, error)
 	SetPurchaseStatus(ctx context.Context, arg SetPurchaseStatusParams) (Purchase, error)
 	SetPurchaseTotals(ctx context.Context, arg SetPurchaseTotalsParams) error
 	SetRecurringExpenseActive(ctx context.Context, arg SetRecurringExpenseActiveParams) (RecurringExpense, error)
@@ -2165,6 +2169,7 @@ type Querier interface {
 	UpsertPriceListBranch(ctx context.Context, arg UpsertPriceListBranchParams) error
 	UpsertProductAttribute(ctx context.Context, arg UpsertProductAttributeParams) error
 	UpsertRolePermission(ctx context.Context, arg UpsertRolePermissionParams) error
+	// An uploaded photo: replaces whatever was there, a punch photo included.
 	UpsertSalespersonPhoto(ctx context.Context, arg UpsertSalespersonPhotoParams) error
 	// The Security page and its request middleware (api/security.go).
 	// Folds one flush's worth of requests from an IP into its row: counters

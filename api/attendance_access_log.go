@@ -267,9 +267,40 @@ func (server *Server) putBranchAccessLogPicture(ctx *gin.Context) {
 	server.writeJSON(ctx, http.StatusOK, envelope{"stored": true})
 }
 
-// photoFromPunch is where a punch snapshot may become a staff photo; it is
-// filled in by the staff photos step.
-func (server *Server) photoFromPunch(ctx context.Context, entry db.AttendanceAccessLog, data []byte) {}
+// photoFromPunch makes the snapshot of a successful face punch the
+// person's staff photo when nobody uploaded one (and refreshes such a photo
+// at most weekly). An uploaded photo is never replaced. Failures are only
+// logged: the access log entry itself is stored either way.
+func (server *Server) photoFromPunch(ctx context.Context, entry db.AttendanceAccessLog, data []byte) {
+	if entry.Method != accessLogMethodFace || entry.Status != accessLogStatusAccepted || !entry.SalespersonID.Valid {
+		return
+	}
+	salesperson, err := server.store.GetSalesperson(ctx, entry.SalespersonID.Int64)
+	if err != nil || !salesperson.BranchID.Valid || salesperson.BranchID.Int64 != entry.BranchID || salesperson.PhotoSource == photoSourceUpload {
+		return
+	}
+	contentType, err := checkSalespersonPhoto(data)
+	if err != nil {
+		return
+	}
+	stored, err := server.store.SetPunchSalespersonPhoto(ctx, db.SetPunchSalespersonPhotoParams{
+		SalespersonID: salesperson.ID, ContentType: contentType, Data: data,
+		RefreshBefore: time.Now().Add(-punchPhotoRefresh),
+	})
+	if err != nil {
+		log.Printf("access log: photo from punch for salesperson %d: %v", salesperson.ID, err)
+		return
+	}
+	if stored == 0 {
+		return
+	}
+	updated, err := server.store.SetSalespersonPhotoSha(ctx, db.SetSalespersonPhotoShaParams{ID: salesperson.ID, PhotoSha: photoSha(data), PhotoSource: photoSourcePunch})
+	if err != nil {
+		log.Printf("access log: photo from punch for salesperson %d: %v", salesperson.ID, err)
+		return
+	}
+	server.branchHub.notify(updated.BranchID.Int64, branchWSMessage{Type: "salesperson_updated"})
+}
 
 type listAccessLogRequest struct {
 	BranchID int64  `form:"branch_id" binding:"required,min=1"`

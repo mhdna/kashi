@@ -12,6 +12,7 @@ import (
 	_ "image/png"
 	"io"
 	"net/http"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	db "github.com/mhdna/kashi/db/sqlc"
@@ -23,6 +24,11 @@ import (
 // machine's own admin panel. The browser resizes the picture before upload.
 
 const (
+	photoSourceUpload = "upload"
+	photoSourcePunch  = "punch"
+	// A photo taken from punches is refreshed at most this often.
+	punchPhotoRefresh = 7 * 24 * time.Hour
+
 	maxSalespersonPhotoBytes = 4 << 20
 	// The attendance machine needs to find a face in it; anything smaller
 	// than this is a thumbnail, not a usable photo.
@@ -104,7 +110,7 @@ func (server *Server) setSalespersonPhoto(ctx *gin.Context) {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return
 	}
-	server.finishSalespersonPhoto(ctx, uri.ID, photoSha(data))
+	server.finishSalespersonPhoto(ctx, uri.ID, photoSha(data), photoSourceUpload)
 }
 
 // deleteSalespersonPhoto removes the photo. The till leaves the face already
@@ -123,11 +129,11 @@ func (server *Server) deleteSalespersonPhoto(ctx *gin.Context) {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return
 	}
-	server.finishSalespersonPhoto(ctx, uri.ID, "")
+	server.finishSalespersonPhoto(ctx, uri.ID, "", "")
 }
 
-func (server *Server) finishSalespersonPhoto(ctx *gin.Context, id int64, sha string) {
-	salesperson, err := server.store.SetSalespersonPhotoSha(ctx, db.SetSalespersonPhotoShaParams{ID: id, PhotoSha: sha})
+func (server *Server) finishSalespersonPhoto(ctx *gin.Context, id int64, sha, source string) {
+	salesperson, err := server.store.SetSalespersonPhotoSha(ctx, db.SetSalespersonPhotoShaParams{ID: id, PhotoSha: sha, PhotoSource: source})
 	if err != nil {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return
@@ -156,6 +162,8 @@ func (server *Server) getSalespersonPhoto(ctx *gin.Context) {
 
 // branchSalespersonPhoto serves a photo to the till, only for its own
 // branch's staff. The ETag is photo_sha, so an unchanged photo is a 304.
+// A photo taken from a punch is not served: the machine already knows that
+// face, and its own low-quality snapshot could make recognition worse.
 func (server *Server) branchSalespersonPhoto(ctx *gin.Context) {
 	branchID := ctx.MustGet(branchIDKey).(int64)
 	var uri salespersonPhotoURI
@@ -173,7 +181,7 @@ func (server *Server) branchSalespersonPhoto(ctx *gin.Context) {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return
 	}
-	if !salesperson.BranchID.Valid || salesperson.BranchID.Int64 != branchID || salesperson.PhotoSha == "" {
+	if !salesperson.BranchID.Valid || salesperson.BranchID.Int64 != branchID || salesperson.PhotoSha == "" || salesperson.PhotoSource == photoSourcePunch {
 		server.writeError(ctx, http.StatusNotFound, notFound)
 		return
 	}

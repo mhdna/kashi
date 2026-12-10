@@ -13500,6 +13500,21 @@ func (mr *MockStoreMockRecorder) SetProductVariantActive(arg0, arg1 interface{})
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetProductVariantActive", reflect.TypeOf((*MockStore)(nil).SetProductVariantActive), arg0, arg1)
 }
 
+// SetPunchSalespersonPhoto mocks base method.
+func (m *MockStore) SetPunchSalespersonPhoto(arg0 context.Context, arg1 db.SetPunchSalespersonPhotoParams) (int64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetPunchSalespersonPhoto", arg0, arg1)
+	ret0, _ := ret[0].(int64)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetPunchSalespersonPhoto indicates an expected call of SetPunchSalespersonPhoto.
+func (mr *MockStoreMockRecorder) SetPunchSalespersonPhoto(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetPunchSalespersonPhoto", reflect.TypeOf((*MockStore)(nil).SetPunchSalespersonPhoto), arg0, arg1)
+}
+
 // SetPurchaseStatus mocks base method.
 func (m *MockStore) SetPurchaseStatus(arg0 context.Context, arg1 db.SetPurchaseStatusParams) (db.Purchase, error) {
 	m.ctrl.T.Helper()

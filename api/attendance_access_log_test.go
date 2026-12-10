@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/rand"
 	"mime/multipart"
@@ -26,6 +27,7 @@ import (
 // send their attendance machine's access log.
 type accessLogRig struct {
 	t      *testing.T
+	conn   *sql.DB
 	store  db.Store
 	server *Server
 	a, b   db.CreateBranchTxResult
@@ -47,7 +49,7 @@ func newAccessLogRig(t *testing.T) *accessLogRig {
 	store := db.NewStore(conn)
 	hash, err := util.HashPassword(accessLogTestKey)
 	require.NoError(t, err)
-	rig := &accessLogRig{t: t, store: store, dir: t.TempDir()}
+	rig := &accessLogRig{t: t, conn: conn, store: store, dir: t.TempDir()}
 	for _, branch := range []*db.CreateBranchTxResult{&rig.a, &rig.b} {
 		*branch, err = store.CreateBranchTx(context.Background(), db.CreateBranchTxParams{
 			Name: util.RandomString(10), Code: util.RandomString(6), RegisterAPIKeyHash: hash,
@@ -395,4 +397,127 @@ func TestAccessLogRandomizedBatchesStoreEachEntryOnce(t *testing.T) {
 			require.Equal(t, branch.Branch.ID == rig.a.Branch.ID && e.DeviceUserID == "9", row.SalespersonID.Valid)
 		}
 	}
+}
+
+// punchWithPicture sends one entry and its snapshot, as the till does.
+func (r *accessLogRig) punchWithPicture(branch db.CreateBranchTxResult, e branchAccessLogEntry, picture []byte) {
+	r.t.Helper()
+	r.sendOK(branch, e)
+	rec := r.picture(branch, e.DeviceEntryID, picture)
+	require.Equal(r.t, http.StatusOK, rec.Code, rec.Body.String())
+}
+
+func (r *accessLogRig) photo(id int64) (db.Salesperson, []byte, string) {
+	r.t.Helper()
+	sp, err := r.store.GetSalesperson(context.Background(), id)
+	require.NoError(r.t, err)
+	photo, err := r.store.GetSalespersonPhoto(context.Background(), id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return sp, nil, ""
+	}
+	require.NoError(r.t, err)
+	return sp, photo.Data, photo.Source
+}
+
+func (r *accessLogRig) tillPhotoStatus(branch db.CreateBranchTxResult, id int64) int {
+	req, _ := http.NewRequest(http.MethodGet, fmt.Sprintf("/branch/salesperson_photos/%d", id), nil)
+	req.Header.Set(branchCodeHeaderKey, branch.Register.Code)
+	req.Header.Set(branchKeyHeaderKey, accessLogTestKey)
+	return r.do(req).Code
+}
+
+// The feature's case: someone added in kashi without a photo punches in by
+// face, and that snapshot becomes their photo in kashi. The till is never
+// given it to send back to the machine.
+func TestPunchSnapshotBecomesStaffPhoto(t *testing.T) {
+	rig := newAccessLogRig(t)
+	rama := rig.staff(rig.a, "Rama", "15")
+	before := time.Now().Add(-time.Hour)
+	_, err := rig.conn.Exec(`UPDATE salespersons SET updated_at = $2 WHERE id = $1`, rama.ID, before)
+	require.NoError(t, err)
+	snap := testJPEG(t, 320, 240)
+	rig.punchWithPicture(rig.a, punchEntry(1, "15", "Rama", 0, accessLogDay), snap)
+
+	sp, data, source := rig.photo(rama.ID)
+	require.Equal(t, snap, data)
+	require.Equal(t, "punch", source)
+	require.Equal(t, "punch", sp.PhotoSource)
+	require.Equal(t, photoSha(snap), sp.PhotoSha)
+	require.True(t, sp.UpdatedAt.After(before.Add(time.Minute)), "the salespersons feed carries the change")
+	require.Equal(t, http.StatusNotFound, rig.tillPhotoStatus(rig.a, rama.ID), "a punch photo is not sent to the machine")
+
+	// A second punch the same week leaves it alone.
+	rig.punchWithPicture(rig.a, punchEntry(2, "15", "Rama", 0, accessLogDay.Add(time.Hour)), testJPEG(t, 300, 300))
+	_, data, _ = rig.photo(rama.ID)
+	require.Equal(t, snap, data)
+
+	// A week later the newest punch replaces it.
+	_, err = rig.conn.Exec(`UPDATE salesperson_photos SET updated_at = now() - interval '8 days' WHERE salesperson_id = $1`, rama.ID)
+	require.NoError(t, err)
+	newer := testJPEG(t, 400, 300)
+	rig.punchWithPicture(rig.a, punchEntry(3, "15", "Rama", 0, accessLogDay.AddDate(0, 0, 8)), newer)
+	sp, data, _ = rig.photo(rama.ID)
+	require.Equal(t, newer, data)
+	require.Equal(t, photoSha(newer), sp.PhotoSha)
+}
+
+func TestUploadedPhotoAlwaysWinsOverPunches(t *testing.T) {
+	rig := newAccessLogRig(t)
+	rama := rig.staff(rig.a, "Rama", "15")
+	rig.punchWithPicture(rig.a, punchEntry(1, "15", "Rama", 0, accessLogDay), testJPEG(t, 320, 240))
+
+	// Uploading replaces the punch photo, and the till may now fetch it.
+	uploaded := testJPEG(t, 600, 600)
+	rec := photoUpload(t, rig.server, strconv.FormatInt(rama.ID, 10), "photo", uploaded)
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	sp, data, source := rig.photo(rama.ID)
+	require.Equal(t, uploaded, data)
+	require.Equal(t, "upload", source)
+	require.Equal(t, "upload", sp.PhotoSource)
+	require.Equal(t, http.StatusOK, rig.tillPhotoStatus(rig.a, rama.ID))
+
+	// Even a much older upload is never replaced by a punch.
+	_, err := rig.conn.Exec(`UPDATE salesperson_photos SET updated_at = now() - interval '400 days' WHERE salesperson_id = $1`, rama.ID)
+	require.NoError(t, err)
+	rig.punchWithPicture(rig.a, punchEntry(2, "15", "Rama", 0, accessLogDay), testJPEG(t, 320, 240))
+	sp, data, source = rig.photo(rama.ID)
+	require.Equal(t, uploaded, data)
+	require.Equal(t, "upload", source)
+	require.Equal(t, photoSha(uploaded), sp.PhotoSha)
+
+	// Removing the photo clears the source; the next punch fills it again.
+	req, _ := http.NewRequest(http.MethodDelete, fmt.Sprintf("/salespersons/%d/photo", rama.ID), nil)
+	addAuthorization(t, req, rig.server.tokenMaker, authorizationTypeBearer, "operator", time.Minute)
+	require.Equal(t, http.StatusOK, rig.do(req).Code)
+	sp, data, _ = rig.photo(rama.ID)
+	require.Nil(t, data)
+	require.Equal(t, "", sp.PhotoSource)
+	rig.punchWithPicture(rig.a, punchEntry(3, "15", "Rama", 0, accessLogDay), testJPEG(t, 320, 240))
+	_, _, source = rig.photo(rama.ID)
+	require.Equal(t, "punch", source)
+}
+
+// Only a successful face punch of a known person, with a usable picture.
+func TestOnlyGoodFacePunchesBecomePhotos(t *testing.T) {
+	rig := newAccessLogRig(t)
+	rama := rig.staff(rig.a, "Rama", "15")
+	snap := testJPEG(t, 320, 240)
+	refused := punchEntry(1, "15", "Rama", 1, accessLogDay)
+	card := punchEntry(2, "15", "Rama", 0, accessLogDay)
+	card.Method = 3
+	visitor := punchEntry(3, "-", "Visitor", 0, accessLogDay)
+	stranger := punchEntry(4, "99", "Nobody", 0, accessLogDay)
+	tiny := punchEntry(5, "15", "Rama", 0, accessLogDay)
+	for _, e := range []branchAccessLogEntry{refused, card, visitor, stranger} {
+		rig.punchWithPicture(rig.a, e, snap)
+	}
+	rig.punchWithPicture(rig.a, tiny, testJPEG(t, 80, 60))
+	sp, data, _ := rig.photo(rama.ID)
+	require.Nil(t, data)
+	require.Equal(t, "", sp.PhotoSha)
+
+	// Branch B's machine using the same ID 15 is not Rama.
+	rig.punchWithPicture(rig.b, punchEntry(6, "15", "Rama?", 0, accessLogDay), snap)
+	_, data, _ = rig.photo(rama.ID)
+	require.Nil(t, data)
 }

@@ -56,6 +56,21 @@ describe('StaffPhotoCell', () => {
     wrapper.unmount()
   })
 
+  it('says when the photo was taken from a punch, and only then', async () => {
+    expect(fixture.photo_source).toBe('upload')
+    const uploaded = await mountCell(fixture)
+    expect(uploaded.find('[data-test="from-punch"]').exists()).toBe(false)
+    uploaded.unmount()
+    const punched = await mountCell({ ...fixture, photo_source: 'punch' })
+    expect(punched.find('[data-test="from-punch"]').text()).toBe('From a punch')
+    await openMenu(punched)
+    expect(document.body.querySelector('[data-test="choose"]').textContent).toContain('Replace photo')
+    punched.unmount()
+    const none = await mountCell({ ...fixture, photo_sha: '', photo_source: '' })
+    expect(none.find('[data-test="from-punch"]').exists()).toBe(false)
+    none.unmount()
+  })
+
   it('shows a plain avatar and only "Add photo" without one', async () => {
     const wrapper = await mountCell({ ...fixture, photo_sha: '' })
     expect(api.fetchBranchSalespersonPhotoUrl).not.toHaveBeenCalled()

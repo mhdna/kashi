@@ -84,7 +84,7 @@ func TestSetSalespersonPhoto_StoresJPEGAndSha(t *testing.T) {
 	gomock.InOrder(
 		store.EXPECT().GetSalesperson(gomock.Any(), int64(5)).Return(db.Salesperson{ID: 5, BranchID: photoBranch}, nil),
 		store.EXPECT().UpsertSalespersonPhoto(gomock.Any(), db.UpsertSalespersonPhotoParams{SalespersonID: 5, ContentType: "image/jpeg", Data: data}).Return(nil),
-		store.EXPECT().SetSalespersonPhotoSha(gomock.Any(), db.SetSalespersonPhotoShaParams{ID: 5, PhotoSha: sha}).
+		store.EXPECT().SetSalespersonPhotoSha(gomock.Any(), db.SetSalespersonPhotoShaParams{ID: 5, PhotoSha: sha, PhotoSource: "upload"}).
 			Return(db.Salesperson{ID: 5, BranchID: photoBranch, PhotoSha: sha}, nil),
 	)
 
@@ -174,7 +174,7 @@ func TestDeleteSalespersonPhoto_ClearsSha(t *testing.T) {
 	gomock.InOrder(
 		store.EXPECT().GetSalesperson(gomock.Any(), int64(5)).Return(db.Salesperson{ID: 5, PhotoSha: "abc"}, nil),
 		store.EXPECT().DeleteSalespersonPhoto(gomock.Any(), int64(5)).Return(nil),
-		store.EXPECT().SetSalespersonPhotoSha(gomock.Any(), db.SetSalespersonPhotoShaParams{ID: 5, PhotoSha: ""}).Return(db.Salesperson{ID: 5}, nil),
+		store.EXPECT().SetSalespersonPhotoSha(gomock.Any(), db.SetSalespersonPhotoShaParams{ID: 5, PhotoSha: "", PhotoSource: ""}).Return(db.Salesperson{ID: 5}, nil),
 	)
 	rec := adminRequest(t, newTestServer(t, store), http.MethodDelete, "/salespersons/5/photo", nil)
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
@@ -259,7 +259,7 @@ func TestSalespersonPhoto_WritesUIFixture(t *testing.T) {
 	store.EXPECT().GetSalesperson(gomock.Any(), int64(5)).Return(db.Salesperson{ID: 5}, nil)
 	store.EXPECT().UpsertSalespersonPhoto(gomock.Any(), gomock.Any()).Return(nil)
 	store.EXPECT().SetSalespersonPhotoSha(gomock.Any(), gomock.Any()).
-		Return(db.Salesperson{ID: 5, Name: "Rama", Color: "#1E88E5", AttendanceUserID: "15", AttendanceUserIDSet: true, IsActive: true, IsSalesperson: true, BranchID: photoBranch, PhotoSha: sha}, nil)
+		Return(db.Salesperson{ID: 5, Name: "Rama", Color: "#1E88E5", AttendanceUserID: "15", AttendanceUserIDSet: true, IsActive: true, IsSalesperson: true, BranchID: photoBranch, PhotoSha: sha, PhotoSource: "upload"}, nil)
 
 	rec := photoUpload(t, newTestServer(t, store), "5", "photo", data)
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
