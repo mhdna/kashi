@@ -602,6 +602,25 @@ type AssetCategory struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 
+type AttendanceAccessLog struct {
+	ID            int64         `json:"id"`
+	BranchID      int64         `json:"branch_id"`
+	RegisterID    sql.NullInt64 `json:"register_id"`
+	DeviceEntryID int64         `json:"device_entry_id"`
+	DeviceUserID  string        `json:"device_user_id"`
+	Name          string        `json:"name"`
+	SalespersonID sql.NullInt64 `json:"salesperson_id"`
+	Method        int32         `json:"method"`
+	Door          string        `json:"door"`
+	Status        int32         `json:"status"`
+	HappenedAt    sql.NullTime  `json:"happened_at"`
+	Day           time.Time     `json:"day"`
+	HasPicture    bool          `json:"has_picture"`
+	PicturePath   string        `json:"picture_path"`
+	PictureSha    string        `json:"picture_sha"`
+	CreatedAt     time.Time     `json:"created_at"`
+}
+
 type Attribute struct {
 	ID   int64  `json:"id"`
 	Name string `json:"name"`
@@ -1890,6 +1909,7 @@ type Salesperson struct {
 	AttendanceUserIDSet bool          `json:"attendance_user_id_set"`
 	IsSalesperson       bool          `json:"is_salesperson"`
 	PhotoSha            string        `json:"photo_sha"`
+	PhotoSource         string        `json:"photo_source"`
 }
 
 type SalespersonPhoto struct {
@@ -1897,6 +1917,7 @@ type SalespersonPhoto struct {
 	ContentType   string    `json:"content_type"`
 	Data          []byte    `json:"data"`
 	UpdatedAt     time.Time `json:"updated_at"`
+	Source        string    `json:"source"`
 }
 
 type SecurityAlert struct {

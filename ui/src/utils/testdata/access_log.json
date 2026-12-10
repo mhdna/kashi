@@ -1,0 +1,92 @@
+{
+  "entries": [
+    {
+      "branch_id": 3,
+      "day": "2026-12-10T00:00:00Z",
+      "device_entry_id": 16825,
+      "device_user_id": "9",
+      "door": "A",
+      "happened_at": {
+        "Time": "2026-12-10T19:00:38+02:00",
+        "Valid": true
+      },
+      "has_picture": true,
+      "id": 1,
+      "method": 4,
+      "name": "Mahdi A.",
+      "picture_ready": false,
+      "salesperson_id": {
+        "Int64": 41,
+        "Valid": true
+      },
+      "salesperson_name": "Mahdi Abbas",
+      "status": 0
+    },
+    {
+      "branch_id": 3,
+      "day": "2026-12-10T00:00:00Z",
+      "device_entry_id": 16824,
+      "device_user_id": "77",
+      "door": "A",
+      "happened_at": {
+        "Time": "2026-12-10T18:02:38+02:00",
+        "Valid": true
+      },
+      "has_picture": true,
+      "id": 2,
+      "method": 4,
+      "name": "Not in kashi",
+      "picture_ready": false,
+      "salesperson_id": {
+        "Int64": 0,
+        "Valid": false
+      },
+      "salesperson_name": "",
+      "status": 0
+    },
+    {
+      "branch_id": 3,
+      "day": "2026-12-10T00:00:00Z",
+      "device_entry_id": 16823,
+      "device_user_id": "",
+      "door": "",
+      "happened_at": {
+        "Time": "2026-12-10T18:01:38+02:00",
+        "Valid": true
+      },
+      "has_picture": true,
+      "id": 3,
+      "method": 4,
+      "name": "Visitor",
+      "picture_ready": true,
+      "salesperson_id": {
+        "Int64": 0,
+        "Valid": false
+      },
+      "salesperson_name": "",
+      "status": 1
+    },
+    {
+      "branch_id": 3,
+      "day": "2026-12-10T00:00:00Z",
+      "device_entry_id": 16822,
+      "device_user_id": "9",
+      "door": "A",
+      "happened_at": {
+        "Time": "2026-12-10T18:00:38+02:00",
+        "Valid": true
+      },
+      "has_picture": true,
+      "id": 4,
+      "method": 4,
+      "name": "Mahdi A.",
+      "picture_ready": false,
+      "salesperson_id": {
+        "Int64": 41,
+        "Valid": true
+      },
+      "salesperson_name": "Mahdi Abbas",
+      "status": 0
+    }
+  ]
+}

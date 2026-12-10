@@ -1,7 +1,9 @@
 <!--
   A staff member's face photo in the branch Staff dialog. The branch's till
   sends it to the attendance machine with the person's attendance ID, so
-  nobody has to add them in the machine's own admin panel. Click to pick a
+  nobody has to add them in the machine's own admin panel. Without an
+  uploaded photo, kashi takes one from their latest face punch ("From a
+  punch"); that one is not sent back to the machine. Click to pick a
   photo (it's shrunk in the browser first); the menu also removes it.
 -->
 <template>
@@ -16,6 +18,11 @@
       <v-img v-if="photoUrl" cover :src="photoUrl" />
       <v-icon v-else color="white" icon="mdi-account" size="20" />
     </v-avatar>
+    <span
+      v-if="person.photo_sha && person.photo_source === 'punch'"
+      class="text-caption text-medium-emphasis text-no-wrap"
+      data-test="from-punch"
+    >{{ t('From a punch') }}</span>
     <v-menu v-if="canEdit">
       <template #activator="{ props: menuProps }">
         <v-icon-btn

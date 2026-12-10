@@ -62,6 +62,7 @@ func main() {
 	go server.RunEmailScheduler(context.Background())
 	go server.RunGooglePlacesScheduler(context.Background())
 	go server.RunUnknownImageCleanup(context.Background())
+	go server.RunAccessLogCleanup(context.Background())
 	go server.RunAppReleaseCleanup(context.Background())
 	go server.RunClientSpendRefresh(context.Background())
 	// runGrpcServer(config, store)

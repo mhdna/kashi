@@ -88,6 +88,7 @@ const routes = [
   { path: '/employees', component: () => import('@/pages/employees.vue'), meta: { title: 'Employees', section: 'hr', page: 'employees' } },
   { path: '/employees/:id', component: () => import('@/pages/employee_page.vue'), meta: { title: 'Employee', section: 'hr', page: 'employees' } },
   { path: '/attendance', component: () => import('@/pages/Attendance.vue'), meta: { title: 'Attendance', section: 'hr', page: 'attendance' } },
+  { path: '/access-log', component: () => import('@/pages/access-log.vue'), meta: { title: 'Access log', section: 'hr', page: 'access-log' } },
   { path: '/calendar', component: () => import('@/pages/calendar.vue'), meta: { title: 'Calendar', section: 'calendar', page: 'calendar' } },
 
   { path: '/users', component: () => import('@/pages/users.vue'), meta: { title: 'Users', adminOnly: true } },

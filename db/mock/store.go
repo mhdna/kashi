@@ -2201,6 +2201,21 @@ func (mr *MockStoreMockRecorder) CreateAssetCategory(arg0, arg1 interface{}) *go
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAssetCategory", reflect.TypeOf((*MockStore)(nil).CreateAssetCategory), arg0, arg1)
 }
 
+// CreateAttendanceAccessLogEntry mocks base method.
+func (m *MockStore) CreateAttendanceAccessLogEntry(arg0 context.Context, arg1 db.CreateAttendanceAccessLogEntryParams) (int64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateAttendanceAccessLogEntry", arg0, arg1)
+	ret0, _ := ret[0].(int64)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CreateAttendanceAccessLogEntry indicates an expected call of CreateAttendanceAccessLogEntry.
+func (mr *MockStoreMockRecorder) CreateAttendanceAccessLogEntry(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateAttendanceAccessLogEntry", reflect.TypeOf((*MockStore)(nil).CreateAttendanceAccessLogEntry), arg0, arg1)
+}
+
 // CreateAuditLog mocks base method.
 func (m *MockStore) CreateAuditLog(arg0 context.Context, arg1 db.CreateAuditLogParams) (db.AuditLog, error) {
 	m.ctrl.T.Helper()
@@ -4168,6 +4183,20 @@ func (mr *MockStoreMockRecorder) DeleteAssets(arg0, arg1 interface{}) *gomock.Ca
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteAssets", reflect.TypeOf((*MockStore)(nil).DeleteAssets), arg0, arg1)
 }
 
+// DeleteAttendanceAccessLogEntries mocks base method.
+func (m *MockStore) DeleteAttendanceAccessLogEntries(arg0 context.Context, arg1 []int64) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteAttendanceAccessLogEntries", arg0, arg1)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DeleteAttendanceAccessLogEntries indicates an expected call of DeleteAttendanceAccessLogEntries.
+func (mr *MockStoreMockRecorder) DeleteAttendanceAccessLogEntries(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteAttendanceAccessLogEntries", reflect.TypeOf((*MockStore)(nil).DeleteAttendanceAccessLogEntries), arg0, arg1)
+}
+
 // DeleteAttributeValue mocks base method.
 func (m *MockStore) DeleteAttributeValue(arg0 context.Context, arg1 int64) error {
 	m.ctrl.T.Helper()
@@ -5369,6 +5398,36 @@ func (m *MockStore) GetAssetTreemapData(arg0 context.Context, arg1 sql.NullInt64
 func (mr *MockStoreMockRecorder) GetAssetTreemapData(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAssetTreemapData", reflect.TypeOf((*MockStore)(nil).GetAssetTreemapData), arg0, arg1)
+}
+
+// GetAttendanceAccessLogEntry mocks base method.
+func (m *MockStore) GetAttendanceAccessLogEntry(arg0 context.Context, arg1 db.GetAttendanceAccessLogEntryParams) (db.AttendanceAccessLog, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAttendanceAccessLogEntry", arg0, arg1)
+	ret0, _ := ret[0].(db.AttendanceAccessLog)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAttendanceAccessLogEntry indicates an expected call of GetAttendanceAccessLogEntry.
+func (mr *MockStoreMockRecorder) GetAttendanceAccessLogEntry(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAttendanceAccessLogEntry", reflect.TypeOf((*MockStore)(nil).GetAttendanceAccessLogEntry), arg0, arg1)
+}
+
+// GetAttendanceAccessLogEntryByID mocks base method.
+func (m *MockStore) GetAttendanceAccessLogEntryByID(arg0 context.Context, arg1 int64) (db.AttendanceAccessLog, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetAttendanceAccessLogEntryByID", arg0, arg1)
+	ret0, _ := ret[0].(db.AttendanceAccessLog)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetAttendanceAccessLogEntryByID indicates an expected call of GetAttendanceAccessLogEntryByID.
+func (mr *MockStoreMockRecorder) GetAttendanceAccessLogEntryByID(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetAttendanceAccessLogEntryByID", reflect.TypeOf((*MockStore)(nil).GetAttendanceAccessLogEntryByID), arg0, arg1)
 }
 
 // GetAttribute mocks base method.
@@ -7886,6 +7945,36 @@ func (m *MockStore) ListAssetsPage(arg0 context.Context, arg1 db.ListAssetsPageP
 func (mr *MockStoreMockRecorder) ListAssetsPage(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListAssetsPage", reflect.TypeOf((*MockStore)(nil).ListAssetsPage), arg0, arg1)
+}
+
+// ListAttendanceAccessLog mocks base method.
+func (m *MockStore) ListAttendanceAccessLog(arg0 context.Context, arg1 db.ListAttendanceAccessLogParams) ([]db.ListAttendanceAccessLogRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListAttendanceAccessLog", arg0, arg1)
+	ret0, _ := ret[0].([]db.ListAttendanceAccessLogRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListAttendanceAccessLog indicates an expected call of ListAttendanceAccessLog.
+func (mr *MockStoreMockRecorder) ListAttendanceAccessLog(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListAttendanceAccessLog", reflect.TypeOf((*MockStore)(nil).ListAttendanceAccessLog), arg0, arg1)
+}
+
+// ListAttendanceAccessLogBefore mocks base method.
+func (m *MockStore) ListAttendanceAccessLogBefore(arg0 context.Context, arg1 db.ListAttendanceAccessLogBeforeParams) ([]db.ListAttendanceAccessLogBeforeRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListAttendanceAccessLogBefore", arg0, arg1)
+	ret0, _ := ret[0].([]db.ListAttendanceAccessLogBeforeRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListAttendanceAccessLogBefore indicates an expected call of ListAttendanceAccessLogBefore.
+func (mr *MockStoreMockRecorder) ListAttendanceAccessLogBefore(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListAttendanceAccessLogBefore", reflect.TypeOf((*MockStore)(nil).ListAttendanceAccessLogBefore), arg0, arg1)
 }
 
 // ListAttributeValuesPage mocks base method.
@@ -12777,6 +12866,20 @@ func (mr *MockStoreMockRecorder) SetAssetCost(arg0, arg1 interface{}) *gomock.Ca
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetAssetCost", reflect.TypeOf((*MockStore)(nil).SetAssetCost), arg0, arg1)
 }
 
+// SetAttendanceAccessLogPicture mocks base method.
+func (m *MockStore) SetAttendanceAccessLogPicture(arg0 context.Context, arg1 db.SetAttendanceAccessLogPictureParams) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetAttendanceAccessLogPicture", arg0, arg1)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// SetAttendanceAccessLogPicture indicates an expected call of SetAttendanceAccessLogPicture.
+func (mr *MockStoreMockRecorder) SetAttendanceAccessLogPicture(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetAttendanceAccessLogPicture", reflect.TypeOf((*MockStore)(nil).SetAttendanceAccessLogPicture), arg0, arg1)
+}
+
 // SetBarcodeLabelDesign mocks base method.
 func (m *MockStore) SetBarcodeLabelDesign(arg0 context.Context, arg1 jsontext.Value) (db.AppSetting, error) {
 	m.ctrl.T.Helper()
@@ -13395,6 +13498,21 @@ func (m *MockStore) SetProductVariantActive(arg0 context.Context, arg1 db.SetPro
 func (mr *MockStoreMockRecorder) SetProductVariantActive(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetProductVariantActive", reflect.TypeOf((*MockStore)(nil).SetProductVariantActive), arg0, arg1)
+}
+
+// SetPunchSalespersonPhoto mocks base method.
+func (m *MockStore) SetPunchSalespersonPhoto(arg0 context.Context, arg1 db.SetPunchSalespersonPhotoParams) (int64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetPunchSalespersonPhoto", arg0, arg1)
+	ret0, _ := ret[0].(int64)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetPunchSalespersonPhoto indicates an expected call of SetPunchSalespersonPhoto.
+func (mr *MockStoreMockRecorder) SetPunchSalespersonPhoto(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetPunchSalespersonPhoto", reflect.TypeOf((*MockStore)(nil).SetPunchSalespersonPhoto), arg0, arg1)
 }
 
 // SetPurchaseStatus mocks base method.

@@ -22,6 +22,10 @@ type Config struct {
 	// forwarded by kashi-pos (api/branch_shift_receipt_image.go) are saved.
 	// Defaults to ./storage/shift_receipt_images when unset.
 	ShiftReceiptImageStorageDir string `mapstructure:"SHIFT_RECEIPT_IMAGE_STORAGE_DIR"`
+	// AccessLogStorageDir is where the attendance machine's access log
+	// snapshots sent by the tills (api/attendance_access_log.go) are saved.
+	// Defaults to ./storage/access_log when unset.
+	AccessLogStorageDir string `mapstructure:"ACCESS_LOG_STORAGE_DIR"`
 	// TransferAttachmentStorageDir is where the optional photo attached to
 	// a branch-initiated transfer request (api/branch_transfer.go) is
 	// saved. Defaults to ./storage/transfer_attachments when unset.
