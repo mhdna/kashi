@@ -5049,6 +5049,20 @@ func (mr *MockStoreMockRecorder) DeleteSalesperson(arg0, arg1 interface{}) *gomo
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteSalesperson", reflect.TypeOf((*MockStore)(nil).DeleteSalesperson), arg0, arg1)
 }
 
+// DeleteSalespersonPhoto mocks base method.
+func (m *MockStore) DeleteSalespersonPhoto(arg0 context.Context, arg1 int64) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteSalespersonPhoto", arg0, arg1)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DeleteSalespersonPhoto indicates an expected call of DeleteSalespersonPhoto.
+func (mr *MockStoreMockRecorder) DeleteSalespersonPhoto(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteSalespersonPhoto", reflect.TypeOf((*MockStore)(nil).DeleteSalespersonPhoto), arg0, arg1)
+}
+
 // DeleteSize mocks base method.
 func (m *MockStore) DeleteSize(arg0 context.Context, arg1 int64) error {
 	m.ctrl.T.Helper()
@@ -7050,6 +7064,21 @@ func (m *MockStore) GetSalespersonByAttendanceID(arg0 context.Context, arg1 db.G
 func (mr *MockStoreMockRecorder) GetSalespersonByAttendanceID(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSalespersonByAttendanceID", reflect.TypeOf((*MockStore)(nil).GetSalespersonByAttendanceID), arg0, arg1)
+}
+
+// GetSalespersonPhoto mocks base method.
+func (m *MockStore) GetSalespersonPhoto(arg0 context.Context, arg1 int64) (db.SalespersonPhoto, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetSalespersonPhoto", arg0, arg1)
+	ret0, _ := ret[0].(db.SalespersonPhoto)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetSalespersonPhoto indicates an expected call of GetSalespersonPhoto.
+func (mr *MockStoreMockRecorder) GetSalespersonPhoto(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetSalespersonPhoto", reflect.TypeOf((*MockStore)(nil).GetSalespersonPhoto), arg0, arg1)
 }
 
 // GetSecuritySettings mocks base method.
@@ -13528,6 +13557,21 @@ func (mr *MockStoreMockRecorder) SetSalespersonIsSalesperson(arg0, arg1 interfac
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetSalespersonIsSalesperson", reflect.TypeOf((*MockStore)(nil).SetSalespersonIsSalesperson), arg0, arg1)
 }
 
+// SetSalespersonPhotoSha mocks base method.
+func (m *MockStore) SetSalespersonPhotoSha(arg0 context.Context, arg1 db.SetSalespersonPhotoShaParams) (db.Salesperson, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetSalespersonPhotoSha", arg0, arg1)
+	ret0, _ := ret[0].(db.Salesperson)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SetSalespersonPhotoSha indicates an expected call of SetSalespersonPhotoSha.
+func (mr *MockStoreMockRecorder) SetSalespersonPhotoSha(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetSalespersonPhotoSha", reflect.TypeOf((*MockStore)(nil).SetSalespersonPhotoSha), arg0, arg1)
+}
+
 // SetStockCountNote mocks base method.
 func (m *MockStore) SetStockCountNote(arg0 context.Context, arg1 db.SetStockCountNoteParams) error {
 	m.ctrl.T.Helper()
@@ -15063,6 +15107,20 @@ func (m *MockStore) UpsertRolePermission(arg0 context.Context, arg1 db.UpsertRol
 func (mr *MockStoreMockRecorder) UpsertRolePermission(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpsertRolePermission", reflect.TypeOf((*MockStore)(nil).UpsertRolePermission), arg0, arg1)
+}
+
+// UpsertSalespersonPhoto mocks base method.
+func (m *MockStore) UpsertSalespersonPhoto(arg0 context.Context, arg1 db.UpsertSalespersonPhotoParams) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpsertSalespersonPhoto", arg0, arg1)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpsertSalespersonPhoto indicates an expected call of UpsertSalespersonPhoto.
+func (mr *MockStoreMockRecorder) UpsertSalespersonPhoto(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpsertSalespersonPhoto", reflect.TypeOf((*MockStore)(nil).UpsertSalespersonPhoto), arg0, arg1)
 }
 
 // UpsertVisitorIP mocks base method.

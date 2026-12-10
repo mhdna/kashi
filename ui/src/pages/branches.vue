@@ -473,8 +473,9 @@
        branch's fingerprint device: set here it wins on the till, left empty
        here the till's own value shows. "Sells" puts them in the till's
        checkout picker; off is for staff who only punch attendance. The color
-       is the avatar background on the till. -->
-  <v-dialog v-model="salespersonsDialog" max-width="720">
+       is the avatar background on the till. The photo is the face the till
+       puts on the attendance machine, with the attendance ID and name. -->
+  <v-dialog v-model="salespersonsDialog" max-width="800">
     <v-card>
       <v-card-title>{{ t('Staff -- {branch}', { branch: salespersonsBranch?.name }) }}</v-card-title>
       <v-card-text>
@@ -488,7 +489,7 @@
 
           <v-table class="mb-4" density="compact">
             <thead>
-              <tr><th>{{ t('Color') }}</th><th>{{ t('Name') }}</th><th :title="t('User number on the branch\'s fingerprint device')">{{ t('Attendance ID') }}</th><th :title="t('Offered as a salesperson at checkout')">{{ t('Sells') }}</th><th>{{ t('Active') }}</th><th /></tr>
+              <tr><th>{{ t('Color') }}</th><th :title="t('Sent by the till to the attendance machine')">{{ t('Photo') }}</th><th>{{ t('Name') }}</th><th :title="t('User number on the branch\'s fingerprint device')">{{ t('Attendance ID') }}</th><th :title="t('Offered as a salesperson at checkout')">{{ t('Sells') }}</th><th>{{ t('Active') }}</th><th /></tr>
             </thead>
             <tbody>
               <tr v-for="person in salespersonsList" :key="person.id">
@@ -501,6 +502,9 @@
                     :value="person.color || '#546E7A'"
                     @change="event => changeSalespersonColor(person, event.target.value)"
                   >
+                </td>
+                <td>
+                  <StaffPhotoCell :can-edit="canEdit" :person="person" @changed="loadSalespersons" />
                 </td>
                 <td>
                   <v-text-field
@@ -690,6 +694,7 @@
 <script setup lang="ts">
   import { t } from '@/i18n'
   import { computed, onMounted, onUnmounted, ref } from 'vue'
+  import StaffPhotoCell from '@/components/StaffPhotoCell.vue'
   import { useAdminSocket } from '@/composables/useAdminSocket'
   import WatchTillButton from '@/components/WatchTillButton.vue'
   import { useBranches } from '@/composables/useBranches'

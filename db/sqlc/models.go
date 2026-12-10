@@ -1889,6 +1889,14 @@ type Salesperson struct {
 	AttendanceUserID    string        `json:"attendance_user_id"`
 	AttendanceUserIDSet bool          `json:"attendance_user_id_set"`
 	IsSalesperson       bool          `json:"is_salesperson"`
+	PhotoSha            string        `json:"photo_sha"`
+}
+
+type SalespersonPhoto struct {
+	SalespersonID int64     `json:"salesperson_id"`
+	ContentType   string    `json:"content_type"`
+	Data          []byte    `json:"data"`
+	UpdatedAt     time.Time `json:"updated_at"`
 }
 
 type SecurityAlert struct {

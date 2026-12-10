@@ -1,0 +1,19 @@
+{
+  "id": 5,
+  "name": "Rama",
+  "cashbox_id": {
+    "Int64": 0,
+    "Valid": false
+  },
+  "branch_id": {
+    "Int64": 7,
+    "Valid": true
+  },
+  "is_active": true,
+  "updated_at": "0001-01-01T00:00:00Z",
+  "color": "#1E88E5",
+  "attendance_user_id": "15",
+  "attendance_user_id_set": true,
+  "is_salesperson": true,
+  "photo_sha": "aedcab7cdfb38864"
+}
