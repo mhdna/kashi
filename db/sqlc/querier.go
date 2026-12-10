@@ -278,6 +278,8 @@ type Querier interface {
 	CreateAppUpdateEvent(ctx context.Context, arg CreateAppUpdateEventParams) error
 	CreateAsset(ctx context.Context, arg CreateAssetParams) (Asset, error)
 	CreateAssetCategory(ctx context.Context, arg CreateAssetCategoryParams) (AssetCategory, error)
+	// A repeat of an entry the branch already sent changes nothing.
+	CreateAttendanceAccessLogEntry(ctx context.Context, arg CreateAttendanceAccessLogEntryParams) (int64, error)
 	CreateAuditLog(ctx context.Context, arg CreateAuditLogParams) (AuditLog, error)
 	CreateBatch(ctx context.Context, arg CreateBatchParams) (Batch, error)
 	CreateBranch(ctx context.Context, arg CreateBranchParams) (Branch, error)
@@ -496,6 +498,7 @@ type Querier interface {
 	DeleteAsset(ctx context.Context, id int64) error
 	DeleteAssetCategory(ctx context.Context, id int64) error
 	DeleteAssets(ctx context.Context, ids []int64) (int64, error)
+	DeleteAttendanceAccessLogEntries(ctx context.Context, ids []int64) error
 	DeleteAttributeValue(ctx context.Context, id int64) error
 	DeleteAttributeValues(ctx context.Context, ids []int64) (int64, error)
 	DeleteBatch(ctx context.Context, id int64) error
@@ -594,6 +597,8 @@ type Querier interface {
 	GetAssetCategory(ctx context.Context, id int64) (AssetCategory, error)
 	GetAssetCategoryByName(ctx context.Context, name string) (AssetCategory, error)
 	GetAssetTreemapData(ctx context.Context, inventoryID sql.NullInt64) ([]GetAssetTreemapDataRow, error)
+	GetAttendanceAccessLogEntry(ctx context.Context, arg GetAttendanceAccessLogEntryParams) (AttendanceAccessLog, error)
+	GetAttendanceAccessLogEntryByID(ctx context.Context, id int64) (AttendanceAccessLog, error)
 	GetAttribute(ctx context.Context, name string) (Attribute, error)
 	// upserting instead of inserting makes product creation with attributes easier
 	GetAttributeValue(ctx context.Context, id int64) (AttributesValue, error)
@@ -897,6 +902,11 @@ type Querier interface {
 	ListAppUpdateEvents(ctx context.Context, limit int32) ([]ListAppUpdateEventsRow, error)
 	ListAssetCategories(ctx context.Context) ([]AssetCategory, error)
 	ListAssetsPage(ctx context.Context, arg ListAssetsPageParams) ([]Asset, error)
+	// One branch's day, newest first, with the linked staff member's current
+	// name (the machine's spelling may be older or cut short).
+	ListAttendanceAccessLog(ctx context.Context, arg ListAttendanceAccessLogParams) ([]ListAttendanceAccessLogRow, error)
+	// Entries past the keep window, for the daily clean-up.
+	ListAttendanceAccessLogBefore(ctx context.Context, arg ListAttendanceAccessLogBeforeParams) ([]ListAttendanceAccessLogBeforeRow, error)
 	ListAttributeValuesPage(ctx context.Context, arg ListAttributeValuesPageParams) ([]ListAttributeValuesPageRow, error)
 	ListAttributes(ctx context.Context) ([]Attribute, error)
 	ListAuditLogs(ctx context.Context, arg ListAuditLogsParams) ([]ListAuditLogsRow, error)
@@ -1905,6 +1915,7 @@ type Querier interface {
 	SeedProductVariantsCostByCode(ctx context.Context, arg SeedProductVariantsCostByCodeParams) (int64, error)
 	SetAppReleaseKeep(ctx context.Context, appReleaseKeep int32) (AppSetting, error)
 	SetAssetCost(ctx context.Context, arg SetAssetCostParams) error
+	SetAttendanceAccessLogPicture(ctx context.Context, arg SetAttendanceAccessLogPictureParams) error
 	SetBarcodeLabelDesign(ctx context.Context, barcodeLabelDesign json.RawMessage) (AppSetting, error)
 	SetBranchActive(ctx context.Context, arg SetBranchActiveParams) error
 	// A till re-categorising one of its own expenses (kashi-pos expense

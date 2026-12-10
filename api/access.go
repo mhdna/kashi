@@ -122,6 +122,7 @@ var accessSections = []accessSection{
 	{"hr", "Human resources", "Employees, attendance, shifts and salespersons", []accessPage{
 		{"employees", "Employees"},
 		{"attendance", "Attendance"},
+		{"access-log", "Access Log"},
 		{"shifts", "Shifts"},
 	}},
 	{"calendar", "Calendar", "Calendar events", []accessPage{
@@ -323,6 +324,7 @@ var routeRules = []routeRule{
 	// Human resources
 	rule("/employees", "hr", "hr", "analytics"),
 	rule("/branch_attendance_events", "hr", "hr"),
+	rule("/access_log", "hr", "hr"),
 	rule("/branch_attendance_changes", "hr", "hr"),
 	rule("/shifts", "hr", "hr", "analytics", "accounting"),
 	rule("/branch_shifts", "hr", "hr", "analytics", "accounting"),
