@@ -131,6 +131,7 @@ export const navSections = [
     items: [
       { get title () { return t('Employees') }, icon: 'mdi-account-group', to: '/employees' },
       { get title () { return t('Attendance') }, icon: 'mdi-account-multiple-check-outline', to: '/attendance' },
+      { get title () { return t('Access log') }, icon: 'mdi-door-open', to: '/access-log' },
       { get title () { return t('Salesperson Performance') }, icon: 'mdi-account-cash', to: '/salesperson-performance' },
     ],
   },

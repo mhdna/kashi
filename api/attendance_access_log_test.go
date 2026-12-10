@@ -181,6 +181,35 @@ func TestAccessLogStoresStaffAndVisitorsAndRepeatsAreNoOps(t *testing.T) {
 
 	require.Empty(t, rig.list(rig.a.Branch.ID, "2026-12-11"))
 	require.Empty(t, rig.list(rig.b.Branch.ID, "2026-12-10"))
+
+	// The Access log page's tests read this real answer
+	// (ui/src/utils/accessLog.test.js, ui/src/pages/access-log.test.js).
+	require.Equal(t, http.StatusOK, rig.picture(rig.a, 16823, testJPEG(t, 64, 48)).Code)
+	writeAccessLogFixture(t, rig, rig.a.Branch.ID, "2026-12-10")
+}
+
+func writeAccessLogFixture(t *testing.T, rig *accessLogRig, branchID int64, day string) {
+	t.Helper()
+	req, err := http.NewRequest(http.MethodGet, fmt.Sprintf("/access_log?branch_id=%d&day=%s", branchID, day), nil)
+	require.NoError(t, err)
+	addAuthorization(t, req, rig.server.tokenMaker, authorizationTypeBearer, "operator", time.Minute)
+	rec := rig.do(req)
+	require.Equal(t, http.StatusOK, rec.Code)
+	var answer map[string]any
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &answer))
+	// Ids differ on every run; the page only passes them back.
+	for i, e := range answer["entries"].([]any) {
+		row := e.(map[string]any)
+		row["id"] = i + 1
+		row["branch_id"] = 3
+		if sp, ok := row["salesperson_id"].(map[string]any); ok && sp["Valid"] == true {
+			sp["Int64"] = 41
+		}
+	}
+	data, err := json.MarshalIndent(answer, "", "  ")
+	require.NoError(t, err)
+	path := filepath.Join("..", "ui", "src", "utils", "testdata", "access_log.json")
+	require.NoError(t, os.WriteFile(path, append(data, '\n'), 0o644))
 }
 
 // Two branches' machines number their entries independently.
