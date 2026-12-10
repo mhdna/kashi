@@ -76,7 +76,7 @@ INSERT INTO salespersons (
   is_salesperson
 )
 VALUES ( $1, $2, $3 )
-RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson
+RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha
 `
 
 type CreateBranchSalespersonParams struct {
@@ -99,6 +99,7 @@ func (q *Queries) CreateBranchSalesperson(ctx context.Context, arg CreateBranchS
 		&i.AttendanceUserID,
 		&i.AttendanceUserIDSet,
 		&i.IsSalesperson,
+		&i.PhotoSha,
 	)
 	return i, err
 }
@@ -176,7 +177,7 @@ INSERT INTO salespersons (
   cashbox_id
 )
 VALUES ( $1, $2 )
-RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson
+RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha
 `
 
 type CreateSalespersonParams struct {
@@ -198,6 +199,7 @@ func (q *Queries) CreateSalesperson(ctx context.Context, arg CreateSalespersonPa
 		&i.AttendanceUserID,
 		&i.AttendanceUserIDSet,
 		&i.IsSalesperson,
+		&i.PhotoSha,
 	)
 	return i, err
 }
@@ -236,6 +238,16 @@ WHERE id = $1
 
 func (q *Queries) DeleteSalesperson(ctx context.Context, id int64) error {
 	_, err := q.db.ExecContext(ctx, deleteSalesperson, id)
+	return err
+}
+
+const deleteSalespersonPhoto = `-- name: DeleteSalespersonPhoto :exec
+DELETE FROM salesperson_photos
+WHERE salesperson_id = $1
+`
+
+func (q *Queries) DeleteSalespersonPhoto(ctx context.Context, salespersonID int64) error {
+	_, err := q.db.ExecContext(ctx, deleteSalespersonPhoto, salespersonID)
 	return err
 }
 
@@ -297,7 +309,7 @@ func (q *Queries) GetCashboxAccountBalance(ctx context.Context, arg GetCashboxAc
 }
 
 const getSalesperson = `-- name: GetSalesperson :one
-SELECT id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson FROM salespersons
+SELECT id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha FROM salespersons
 WHERE id = $1 LIMIT 1
 `
 
@@ -315,12 +327,13 @@ func (q *Queries) GetSalesperson(ctx context.Context, id int64) (Salesperson, er
 		&i.AttendanceUserID,
 		&i.AttendanceUserIDSet,
 		&i.IsSalesperson,
+		&i.PhotoSha,
 	)
 	return i, err
 }
 
 const getSalespersonByAttendanceID = `-- name: GetSalespersonByAttendanceID :one
-SELECT id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson FROM salespersons
+SELECT id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha FROM salespersons
 WHERE branch_id = $1 AND attendance_user_id = $2 AND attendance_user_id <> '' AND id <> $3
 LIMIT 1
 `
@@ -346,6 +359,24 @@ func (q *Queries) GetSalespersonByAttendanceID(ctx context.Context, arg GetSales
 		&i.AttendanceUserID,
 		&i.AttendanceUserIDSet,
 		&i.IsSalesperson,
+		&i.PhotoSha,
+	)
+	return i, err
+}
+
+const getSalespersonPhoto = `-- name: GetSalespersonPhoto :one
+SELECT salesperson_id, content_type, data, updated_at FROM salesperson_photos
+WHERE salesperson_id = $1
+`
+
+func (q *Queries) GetSalespersonPhoto(ctx context.Context, salespersonID int64) (SalespersonPhoto, error) {
+	row := q.db.QueryRowContext(ctx, getSalespersonPhoto, salespersonID)
+	var i SalespersonPhoto
+	err := row.Scan(
+		&i.SalespersonID,
+		&i.ContentType,
+		&i.Data,
+		&i.UpdatedAt,
 	)
 	return i, err
 }
@@ -685,7 +716,7 @@ func (q *Queries) ListCashboxes(ctx context.Context, arg ListCashboxesParams) ([
 }
 
 const listSalespersons = `-- name: ListSalespersons :many
-SELECT id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson FROM salespersons
+SELECT id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha FROM salespersons
 ORDER BY id
 LIMIT $1
 OFFSET $2
@@ -716,6 +747,7 @@ func (q *Queries) ListSalespersons(ctx context.Context, arg ListSalespersonsPara
 			&i.AttendanceUserID,
 			&i.AttendanceUserIDSet,
 			&i.IsSalesperson,
+			&i.PhotoSha,
 		); err != nil {
 			return nil, err
 		}
@@ -731,7 +763,7 @@ func (q *Queries) ListSalespersons(ctx context.Context, arg ListSalespersonsPara
 }
 
 const listSalespersonsByCashbox = `-- name: ListSalespersonsByCashbox :many
-SELECT id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson FROM salespersons
+SELECT id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha FROM salespersons
 WHERE cashbox_id = $1
 ORDER BY id
 `
@@ -756,6 +788,7 @@ func (q *Queries) ListSalespersonsByCashbox(ctx context.Context, cashboxID sql.N
 			&i.AttendanceUserID,
 			&i.AttendanceUserIDSet,
 			&i.IsSalesperson,
+			&i.PhotoSha,
 		); err != nil {
 			return nil, err
 		}
@@ -771,7 +804,7 @@ func (q *Queries) ListSalespersonsByCashbox(ctx context.Context, cashboxID sql.N
 }
 
 const listSalespersonsForBranch = `-- name: ListSalespersonsForBranch :many
-SELECT id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson FROM salespersons
+SELECT id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha FROM salespersons
 WHERE branch_id = $1
 ORDER BY name
 `
@@ -796,6 +829,7 @@ func (q *Queries) ListSalespersonsForBranch(ctx context.Context, branchID sql.Nu
 			&i.AttendanceUserID,
 			&i.AttendanceUserIDSet,
 			&i.IsSalesperson,
+			&i.PhotoSha,
 		); err != nil {
 			return nil, err
 		}
@@ -811,7 +845,7 @@ func (q *Queries) ListSalespersonsForBranch(ctx context.Context, branchID sql.Nu
 }
 
 const listSalespersonsUpdatedSince = `-- name: ListSalespersonsUpdatedSince :many
-SELECT id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson FROM salespersons
+SELECT id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha FROM salespersons
 WHERE branch_id = $1 AND updated_at > $2
 ORDER BY updated_at
 `
@@ -841,6 +875,7 @@ func (q *Queries) ListSalespersonsUpdatedSince(ctx context.Context, arg ListSale
 			&i.AttendanceUserID,
 			&i.AttendanceUserIDSet,
 			&i.IsSalesperson,
+			&i.PhotoSha,
 		); err != nil {
 			return nil, err
 		}
@@ -888,7 +923,7 @@ UPDATE salespersons
 SET is_active = $2,
 updated_at = now()
 WHERE id = $1
-RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson
+RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha
 `
 
 type SetSalespersonActiveParams struct {
@@ -910,6 +945,7 @@ func (q *Queries) SetSalespersonActive(ctx context.Context, arg SetSalespersonAc
 		&i.AttendanceUserID,
 		&i.AttendanceUserIDSet,
 		&i.IsSalesperson,
+		&i.PhotoSha,
 	)
 	return i, err
 }
@@ -920,7 +956,7 @@ SET attendance_user_id = $2,
 attendance_user_id_set = true,
 updated_at = now()
 WHERE id = $1
-RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson
+RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha
 `
 
 type SetSalespersonAttendanceIDParams struct {
@@ -943,6 +979,7 @@ func (q *Queries) SetSalespersonAttendanceID(ctx context.Context, arg SetSalespe
 		&i.AttendanceUserID,
 		&i.AttendanceUserIDSet,
 		&i.IsSalesperson,
+		&i.PhotoSha,
 	)
 	return i, err
 }
@@ -952,7 +989,7 @@ UPDATE salespersons
 SET color = $2,
 updated_at = now()
 WHERE id = $1
-RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson
+RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha
 `
 
 type SetSalespersonColorParams struct {
@@ -974,6 +1011,7 @@ func (q *Queries) SetSalespersonColor(ctx context.Context, arg SetSalespersonCol
 		&i.AttendanceUserID,
 		&i.AttendanceUserIDSet,
 		&i.IsSalesperson,
+		&i.PhotoSha,
 	)
 	return i, err
 }
@@ -983,7 +1021,7 @@ UPDATE salespersons
 SET is_salesperson = $2,
 updated_at = now()
 WHERE id = $1
-RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson
+RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha
 `
 
 type SetSalespersonIsSalespersonParams struct {
@@ -1007,6 +1045,41 @@ func (q *Queries) SetSalespersonIsSalesperson(ctx context.Context, arg SetSalesp
 		&i.AttendanceUserID,
 		&i.AttendanceUserIDSet,
 		&i.IsSalesperson,
+		&i.PhotoSha,
+	)
+	return i, err
+}
+
+const setSalespersonPhotoSha = `-- name: SetSalespersonPhotoSha :one
+UPDATE salespersons
+SET photo_sha = $2,
+updated_at = now()
+WHERE id = $1
+RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha
+`
+
+type SetSalespersonPhotoShaParams struct {
+	ID       int64  `json:"id"`
+	PhotoSha string `json:"photo_sha"`
+}
+
+// updated_at moves so the till pulls the change and resends the person to
+// the attendance machine.
+func (q *Queries) SetSalespersonPhotoSha(ctx context.Context, arg SetSalespersonPhotoShaParams) (Salesperson, error) {
+	row := q.db.QueryRowContext(ctx, setSalespersonPhotoSha, arg.ID, arg.PhotoSha)
+	var i Salesperson
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.CashboxID,
+		&i.BranchID,
+		&i.IsActive,
+		&i.UpdatedAt,
+		&i.Color,
+		&i.AttendanceUserID,
+		&i.AttendanceUserIDSet,
+		&i.IsSalesperson,
+		&i.PhotoSha,
 	)
 	return i, err
 }
@@ -1016,7 +1089,7 @@ UPDATE salespersons
 SET name = $2,
 updated_at = now()
 WHERE id = $1 AND branch_id = $3
-RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson
+RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha
 `
 
 type UpdateBranchSalespersonNameParams struct {
@@ -1039,6 +1112,7 @@ func (q *Queries) UpdateBranchSalespersonName(ctx context.Context, arg UpdateBra
 		&i.AttendanceUserID,
 		&i.AttendanceUserIDSet,
 		&i.IsSalesperson,
+		&i.PhotoSha,
 	)
 	return i, err
 }
@@ -1122,7 +1196,7 @@ UPDATE salespersons
 SET name = $2,
 cashbox_id = $3
 WHERE id = $1
-RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson
+RETURNING id, name, cashbox_id, branch_id, is_active, updated_at, color, attendance_user_id, attendance_user_id_set, is_salesperson, photo_sha
 `
 
 type UpdateSalespersonParams struct {
@@ -1145,6 +1219,7 @@ func (q *Queries) UpdateSalesperson(ctx context.Context, arg UpdateSalespersonPa
 		&i.AttendanceUserID,
 		&i.AttendanceUserIDSet,
 		&i.IsSalesperson,
+		&i.PhotoSha,
 	)
 	return i, err
 }
@@ -1199,4 +1274,22 @@ func (q *Queries) UpsertCashboxAccountOverride(ctx context.Context, arg UpsertCa
 		&i.UpdatedAt,
 	)
 	return i, err
+}
+
+const upsertSalespersonPhoto = `-- name: UpsertSalespersonPhoto :exec
+INSERT INTO salesperson_photos (salesperson_id, content_type, data, updated_at)
+VALUES ($1, $2, $3, now())
+ON CONFLICT (salesperson_id) DO UPDATE
+SET content_type = excluded.content_type, data = excluded.data, updated_at = now()
+`
+
+type UpsertSalespersonPhotoParams struct {
+	SalespersonID int64  `json:"salesperson_id"`
+	ContentType   string `json:"content_type"`
+	Data          []byte `json:"data"`
+}
+
+func (q *Queries) UpsertSalespersonPhoto(ctx context.Context, arg UpsertSalespersonPhotoParams) error {
+	_, err := q.db.ExecContext(ctx, upsertSalespersonPhoto, arg.SalespersonID, arg.ContentType, arg.Data)
+	return err
 }

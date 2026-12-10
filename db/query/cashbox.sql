@@ -287,3 +287,26 @@ SET is_salesperson = $2,
 updated_at = now()
 WHERE id = $1
 RETURNING *;
+
+-- name: UpsertSalespersonPhoto :exec
+INSERT INTO salesperson_photos (salesperson_id, content_type, data, updated_at)
+VALUES ($1, $2, $3, now())
+ON CONFLICT (salesperson_id) DO UPDATE
+SET content_type = excluded.content_type, data = excluded.data, updated_at = now();
+
+-- name: GetSalespersonPhoto :one
+SELECT * FROM salesperson_photos
+WHERE salesperson_id = $1;
+
+-- name: DeleteSalespersonPhoto :exec
+DELETE FROM salesperson_photos
+WHERE salesperson_id = $1;
+
+-- name: SetSalespersonPhotoSha :one
+-- updated_at moves so the till pulls the change and resends the person to
+-- the attendance machine.
+UPDATE salespersons
+SET photo_sha = $2,
+updated_at = now()
+WHERE id = $1
+RETURNING *;

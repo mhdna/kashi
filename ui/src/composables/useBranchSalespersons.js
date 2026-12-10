@@ -75,8 +75,30 @@ export function useBranchSalespersons () {
     })
   }
 
+  // The face photo the branch's till sends to its attendance machine.
+  async function setBranchSalespersonPhoto (id, blob) {
+    const form = new FormData()
+    form.append('photo', blob, 'face.jpg')
+    return requestJSON(`${API_BASE}/salespersons/${id}/photo`, { method: 'PUT', body: form })
+  }
+
+  async function deleteBranchSalespersonPhoto (id) {
+    return requestJSON(`${API_BASE}/salespersons/${id}/photo`, { method: 'DELETE' })
+  }
+
+  async function fetchBranchSalespersonPhotoUrl (id) {
+    const res = await authFetch(`${API_BASE}/salespersons/${id}/photo`, { cache: 'no-cache' })
+    if (!res.ok) {
+      throw new Error('The photo could not be loaded')
+    }
+    return URL.createObjectURL(await res.blob())
+  }
+
   return {
     listBranchSalespersons,
+    setBranchSalespersonPhoto,
+    deleteBranchSalespersonPhoto,
+    fetchBranchSalespersonPhotoUrl,
     setBranchSalespersonColor,
     createBranchSalesperson,
     setBranchSalespersonAttendanceId,

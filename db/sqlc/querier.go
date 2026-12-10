@@ -571,6 +571,7 @@ type Querier interface {
 	DeleteRole(ctx context.Context, id int64) error
 	DeleteRolePermissions(ctx context.Context, roleID int64) error
 	DeleteSalesperson(ctx context.Context, id int64) error
+	DeleteSalespersonPhoto(ctx context.Context, salespersonID int64) error
 	DeleteSize(ctx context.Context, id int64) error
 	DeleteSizes(ctx context.Context, ids []int64) (int64, error)
 	DeleteStockCountItems(ctx context.Context, stockCountID int64) error
@@ -804,6 +805,7 @@ type Querier interface {
 	GetSalesperson(ctx context.Context, id int64) (Salesperson, error)
 	// Another salesperson of the same branch already using this device number.
 	GetSalespersonByAttendanceID(ctx context.Context, arg GetSalespersonByAttendanceIDParams) (Salesperson, error)
+	GetSalespersonPhoto(ctx context.Context, salespersonID int64) (SalespersonPhoto, error)
 	GetSecuritySettings(ctx context.Context) (SecuritySetting, error)
 	GetSession(ctx context.Context, id uuid.UUID) (Session, error)
 	GetShift(ctx context.Context, id int64) (Shift, error)
@@ -1990,6 +1992,9 @@ type Querier interface {
 	// Whether the till offers this person at checkout; attendance applies to
 	// everyone on the roster either way.
 	SetSalespersonIsSalesperson(ctx context.Context, arg SetSalespersonIsSalespersonParams) (Salesperson, error)
+	// updated_at moves so the till pulls the change and resends the person to
+	// the attendance machine.
+	SetSalespersonPhotoSha(ctx context.Context, arg SetSalespersonPhotoShaParams) (Salesperson, error)
 	SetStockCountNote(ctx context.Context, arg SetStockCountNoteParams) error
 	SetStockCountStatus(ctx context.Context, arg SetStockCountStatusParams) (StockCount, error)
 	// A new photo starts upright, whatever the previous one was turned to.
@@ -2149,6 +2154,7 @@ type Querier interface {
 	UpsertPriceListBranch(ctx context.Context, arg UpsertPriceListBranchParams) error
 	UpsertProductAttribute(ctx context.Context, arg UpsertProductAttributeParams) error
 	UpsertRolePermission(ctx context.Context, arg UpsertRolePermissionParams) error
+	UpsertSalespersonPhoto(ctx context.Context, arg UpsertSalespersonPhotoParams) error
 	// The Security page and its request middleware (api/security.go).
 	// Folds one flush's worth of requests from an IP into its row: counters
 	// add up, the "last" columns and the location are overwritten.
