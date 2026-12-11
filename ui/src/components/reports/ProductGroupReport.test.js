@@ -102,4 +102,29 @@ describe('ProductsReport over a product group', () => {
     expect(section(w, 'By brand').text()).toContain('Acme')
     expect(rowsOf(section(w, 'Most returned'))[0].slice(1, 4)).toEqual(['Shirt 1', 'TT01', '1'])
   })
+
+  it('shows each best seller\'s cost and profit beside its profit margin', () => {
+    const w = show(ProductsReport, ['bestsellers'])
+    const s = section(w, 'Best sellers')
+    const heads = s.findAll('thead th').map(th => th.text())
+    expect(heads.slice(-3)).toEqual(['Cost', 'Gross profit', 'Profit margin'])
+    const rows = rowsOf(s)
+    // TT03: $25 sold, $9 cost.
+    expect(rows.find(r => r[2] === 'TT03').slice(-3)).toEqual(['$9', '$16', '64.0%'])
+    // TT02 has no known cost: no cost, profit or margin is made up.
+    expect(rows.find(r => r[2] === 'TT02').slice(-3, -1)).toEqual(['—', '—'])
+  })
+
+  it('shows a sale below cost as the money lost, not only a big negative margin', () => {
+    // The Lady Top case: one sold for $2.50 that cost $10.
+    const products = [{ category: 'Tops', cost: 1000, costed_revenue: 250, invoices: 1, product_code: 'TTN6LT25', product_id: 9, product_name: 'Lady Top', quantity: 1, returned: 0, revenue: 250 }]
+    const w = show(ProductsReport, ['bestsellers'], { data: { ...fixture, products } })
+    expect(rowsOf(section(w, 'Best sellers'))[0].slice(-3)).toEqual(['$10', '−$7.50', '-300.0%'])
+  })
+
+  it('says profit margin in Arabic too', () => {
+    setReportLang('ar')
+    const w = show(ProductsReport, ['bestsellers'])
+    expect(w.findAll('thead th').map(th => th.text())).toContain('هامش الربح')
+  })
 })

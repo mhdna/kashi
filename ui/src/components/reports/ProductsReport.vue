@@ -217,7 +217,11 @@
     { key: 'avg_price', title: t('Avg price'), type: 'money' },
     { key: 'revenue', title: t('Net sales'), type: 'money', strong: true },
     { key: 'share', title: t('Share'), type: 'pct', bar: true, value: r => ratio(r.revenue, revenue.value) },
-    { key: 'margin', title: t('Margin'), type: 'pct', value: r => r.margin ?? Number.NaN },
+    // Cost and profit beside the margin, so a margin like -300% (a $2.50 sale
+    // of a $10 item) reads as the loss it is. Blank without a known cost.
+    { key: 'cost', title: t('Cost'), type: 'money', value: r => (r.costed_revenue > 0 ? r.cost : null) },
+    { key: 'profit', title: t('Gross profit'), type: 'money', value: r => profitOf(r) },
+    { key: 'margin', title: t('Profit margin'), type: 'pct', value: r => r.margin ?? Number.NaN },
   ]
   const categoryColumns = [
     { key: 'category', title: t('Category') },
@@ -226,7 +230,7 @@
     { key: 'revenue', title: t('Net sales'), type: 'money', strong: true },
     { key: 'share', title: t('Share'), type: 'pct', bar: true, value: r => ratio(r.revenue, revenue.value) },
     { key: 'profit', title: t('Gross profit'), type: 'money' },
-    { key: 'margin', title: t('Margin'), type: 'pct', value: r => r.margin ?? Number.NaN },
+    { key: 'margin', title: t('Profit margin'), type: 'pct', value: r => r.margin ?? Number.NaN },
   ]
   const categoryTotal = computed(() => ({ category: t('Total'), products: products.value.length, quantity: units.value, revenue: revenue.value, profit: costed.value > 0 ? profit.value : null, margin: costed.value > 0 ? ratio(profit.value, costed.value) : null }))
   const profitColumns = [
@@ -237,7 +241,7 @@
     { key: 'cost', title: t('Cost'), type: 'money' },
     { key: 'profit', title: t('Gross profit'), type: 'money', strong: true },
     { key: 'profit_share', title: t('Share of profit'), type: 'pct', bar: true, value: r => ratio(r.profit, profitMade.value) },
-    { key: 'margin', title: t('Margin'), type: 'pct' },
+    { key: 'margin', title: t('Profit margin'), type: 'pct' },
   ]
   const lowMarginColumns = [
     { key: 'product_name', title: t('Product'), value: r => r.product_name || '—' },
@@ -246,7 +250,7 @@
     { key: 'avg_price', title: t('Avg price'), type: 'money' },
     { key: 'avg_cost', title: t('Avg cost'), type: 'money' },
     { key: 'profit', title: t('Gross profit'), type: 'money' },
-    { key: 'margin', title: t('Margin'), type: 'pct', strong: true },
+    { key: 'margin', title: t('Profit margin'), type: 'pct', strong: true },
   ]
   function breakdownColumns (label) {
     return [
@@ -256,7 +260,7 @@
       { key: 'revenue', title: t('Net sales'), type: 'money', strong: true },
       { key: 'share', title: t('Share'), type: 'pct', bar: true, value: r => ratio(r.revenue, revenue.value) },
       { key: 'profit', title: t('Gross profit'), type: 'money' },
-      { key: 'margin', title: t('Margin'), type: 'pct', value: r => r.margin ?? Number.NaN },
+      { key: 'margin', title: t('Profit margin'), type: 'pct', value: r => r.margin ?? Number.NaN },
     ]
   }
   const returnColumns = [

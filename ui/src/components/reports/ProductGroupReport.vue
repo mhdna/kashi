@@ -93,7 +93,7 @@
     { key: 'revenue', title: t('Net sales'), type: 'money', strong: true },
     { key: 'share', title: t('Share'), type: 'pct', bar: true, value: r => ratio(r.revenue, revenue.value) },
     { key: 'profit', title: t('Gross profit'), type: 'money' },
-    { key: 'margin', title: t('Margin'), type: 'pct', value: r => r.margin ?? Number.NaN },
+    { key: 'margin', title: t('Profit margin'), type: 'pct', value: r => r.margin ?? Number.NaN },
   ]
 
   const salespersons = computed(() => salespersonRows(data.value, props.ctx.branchNames))

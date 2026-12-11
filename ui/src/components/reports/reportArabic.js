@@ -320,7 +320,7 @@ export const AR = {
   'Under {a}': 'أقل من {a}',
   '{a} and up': '{a} وأكثر',
   'Avg price': 'متوسط السعر',
-  'Margin': 'الهامش',
+  'Profit margin': 'هامش الربح',
   'Units back': 'القطع المُعادة',
   'Net units sold': 'صافي القطع المباعة',
   'No category': 'بدون فئة',
