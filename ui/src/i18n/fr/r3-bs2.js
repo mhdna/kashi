@@ -77,5 +77,5 @@ export default {
   'Nothing changed.': 'Aucune modification.',
   'Saved: every register of this branch applies it within a few seconds if online.': "Enregistré : chaque caisse de la succursale l'applique en quelques secondes si elle est en ligne.",
   'Akuvox panel password': 'Mot de passe du panneau Akuvox',
-  'The machine web page password, used to read its access log': "Mot de passe de la page web de l'appareil, pour lire son journal d'accès",
+  'Reads its access log': "Lit son journal d'accès",
 }

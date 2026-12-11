@@ -1060,7 +1060,7 @@
                           data-test="akuvox-panel-password"
                           density="compact"
                           :disabled="isLocal('secrets')"
-                          :hint="t('The machine web page password, used to read its access log')"
+                          :hint="t('Reads its access log')"
                           :label="t('Akuvox panel password')"
                           persistent-hint
                           type="password"
