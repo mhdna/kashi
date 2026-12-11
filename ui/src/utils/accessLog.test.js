@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ACCESS_FILTERS, accessCounts, accessRow, accessRows, matchesFilter, methodLabel, shiftDay, today } from './accessLog'
+import { ACCESS_FILTERS, accessCounts, accessRow, accessRows, matchesFilter, methodLabel, shiftDay, tillStatus, tillStatuses, today } from './accessLog'
 import fixture from './testdata/access_log.json'
 
 // The fixture is kashi's real answer, written by
@@ -95,5 +95,43 @@ describe('methods, times and days', () => {
     expect(shiftDay('2026-03-01', -1)).toBe('2026-02-28')
     expect(shiftDay('2028-03-01', -1)).toBe('2028-02-29')
     expect(today(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05')
+  })
+})
+
+describe('tillStatus', () => {
+  const base = { enabled: true, panel_password_set: true, last_entry_id: 9, waiting: 0, pictures_waiting: 0, read_error: '', send_error: '', last_read_at: '2026-12-11T10:05:00+02:00' }
+  const at = '2026-12-11T08:05:01Z'
+  const line = status => tillStatus({ code: 'CT', reported_at: at, status })
+
+  it('reads the real answer: the till read the machine', () => {
+    expect(tillStatuses(fixture.tills)).toEqual([
+      { code: 'CT', tone: 'ok', key: '{code} read the machine at {at}.', params: { code: 'CT', at: '10/12 18:05' } },
+    ])
+  })
+
+  it('says why nothing arrives, one reason at a time', () => {
+    expect(tillStatus({ code: 'CT', reported_at: null, status: null }).key).toBe('{code} has not reported to kashi yet.')
+    expect(line(null)).toMatchObject({ tone: 'error', key: '{code} runs a version that does not read the access log. Update it.' })
+    expect(line({ ...base, enabled: false }).tone).toBe('muted')
+    expect(line({ ...base, panel_password_set: false })).toMatchObject({ tone: 'error', key: '{code} has no panel password. Set it in Branch settings, Attendance, Secrets.' })
+    expect(line({ ...base, read_error: 'the attendance machine refused the panel password' })).toEqual({
+      code: 'CT', tone: 'error', key: '{code} could not read the machine: {error}', params: { code: 'CT', error: 'the attendance machine refused the panel password' },
+    })
+    expect(line({ ...base, send_error: 'kashi said 500' })).toMatchObject({ tone: 'error', params: { error: 'kashi said 500' } })
+    expect(line({ ...base, last_read_at: '' }).key).toBe('{code} has not read the machine yet.')
+    expect(line({ ...base, waiting: 3 })).toMatchObject({ tone: 'muted', params: { at: '11/12 10:05', n: 3 } })
+    expect(line(base)).toMatchObject({ tone: 'ok', params: { at: '11/12 10:05' } })
+  })
+
+  it('a read error wins over a send error, and a missing password over both', () => {
+    expect(line({ ...base, read_error: 'r', send_error: 's' }).params.error).toBe('r')
+    expect(line({ ...base, panel_password_set: false, read_error: 'r' }).tone).toBe('error')
+    expect(line({ ...base, panel_password_set: false, read_error: 'r' }).params.error).toBeUndefined()
+  })
+
+  it('takes no tills or junk without breaking', () => {
+    expect(tillStatuses(undefined)).toEqual([])
+    expect(tillStatuses([{ code: 'X' }])[0].tone).toBe('muted')
+    expect(line({ ...base, last_read_at: 'nonsense' }).key).toBe('{code} has not read the machine yet.')
   })
 })

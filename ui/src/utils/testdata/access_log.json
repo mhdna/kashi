@@ -88,5 +88,21 @@
       "salesperson_name": "Mahdi Abbas",
       "status": 0
     }
+  ],
+  "tills": [
+    {
+      "code": "CT",
+      "reported_at": "2026-12-10T16:05:00Z",
+      "status": {
+        "enabled": true,
+        "last_entry_id": 16824,
+        "last_read_at": "2026-12-10T18:05:00+02:00",
+        "panel_password_set": true,
+        "pictures_waiting": 0,
+        "read_error": "",
+        "send_error": "",
+        "waiting": 0
+      }
+    }
   ]
 }

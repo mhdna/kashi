@@ -64,6 +64,17 @@
       </div>
       <v-divider />
 
+      <div v-if="!loading && statuses.length > 0" class="px-6 pt-3 text-body-2" data-test="till-statuses">
+        <div
+          v-for="st in statuses"
+          :key="st.code"
+          :class="st.tone === 'error' ? 'text-error' : 'text-medium-emphasis'"
+          :data-test="`till-status-${st.tone}`"
+        >
+          {{ t(st.key, st.params) }}
+        </div>
+      </div>
+
       <div v-if="loading" class="pa-6 text-medium-emphasis" data-test="loading">{{ t('Loading the access log') }}</div>
       <v-alert
         v-else-if="loadError"
@@ -77,7 +88,7 @@
       <div v-else-if="rows.length === 0" class="pa-6 text-medium-emphasis" data-test="empty">
         <template v-if="entries.length === 0">
           {{ t('Nothing at the door on this day.') }}
-          <div class="text-caption mt-1">{{ t('The till reads the machine every 15 minutes and after each punch. If nothing comes, the till\'s Settings, Attendance machine shows the last error.') }}</div>
+          <div class="text-caption mt-1">{{ t('The till reads the machine every 15 minutes and after each punch.') }}</div>
         </template>
         <template v-else>{{ t('No entries match this filter.') }}</template>
       </div>
@@ -157,7 +168,7 @@
   import { useAccessLog } from '@/composables/useAccessLog'
   import { useBranches } from '@/composables/useBranches'
   import { t } from '@/i18n'
-  import { ACCESS_FILTERS, accessCounts, accessRows, shiftDay, today } from '@/utils/accessLog'
+  import { ACCESS_FILTERS, accessCounts, accessRows, shiftDay, tillStatuses, today } from '@/utils/accessLog'
 
   // Every entry at a branch's attendance machine door, one day at a time:
   // staff punches, visitors and refused faces, with the machine's snapshot.
@@ -170,6 +181,8 @@
   const day = ref(today())
   const filter = ref('all')
   const entries = ref([])
+  const tills = ref([])
+  const statuses = computed(() => tillStatuses(tills.value))
   const loading = ref(false)
   const loadError = ref('')
   const thumbs = reactive({})
@@ -222,12 +235,14 @@
     loadError.value = ''
     dropThumbs()
     try {
-      const list = await listAccessLog(branchId.value, day.value)
+      const answer = await listAccessLog(branchId.value, day.value)
       if (token !== loadToken) {return}
-      entries.value = list
+      entries.value = answer.entries
+      tills.value = answer.tills
     } catch (error) {
       if (token !== loadToken) {return}
       entries.value = []
+      tills.value = []
       loadError.value = error.message || t('The access log could not be loaded')
     } finally {
       if (token === loadToken) {loading.value = false}

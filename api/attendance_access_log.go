@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"image"
@@ -327,7 +328,49 @@ func (server *Server) listAccessLog(ctx *gin.Context) {
 	if rows == nil {
 		rows = []db.ListAttendanceAccessLogRow{}
 	}
-	server.writeJSON(ctx, http.StatusOK, envelope{"entries": rows})
+	tills, err := server.accessLogTills(ctx, req.BranchID)
+	if err != nil {
+		server.writeError(ctx, http.StatusInternalServerError, err)
+		return
+	}
+	server.writeJSON(ctx, http.StatusOK, envelope{"entries": rows, "tills": tills})
+}
+
+// accessLogTill is what one till last said about reading the machine: the
+// access_log_status of its settings report (kashi-pos
+// attendance_access_log.go), null from a till too old to send it.
+type accessLogTill struct {
+	Code       string          `json:"code"`
+	ReportedAt *time.Time      `json:"reported_at"`
+	Status     json.RawMessage `json:"status"`
+}
+
+func (server *Server) accessLogTills(ctx *gin.Context, branchID int64) ([]accessLogTill, error) {
+	registers, err := server.store.ListBranchRegisters(ctx, branchID)
+	if err != nil {
+		return nil, err
+	}
+	out := []accessLogTill{}
+	for _, r := range registers {
+		if !r.IsActive {
+			continue
+		}
+		till := accessLogTill{Code: r.Code, Status: json.RawMessage("null")}
+		if r.ReportedSettingsAt.Valid {
+			at := r.ReportedSettingsAt.Time
+			till.ReportedAt = &at
+		}
+		if r.ReportedSettings.Valid {
+			var report struct {
+				Status json.RawMessage `json:"access_log_status"`
+			}
+			if json.Unmarshal(r.ReportedSettings.RawMessage, &report) == nil && len(report.Status) > 0 {
+				till.Status = report.Status
+			}
+		}
+		out = append(out, till)
+	}
+	return out, nil
 }
 
 type accessLogIDURI struct {

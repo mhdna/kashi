@@ -10,7 +10,7 @@ export function useAccessLog () {
       throw new Error(err.error || `Request failed with status ${res.status}`)
     }
     const body = await res.json()
-    return body.entries ?? []
+    return { entries: body.entries ?? [], tills: body.tills ?? [] }
   }
 
   // An object URL the caller revokes when done.

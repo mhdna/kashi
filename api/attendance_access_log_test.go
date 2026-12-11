@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -120,6 +121,43 @@ func (r *accessLogRig) list(branchID int64, day string) []db.ListAttendanceAcces
 	return out.Entries
 }
 
+// report sends a till's settings report with the given access_log_status
+// ("" for a till too old to send one).
+func (r *accessLogRig) report(branch db.CreateBranchTxResult, status string) {
+	r.t.Helper()
+	body := `{"branch_name":"x"}`
+	if status != "" {
+		body = `{"branch_name":"x","access_log_status":` + status + `}`
+	}
+	req, err := http.NewRequest(http.MethodPut, "/branch/settings", strings.NewReader(body))
+	require.NoError(r.t, err)
+	req.Header.Set(branchCodeHeaderKey, branch.Register.Code)
+	req.Header.Set(branchKeyHeaderKey, accessLogTestKey)
+	req.Header.Set("Content-Type", "application/json")
+	rec := r.do(req)
+	require.Equal(r.t, http.StatusOK, rec.Code, rec.Body.String())
+}
+
+type accessLogTillAnswer struct {
+	Code       string          `json:"code"`
+	ReportedAt *time.Time      `json:"reported_at"`
+	Status     json.RawMessage `json:"status"`
+}
+
+func (r *accessLogRig) tills(branchID int64) []accessLogTillAnswer {
+	r.t.Helper()
+	req, err := http.NewRequest(http.MethodGet, fmt.Sprintf("/access_log?branch_id=%d&day=2026-12-10", branchID), nil)
+	require.NoError(r.t, err)
+	addAuthorization(r.t, req, r.server.tokenMaker, authorizationTypeBearer, "operator", time.Minute)
+	rec := r.do(req)
+	require.Equal(r.t, http.StatusOK, rec.Code, rec.Body.String())
+	var out struct {
+		Tills []accessLogTillAnswer `json:"tills"`
+	}
+	require.NoError(r.t, json.Unmarshal(rec.Body.Bytes(), &out))
+	return out.Tills
+}
+
 func (r *accessLogRig) staff(branch db.CreateBranchTxResult, name, attendanceID string) db.Salesperson {
 	r.t.Helper()
 	ctx := context.Background()
@@ -187,6 +225,7 @@ func TestAccessLogStoresStaffAndVisitorsAndRepeatsAreNoOps(t *testing.T) {
 	// The Access log page's tests read this real answer
 	// (ui/src/utils/accessLog.test.js, ui/src/pages/access-log.test.js).
 	require.Equal(t, http.StatusOK, rig.picture(rig.a, 16823, testJPEG(t, 64, 48)).Code)
+	rig.report(rig.a, `{"enabled":true,"panel_password_set":true,"last_entry_id":16824,"waiting":0,"pictures_waiting":0,"read_error":"","send_error":"","last_read_at":"2026-12-10T18:05:00+02:00"}`)
 	writeAccessLogFixture(t, rig, rig.a.Branch.ID, "2026-12-10")
 }
 
@@ -207,6 +246,11 @@ func writeAccessLogFixture(t *testing.T, rig *accessLogRig, branchID int64, day 
 		if sp, ok := row["salesperson_id"].(map[string]any); ok && sp["Valid"] == true {
 			sp["Int64"] = 41
 		}
+	}
+	for _, till := range answer["tills"].([]any) {
+		row := till.(map[string]any)
+		row["code"] = "CT"
+		row["reported_at"] = "2026-12-10T16:05:00Z"
 	}
 	data, err := json.MarshalIndent(answer, "", "  ")
 	require.NoError(t, err)
@@ -520,4 +564,33 @@ func TestOnlyGoodFacePunchesBecomePhotos(t *testing.T) {
 	rig.punchWithPicture(rig.b, punchEntry(6, "15", "Rama?", 0, accessLogDay), snap)
 	_, data, _ = rig.photo(rama.ID)
 	require.Nil(t, data)
+}
+
+// The Centro case: nothing arrived and the reason was only on the till. The
+// till's reported status now comes with the day's answer, per till and only
+// for that branch; a till that never reported shows null.
+func TestAccessLogShowsWhatEachTillReported(t *testing.T) {
+	rig := newAccessLogRig(t)
+	tills := rig.tills(rig.a.Branch.ID)
+	require.Len(t, tills, 1)
+	require.Equal(t, rig.a.Register.Code, tills[0].Code)
+	require.Nil(t, tills[0].ReportedAt)
+	require.JSONEq(t, `null`, string(tills[0].Status))
+
+	// An older till reports settings without a status.
+	rig.report(rig.a, "")
+	tills = rig.tills(rig.a.Branch.ID)
+	require.NotNil(t, tills[0].ReportedAt)
+	require.JSONEq(t, `null`, string(tills[0].Status))
+
+	failing := `{"enabled":true,"panel_password_set":true,"last_entry_id":0,"waiting":0,"pictures_waiting":0,"read_error":"the attendance machine refused the panel password","send_error":"","last_read_at":""}`
+	rig.report(rig.a, failing)
+	tills = rig.tills(rig.a.Branch.ID)
+	require.JSONEq(t, failing, string(tills[0].Status))
+	require.JSONEq(t, `null`, string(rig.tills(rig.b.Branch.ID)[0].Status), "another branch's till")
+
+	// A later report replaces it.
+	good := `{"enabled":true,"panel_password_set":true,"last_entry_id":9,"waiting":0,"pictures_waiting":0,"read_error":"","send_error":"","last_read_at":"2026-12-11T10:00:00+02:00"}`
+	rig.report(rig.a, good)
+	require.JSONEq(t, good, string(rig.tills(rig.a.Branch.ID)[0].Status))
 }

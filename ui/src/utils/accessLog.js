@@ -96,3 +96,44 @@ export function shiftDay (day, n) {
 export function today (now = new Date()) {
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n, i) => String(n).padStart(i === 0 ? 4 : 2, '0')).join('-')
 }
+
+// "11/12 18:05" in the browser's time zone, or '' for no time.
+function dayClock (iso) {
+  if (!iso) {return ''}
+  const at = new Date(iso)
+  if (Number.isNaN(at.getTime())) {return ''}
+  const pad = n => String(n).padStart(2, '0')
+  return `${pad(at.getDate())}/${pad(at.getMonth() + 1)} ${pad(at.getHours())}:${pad(at.getMinutes())}`
+}
+
+// tillStatus is the line the page shows for one till: what it last said about
+// reading the machine (its settings report's access_log_status, kashi-pos
+// attendance_access_log.go). key is an English text the page translates with
+// params; tone is 'error' when the till needs fixing.
+export function tillStatus (till) {
+  const code = till?.code ?? ''
+  const s = till?.status
+  if (!s || typeof s !== 'object') {
+    if (!till?.reported_at) {return { code, tone: 'muted', key: '{code} has not reported to kashi yet.', params: { code } }}
+    return { code, tone: 'error', key: '{code} runs a version that does not read the access log. Update it.', params: { code } }
+  }
+  if (!s.enabled) {return { code, tone: 'muted', key: 'Attendance is off on {code}, or it has no machine address.', params: { code } }}
+  if (!s.panel_password_set) {
+    return { code, tone: 'error', key: '{code} has no panel password. Set it in Branch settings, Attendance, Secrets.', params: { code } }
+  }
+  if (s.read_error) {return { code, tone: 'error', key: '{code} could not read the machine: {error}', params: { code, error: s.read_error } }}
+  if (s.send_error) {
+    return { code, tone: 'error', key: '{code} read the machine but could not send to kashi: {error}', params: { code, error: s.send_error } }
+  }
+  const at = dayClock(s.last_read_at)
+  if (!at) {return { code, tone: 'muted', key: '{code} has not read the machine yet.', params: { code } }}
+  if (s.waiting > 0) {
+    return { code, tone: 'muted', key: '{code} read the machine at {at}; {n} entries are waiting to be sent.', params: { code, at, n: s.waiting } }
+  }
+  return { code, tone: 'ok', key: '{code} read the machine at {at}.', params: { code, at } }
+}
+
+// tillStatuses for every till of the branch, in the order kashi sent them.
+export function tillStatuses (tills) {
+  return Array.isArray(tills) ? tills.map(till => tillStatus(till)) : []
+}

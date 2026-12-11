@@ -100,7 +100,7 @@ describe('Access log page', () => {
     answer = { entries: [] }
     const w = await open()
     expect(w.find('[data-test="empty"]').text()).toContain('Nothing at the door on this day.')
-    expect(w.find('[data-test="empty"]').text()).toContain('shows the last error')
+    expect(w.find('[data-test="empty"]').text()).toContain('every 15 minutes')
     expect(w.find('[data-test="empty"]').text()).not.toContain('panel password')
   })
 
@@ -122,5 +122,26 @@ describe('Access log page', () => {
     const w = await open()
     expect(w.findAll('[data-test="thumb"]')).toHaveLength(1)
     expect(w.find('[data-test="thumb"] img').exists()).toBe(false)
+  })
+
+  it('says what each till last reported, from the real answer', async () => {
+    const w = await open()
+    expect(w.find('[data-test="till-status-ok"]').text()).toBe('CT read the machine at 10/12 18:05.')
+    expect(w.find('[data-test="till-status-error"]').exists()).toBe(false)
+  })
+
+  it('an empty day shows why the till sends nothing', async () => {
+    answer = { entries: [], tills: [{ code: 'CT', reported_at: '2026-12-11T08:00:00Z', status: { enabled: true, panel_password_set: true, read_error: 'the attendance machine refused the panel password', send_error: '', waiting: 0, last_read_at: '' } }] }
+    const w = await open()
+    expect(w.find('[data-test="till-status-error"]').text()).toBe('CT could not read the machine: the attendance machine refused the panel password')
+    expect(w.find('[data-test="till-status-error"]').classes()).toContain('text-error')
+    expect(w.find('[data-test="empty"]').exists()).toBe(true)
+  })
+
+  it('an old answer without tills shows no status', async () => {
+    answer = { entries: fixture.entries }
+    const w = await open()
+    expect(w.find('[data-test="till-statuses"]').exists()).toBe(false)
+    expect(w.findAll('[data-test="row"]').length).toBe(4)
   })
 })
