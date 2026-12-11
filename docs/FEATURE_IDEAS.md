@@ -4,6 +4,7 @@ Things to maybe build later. Not built unless asked.
 
 ## Ideas
 
+- Payment reminder: pick the hosting provider (GoDaddy, DigitalOcean, Hetzner, Vultr, OVH, Hostinger) in Branch settings and the card shows its logo (Simple Icons, CC0) instead of uploading one. (2026-12-11)
 - Product group report: stock on hand and sell-through for the group (needs the tills' stock to be reliable in kashi first).
 - Product group report: pick products by category, brand or supplier as well as by the start of the code.
 
