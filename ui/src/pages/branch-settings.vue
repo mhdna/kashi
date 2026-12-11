@@ -1041,7 +1041,7 @@
                         </v-btn-toggle>
                       </div>
                       <p class="text-caption text-medium-emphasis mb-3">
-                        {{ t('Write-only — kashi never displays these back. Leave blank to keep the branch\'s current value; type a new one to push it.') }}
+                        {{ t('Write-only: kashi never displays these back. Leave blank to keep the branch\'s current value; type a new one to push it.') }}
                       </p>
                       <div class="field-grid">
                         <v-text-field
@@ -1051,6 +1051,18 @@
                           :disabled="isLocal('secrets')"
                           hide-details="auto"
                           :label="t('Akuvox device password')"
+                          type="password"
+                          variant="outlined"
+                        />
+                        <v-text-field
+                          v-model="secretForm.akuvox_panel_password"
+                          autocomplete="new-password"
+                          data-test="akuvox-panel-password"
+                          density="compact"
+                          :disabled="isLocal('secrets')"
+                          :hint="t('The machine web page password, used to read its access log')"
+                          :label="t('Akuvox panel password')"
+                          persistent-hint
                           type="password"
                           variant="outlined"
                         />
@@ -1086,7 +1098,7 @@
                         </v-btn-toggle>
                       </div>
                       <p class="text-caption text-medium-emphasis mb-3">
-                        {{ t('Write-only — kashi never displays it back. Leave blank to keep the branch\'s current login; type a new one to push it.') }}
+                        {{ t('Write-only: kashi never displays it back. Leave blank to keep the branch\'s current login; type a new one to push it.') }}
                       </p>
                       <div class="field-grid">
                         <v-text-field
@@ -1464,6 +1476,7 @@
   import { useBranchUsers } from '@/composables/useBranchUsers'
   import { useNotify } from '@/composables/useNotify'
   import { usePageAccess } from '@/composables/usePageAccess'
+  import { emptySecrets, SECRET_KEYS, secretsPayload } from '@/utils/branchSecrets'
   import { displayFormFrom } from '@/utils/tillDisplayPrefs'
   import { TILL_LANGUAGES } from '@/utils/tillLanguage'
 
@@ -1543,7 +1556,7 @@
   const settingsForm = ref(null)
   const hiddenSearchFields = computed(() =>
     (settingsForm.value?.product_search_hidden_fields ?? '').split(',').filter(Boolean))
-  const secretForm = ref({ akuvox_password: '', attendance_approver_password: '', admin_password: '' })
+  const secretForm = ref(emptySecrets())
   const settingsLoading = ref(false)
   const saving = ref(false)
   const socialPlatformsText = ref('[]')
@@ -1597,7 +1610,7 @@
   // Keys that make up each toggleable group, for stripping the command payload.
   const GROUP_KEYS = {
     device_ids: ['printer_id', 'receipt_printer', 'screen_port'],
-    secrets: ['akuvox_password', 'attendance_approver_password', 'admin_password'],
+    secrets: SECRET_KEYS,
   }
 
   // Computed so the option titles follow the language toggle.
@@ -1745,7 +1758,7 @@
     settingsLoading.value = true
     sectionTab.value = 'general'
     settingsForm.value = null
-    secretForm.value = { akuvox_password: '', attendance_approver_password: '', admin_password: '' }
+    secretForm.value = emptySecrets()
     loadedForm.value = null
     try {
       const data = await getBranchSettings(id)
@@ -2129,26 +2142,15 @@
 
       // Per-register device fields are sent from their own section.
       for (const k of GROUP_KEYS.device_ids) delete payload[k]
-      if (!isLocal('secrets')) {
-        // Write-only: only send a secret the admin actually typed.
-        if (secretForm.value.akuvox_password) {
-          payload.akuvox_password = secretForm.value.akuvox_password
-        }
-        if (secretForm.value.attendance_approver_password) {
-          payload.attendance_approver_password = secretForm.value.attendance_approver_password
-        }
-        if (secretForm.value.admin_password) {
-          payload.admin_password = secretForm.value.admin_password
-        }
-      }
+      Object.assign(payload, secretsPayload(secretForm.value, isLocal('secrets')))
 
       if (Object.keys(payload).length === 0) {
         notify.success(t('Nothing changed.'))
         return
       }
       await updateBranchSettings(selectedId.value, payload)
-      notify.success(t('Saved — every register of this branch applies it within a few seconds if online.'))
-      secretForm.value = { akuvox_password: '', attendance_approver_password: '', admin_password: '' }
+      notify.success(t('Saved: every register of this branch applies it within a few seconds if online.'))
+      secretForm.value = emptySecrets()
       loadedForm.value = structuredClone(full)
     } catch (error) {
       notify.error(error.message)
