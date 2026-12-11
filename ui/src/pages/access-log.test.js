@@ -100,7 +100,8 @@ describe('Access log page', () => {
     answer = { entries: [] }
     const w = await open()
     expect(w.find('[data-test="empty"]').text()).toContain('Nothing at the door on this day.')
-    expect(w.find('[data-test="empty"]').text()).toContain('panel password')
+    expect(w.find('[data-test="empty"]').text()).toContain('shows the last error')
+    expect(w.find('[data-test="empty"]').text()).not.toContain('panel password')
   })
 
   it('a filter with nothing in it says so', async () => {

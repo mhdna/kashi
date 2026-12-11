@@ -3,6 +3,18 @@
 One entry per bug fixed in kashi, newest first: what went wrong, why, and
 what changed. Add an entry in the same commit as the fix.
 
+## 2026-12-11: Access log said the panel password was missing when it was saved
+
+**Symptom:** with the panel password saved on the Centro till, the empty Access
+log page still said the till sends the log "once its panel password is saved".
+
+**Cause:** that line was fixed text shown on every empty day; kashi does not
+know whether the till has the password.
+
+**Fix:** the empty day now says when the till reads the machine and that the
+till's Attendance settings show its last error (`ui/src/pages/access-log.vue`,
+`ui/src/pages/access-log.test.js`).
+
 ## 2026-12-07: A returned on-account sale still showed on the On Account page
 
 **Symptom:** SA/CT/2026/03022 was returned but the On Account page still listed

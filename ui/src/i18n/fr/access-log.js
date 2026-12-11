@@ -4,7 +4,7 @@ export default {
   'Loading the access log': 'Chargement du journal d\'accès',
   'The access log could not be loaded': 'Le journal d\'accès n\'a pas pu être chargé',
   'Nothing at the door on this day.': 'Personne à la porte ce jour-là.',
-  'The till sends the attendance machine\'s log once its panel password is saved in the till\'s attendance settings.': 'La caisse envoie le journal de la pointeuse une fois le mot de passe de son panneau enregistré dans les réglages de pointage de la caisse.',
+  'The till reads the machine every 15 minutes and after each punch. If nothing comes, the till\'s Settings, Attendance machine shows the last error.': 'La caisse lit la pointeuse toutes les 15 minutes et après chaque pointage. Si rien n\'arrive, Réglages, Pointeuse sur la caisse affiche la dernière erreur.',
   'No entries match this filter.': 'Aucune entrée pour ce filtre.',
   'How': 'Comment',
   'Open the picture': 'Ouvrir la photo',

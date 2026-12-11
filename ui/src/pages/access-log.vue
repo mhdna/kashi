@@ -77,7 +77,7 @@
       <div v-else-if="rows.length === 0" class="pa-6 text-medium-emphasis" data-test="empty">
         <template v-if="entries.length === 0">
           {{ t('Nothing at the door on this day.') }}
-          <div class="text-caption mt-1">{{ t('The till sends the attendance machine\'s log once its panel password is saved in the till\'s attendance settings.') }}</div>
+          <div class="text-caption mt-1">{{ t('The till reads the machine every 15 minutes and after each punch. If nothing comes, the till\'s Settings, Attendance machine shows the last error.') }}</div>
         </template>
         <template v-else>{{ t('No entries match this filter.') }}</template>
       </div>
