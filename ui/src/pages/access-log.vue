@@ -105,7 +105,7 @@
         <template v-if="filtered">{{ t('No entries match these filters.') }}</template>
         <template v-else>
           {{ t('Nothing at the door yet.') }}
-          <div class="text-caption mt-1">{{ t('The till reads the machine every 15 minutes and after each punch.') }}</div>
+          <div class="text-caption mt-1">{{ t('The till reads the machine every minute and after each punch.') }}</div>
         </template>
       </div>
       <div v-else class="pa-4" data-test="feed">

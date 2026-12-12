@@ -4,7 +4,7 @@ export default {
   'Loading the access log': 'Chargement du journal d\'accès',
   'The access log could not be loaded': 'Le journal d\'accès n\'a pas pu être chargé',
   'Nothing at the door on this day.': 'Personne à la porte ce jour-là.',
-  'The till reads the machine every 15 minutes and after each punch.': 'La caisse lit la pointeuse toutes les 15 minutes et après chaque pointage.',
+  'The till reads the machine every minute and after each punch.': 'La caisse lit la pointeuse chaque minute et après chaque pointage.',
   '{code} has not reported to kashi yet.': '{code} n\'a encore rien signalé à kashi.',
   '{code} runs a version that does not read the access log. Update it.': '{code} a une version qui ne lit pas le journal d\'accès. Mettez-la à jour.',
   'Attendance is off on {code}, or it has no machine address.': 'Le pointage est désactivé sur {code}, ou il n\'a pas l\'adresse de la pointeuse.',

@@ -157,7 +157,7 @@ describe('Access log feed', () => {
     answers = () => ({ entries: [], tills: [], counts: { all: 0, staff: 0, visitors: 0, refused: 0 }, next: null })
     const w = await open()
     expect(w.find('[data-test="empty"]').text()).toContain('Nothing at the door yet.')
-    expect(w.find('[data-test="empty"]').text()).toContain('every 15 minutes')
+    expect(w.find('[data-test="empty"]').text()).toContain('every minute')
     await w.find('[data-test="filter-staff"]').trigger('click')
     await flushPromises()
     expect(w.find('[data-test="empty"]').text()).toBe('No entries match these filters.')
