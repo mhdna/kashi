@@ -316,7 +316,7 @@ Everything here is best-effort after the sale is stored: a failure is logged, ne
 | Sync listener | `listenForSyncChanges` + lease expiry loop, for the life of the process (`Start`). |
 | Security flush | Visitor counters written in batches. |
 | Image optimise / cleanup | `imageopt`, thumbnails, unknown-image cleanup. |
-| Access log cleanup | `RunAccessLogCleanup` daily: entries and snapshot files older than 90 days (`accessLogKeep`). |
+| Access log cleanup | None by default: the whole history is kept (tills read the machine's full history, kashi-pos migration 157). `ACCESS_LOG_KEEP_DAYS=N` makes `RunAccessLogCleanup` delete entries and snapshot files older than N days, daily. Tills report `history_done`/`history_oldest_day` in `access_log_status`, shown on the page while the history fills in. |
 | Email reports | Scheduled reports (`email_schedule`, csv/xlsx). `split_by_register` (per send, per schedule, default `app_settings.email_split_by_register`) attaches one file per register via `emailReportParts`; the history row lists every filename. |
 
 ::: group Frontend
