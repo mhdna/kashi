@@ -6,7 +6,7 @@ const oldPages = [
   '/', '/daily-income', '/invoices', '/unknown-items', '/shifts', '/whatsapp', '/clients', '/client-sources', '/loyalty', '/referrals', '/emails',
   '/alerts', '/stock-health', '/branch-commands', '/branch-conflicts', '/dashboard', '/targets', '/footfall', '/busy-hours',
   '/product-revenues', '/conversion', '/sales-analytics', '/sales-analysis', '/financials', '/sales-dashboard', '/employees',
-  '/attendance', '/access-log', '/salesperson-performance', '/assets-treemap', '/warehouses-treemap', '/branches', '/branch-settings',
+  '/attendance', '/access-log', '/door-camera', '/salesperson-performance', '/assets-treemap', '/warehouses-treemap', '/branches', '/branch-settings',
   '/default-branch-settings', '/price-lists', '/discount-lists', '/pricing', '/products', '/colors-sizes', '/attributes',
   '/autofill-rules', '/expenses', '/loans', '/on-account', '/currencies', '/inventory', '/inventory-analysis', '/batches', '/transfers',
   '/stock-counts', '/stock-movements', '/barcodes', '/assets', '/suppliers', '/purchase-invoice', '/calendar', '/reports',

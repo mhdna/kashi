@@ -327,6 +327,7 @@ var routeRules = []routeRule{
 	rule("/employees", "hr", "hr", "analytics"),
 	rule("/branch_attendance_events", "hr", "hr"),
 	rule("/access_log", "hr", "hr"),
+	rule("/door_camera", "hr", "hr"),
 	rule("/branch_attendance_changes", "hr", "hr"),
 	rule("/shifts", "hr", "hr", "analytics", "accounting"),
 	rule("/branch_shifts", "hr", "hr", "analytics", "accounting"),

@@ -31,6 +31,8 @@ type Server struct {
 	router           *gin.Engine
 	branchHub        *branchHub
 	adminHub         *adminHub
+	// doorCameras relays the Akuvox camera through the till (door_camera.go).
+	doorCameras *doorCameras
 	// liveHub and liveFlags are the live view of tills (live_view.go).
 	liveHub   *livehub.LiveHub
 	liveFlags liveViewFlags
@@ -71,6 +73,10 @@ func NewServer(config util.Config, store db.Store) (*Server, error) {
 	server.security.notify = func() {
 		server.adminHub.broadcastAll(adminWSMessage{Type: "security_alert"})
 	}
+
+	server.doorCameras = newDoorCameras(func(branchID int64) {
+		server.branchHub.notify(branchID, branchWSMessage{Type: "door_camera_start"})
+	})
 
 	server.recordActivity = server.recordAdminActivity
 	server.setupRoutes()
@@ -568,6 +574,7 @@ func (server *Server) setupRoutes() {
 	authRoutes.GET("/branch_attendance_events", server.listBranchAttendanceEvents)
 	authRoutes.GET("/access_log", server.listAccessLog)
 	authRoutes.GET("/access_log/:id/picture", server.getAccessLogPicture)
+	authRoutes.GET("/door_camera", server.getDoorCamera)
 	authRoutes.GET("/branch_attendance_events/range", server.listBranchAttendanceEventsInRange)
 	authRoutes.POST("/branch_attendance_events/import", server.importBranchAttendanceEventsCSV)
 	authRoutes.PUT("/branch_attendance_events/:id", server.updateBranchAttendanceEvent)
@@ -711,6 +718,7 @@ func (server *Server) setupRoutes() {
 	branchRoutes.GET("/salesperson_photos/:id", server.branchSalespersonPhoto)
 	branchRoutes.POST("/access_log", server.createBranchAccessLog)
 	branchRoutes.PUT("/access_log/:device_entry_id/picture", server.putBranchAccessLogPicture)
+	branchRoutes.PUT("/door_camera", server.putBranchDoorCamera)
 	branchRoutes.GET("/loan_photos", server.branchLoanPhotos)
 	branchRoutes.GET("/loan_photos/first", server.branchLoanPhotoFirst)
 	branchRoutes.GET("/loan_photos/:id/file", server.branchLoanPhotoFile)
