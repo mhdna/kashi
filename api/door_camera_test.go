@@ -113,6 +113,14 @@ func TestDoorCameraOverHTTP(t *testing.T) {
 	require.False(t, keep.Keep)
 	require.Equal(t, http.StatusAccepted, rig.viewCamera(rig.b.Branch.ID).StatusCode)
 
+	// A shop uplink sends about a frame a second with gaps: a frame 10 s old
+	// is still shown, one past doorCameraServe is not.
+	rig.server.doorCameras.now = func() time.Time { return time.Now().Add(10 * time.Second) }
+	require.Equal(t, http.StatusOK, rig.viewCamera(rig.a.Branch.ID).StatusCode)
+	rig.server.doorCameras.now = func() time.Time { return time.Now().Add(doorCameraServe + time.Second) }
+	require.Equal(t, http.StatusAccepted, rig.viewCamera(rig.a.Branch.ID).StatusCode)
+	rig.server.doorCameras.now = time.Now
+
 	// Not a JPEG, and the till's error.
 	require.Equal(t, http.StatusBadRequest, rig.putFrame(rig.a, "image/jpeg", []byte("nope")).StatusCode)
 	require.Equal(t, http.StatusOK, rig.putFrame(rig.a, "application/json", []byte(`{"error":"camera unreachable"}`)).StatusCode)

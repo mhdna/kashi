@@ -20,7 +20,7 @@
       </v-card-title>
       <v-divider />
       <div class="pa-4">
-        <div class="door-frame" data-test="frame">
+        <div class="door-frame" :class="{ 'door-frame--empty': !frameUrl }" data-test="frame">
           <img v-if="frameUrl" :alt="t('The door, live')" :class="{ 'door-stale': status.key !== 'Live' }" :src="frameUrl">
           <v-icon v-else class="text-medium-emphasis" icon="mdi-cctv" size="48" />
         </div>
@@ -65,6 +65,7 @@
   let timer = null
   let busy = false
   let token = 0
+  let lastAt = 0
 
   function setFrame (url) {
     if (frameUrl.value) URL.revokeObjectURL(frameUrl.value)
@@ -83,8 +84,14 @@
         return
       }
       if (got.kind === 'frame') {
-        setFrame(got.url)
-        lastFrameAt.value = Date.now()
+        // The same frame again (the till is between frames): keep the one shown.
+        if (got.at === lastAt) {
+          URL.revokeObjectURL(got.url)
+        } else {
+          lastAt = got.at
+          setFrame(got.url)
+          lastFrameAt.value = Date.now()
+        }
       }
       last.value = got
     } catch (error) {
@@ -99,6 +106,7 @@
     setFrame('')
     last.value = null
     lastFrameAt.value = 0
+    lastAt = 0
     startedAt.value = Date.now()
   })
 
@@ -117,18 +125,19 @@
 <style scoped>
 .door-branch { max-width: 220px; }
 .door-frame {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 100%;
-  max-width: 480px;
-  aspect-ratio: 9 / 16;
-  max-height: 70vh;
+  max-width: 960px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   border-radius: 6px;
   overflow: hidden;
   background: rgba(var(--v-theme-on-surface), 0.06);
 }
-.door-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.door-frame--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+}
+.door-frame img { width: 100%; height: auto; max-height: 75vh; object-fit: contain; display: block; }
 .door-stale { opacity: 0.5; }
 </style>

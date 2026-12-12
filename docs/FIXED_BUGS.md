@@ -3,6 +3,14 @@
 One entry per bug fixed in kashi, newest first: what went wrong, why, and
 what changed. Add an entry in the same commit as the fix.
 
+## 2026-12-12: Door camera flipped to "No picture yet" between frames
+
+**Symptom:** At Centro the Door camera showed the shop, then kept switching to a dimmed picture with the red "No picture yet. Is the till at this branch on...?", even though the till was sending. The camera's landscape picture also sat small in a tall portrait box.
+
+**Cause:** The shop's uplink brings about one frame a second, with gaps of several seconds. kashi stopped serving a frame once it was 3 s old (202), and the page treated any wait after its first 15 s as "no picture", whatever it had already shown. The box had a fixed 9:16 shape.
+
+**Fix:** kashi serves the newest frame for 20 s (`doorCameraServe`, `api/door_camera.go`); the page counts only new frames (by `X-Frame-At`), says Live for 5 s after one and then "Paused", never the red message once a frame came (`ui/src/utils/doorCamera.js`); the box takes the picture's own shape (`ui/src/pages/door-camera.vue`). Tests: `TestDoorCameraOverHTTP`, `ui/src/utils/doorCamera.test.js`, `ui/src/pages/door-camera.test.js`.
+
 ## 2026-12-11: Access log said the panel password was missing when it was saved
 
 **Symptom:** with the panel password saved on the Centro till, the empty Access

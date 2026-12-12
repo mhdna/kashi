@@ -1,24 +1,25 @@
 // The Door camera page's status line, from what GET /door_camera last
 // answered (api/door_camera.go). The till relays the Akuvox's stream only
-// while someone watches, so the first frame takes a few seconds.
+// while someone watches, so the first frame takes a few seconds, and a
+// shop's uplink brings about a frame a second, sometimes with gaps.
 
 // How long to wait for the first frame before saying the till may be off.
 export const DOOR_CAMERA_PATIENCE_MS = 15_000
-// A live picture older than this is shown as paused.
-export const DOOR_CAMERA_STALE_MS = 4000
+// Without a new frame for this long, the picture is shown as paused.
+export const DOOR_CAMERA_STALE_MS = 5000
 
 // doorCameraStatus returns { tone: 'ok' | 'muted' | 'error', key, params }.
-// last: { kind: 'frame', at } or { kind: 'waiting', error }, or null before
-// the first answer; startedAt and now are milliseconds.
-export function doorCameraStatus (last, startedAt, now, lastFrameAt = 0) {
-  if (last?.kind === 'frame') {
-    return { tone: 'ok', key: 'Live', params: {} }
-  }
+// last: { kind: 'frame' } or { kind: 'waiting', error }, or null before the
+// first answer; lastNewFrameAt: when a new frame last arrived (0 = never);
+// startedAt and now are milliseconds.
+export function doorCameraStatus (last, startedAt, now, lastNewFrameAt = 0) {
   if (last?.error) {
     return { tone: 'error', key: 'The till could not show the camera: {error}', params: { error: last.error } }
   }
-  if (lastFrameAt && now - lastFrameAt > DOOR_CAMERA_STALE_MS) {
-    return { tone: 'muted', key: 'Paused, waiting for the till', params: {} }
+  if (lastNewFrameAt) {
+    return now - lastNewFrameAt > DOOR_CAMERA_STALE_MS
+      ? { tone: 'muted', key: 'Paused, waiting for the till', params: {} }
+      : { tone: 'ok', key: 'Live', params: {} }
   }
   if (now - startedAt < DOOR_CAMERA_PATIENCE_MS) {
     return { tone: 'muted', key: 'Starting the camera through the till', params: {} }

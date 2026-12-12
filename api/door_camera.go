@@ -21,7 +21,8 @@ import (
 
 const (
 	doorCameraWatch    = 15 * time.Second // a viewer counts as watching this long after its last GET
-	doorCameraFresh    = 3 * time.Second  // a frame older than this means the till isn't sending
+	doorCameraFresh    = 3 * time.Second  // a frame older than this: ask the tills (again) to send
+	doorCameraServe    = 20 * time.Second // frames are served this long: a shop uplink sends ~1 a second, with gaps
 	doorCameraAskEvery = 5 * time.Second  // how often the tills are asked to start
 	doorCameraMaxFrame = 2 << 20
 )
@@ -113,7 +114,7 @@ func (server *Server) getDoorCamera(ctx *gin.Context) {
 	}
 	frame, at, errText := server.doorCameras.watch(req.BranchID)
 	ctx.Header("Cache-Control", "no-store")
-	if frame == nil || server.doorCameras.now().Sub(at) > doorCameraFresh {
+	if frame == nil || server.doorCameras.now().Sub(at) > doorCameraServe {
 		ctx.JSON(http.StatusAccepted, gin.H{"waiting": true, "error": errText})
 		return
 	}
