@@ -15,12 +15,25 @@ import (
 
 const countAttendanceAccessLog = `-- name: CountAttendanceAccessLog :one
 SELECT COUNT(*)::bigint AS all_entries,
-       COUNT(*) FILTER (WHERE device_user_id <> '')::bigint AS staff,
-       COUNT(*) FILTER (WHERE device_user_id = '')::bigint AS visitors,
-       COUNT(*) FILTER (WHERE status <> 0)::bigint AS refused
-FROM attendance_access_log
-WHERE branch_id = $1
+       COUNT(*) FILTER (WHERE l.device_user_id <> '')::bigint AS staff,
+       COUNT(*) FILTER (WHERE l.device_user_id = '')::bigint AS visitors,
+       COUNT(*) FILTER (WHERE l.status <> 0)::bigint AS refused
+FROM attendance_access_log l
+LEFT JOIN salespersons s ON s.id = l.salesperson_id
+WHERE l.branch_id = $1
+  AND ($2::date IS NULL OR l.day >= $2::date)
+  AND ($3::date IS NULL OR l.day <= $3::date)
+  AND ($4::text = ''
+       OR l.name ILIKE '%' || $4::text || '%'
+       OR s.name ILIKE '%' || $4::text || '%')
 `
+
+type CountAttendanceAccessLogParams struct {
+	BranchID int64        `json:"branch_id"`
+	FromDay  sql.NullTime `json:"from_day"`
+	ToDay    sql.NullTime `json:"to_day"`
+	Search   string       `json:"search"`
+}
 
 type CountAttendanceAccessLogRow struct {
 	AllEntries int64 `json:"all_entries"`
@@ -29,9 +42,15 @@ type CountAttendanceAccessLogRow struct {
 	Refused    int64 `json:"refused"`
 }
 
-// The page's filter counts over one branch's whole log.
-func (q *Queries) CountAttendanceAccessLog(ctx context.Context, branchID int64) (CountAttendanceAccessLogRow, error) {
-	row := q.db.QueryRowContext(ctx, countAttendanceAccessLog, branchID)
+// The page's filter counts over one branch's log, within the same day range
+// and name search as ListAttendanceAccessLogPage.
+func (q *Queries) CountAttendanceAccessLog(ctx context.Context, arg CountAttendanceAccessLogParams) (CountAttendanceAccessLogRow, error) {
+	row := q.db.QueryRowContext(ctx, countAttendanceAccessLog,
+		arg.BranchID,
+		arg.FromDay,
+		arg.ToDay,
+		arg.Search,
+	)
 	var i CountAttendanceAccessLogRow
 	err := row.Scan(
 		&i.AllEntries,
@@ -290,8 +309,13 @@ WHERE l.branch_id = $1
        OR ($4::text = 'staff' AND l.device_user_id <> '')
        OR ($4::text = 'visitors' AND l.device_user_id = '')
        OR ($4::text = 'refused' AND l.status <> 0))
+  AND ($5::date IS NULL OR l.day >= $5::date)
+  AND ($6::date IS NULL OR l.day <= $6::date)
+  AND ($7::text = ''
+       OR l.name ILIKE '%' || $7::text || '%'
+       OR s.name ILIKE '%' || $7::text || '%')
 ORDER BY l.day DESC, l.device_entry_id DESC
-LIMIT $5
+LIMIT $8
 `
 
 type ListAttendanceAccessLogPageParams struct {
@@ -299,6 +323,9 @@ type ListAttendanceAccessLogPageParams struct {
 	BeforeDay   sql.NullTime `json:"before_day"`
 	BeforeEntry int64        `json:"before_entry"`
 	Filter      string       `json:"filter"`
+	FromDay     sql.NullTime `json:"from_day"`
+	ToDay       sql.NullTime `json:"to_day"`
+	Search      string       `json:"search"`
 	PageSize    int32        `json:"page_size"`
 }
 
@@ -321,13 +348,17 @@ type ListAttendanceAccessLogPageRow struct {
 
 // One branch's whole log, newest first, a page at a time: the entries before
 // the (day, device_entry_id) cursor, or from the newest when it is null,
-// that match the page's filter (all, staff, visitors, refused).
+// that match the page's filter (all, staff, visitors, refused), the day
+// range (either end may be null) and the name search (” for none).
 func (q *Queries) ListAttendanceAccessLogPage(ctx context.Context, arg ListAttendanceAccessLogPageParams) ([]ListAttendanceAccessLogPageRow, error) {
 	rows, err := q.db.QueryContext(ctx, listAttendanceAccessLogPage,
 		arg.BranchID,
 		arg.BeforeDay,
 		arg.BeforeEntry,
 		arg.Filter,
+		arg.FromDay,
+		arg.ToDay,
+		arg.Search,
 		arg.PageSize,
 	)
 	if err != nil {

@@ -47,7 +47,8 @@ WHERE id = ANY(sqlc.arg(ids)::bigint[]);
 -- name: ListAttendanceAccessLogPage :many
 -- One branch's whole log, newest first, a page at a time: the entries before
 -- the (day, device_entry_id) cursor, or from the newest when it is null,
--- that match the page's filter (all, staff, visitors, refused).
+-- that match the page's filter (all, staff, visitors, refused), the day
+-- range (either end may be null) and the name search ('' for none).
 SELECT l.id, l.branch_id, l.device_entry_id, l.device_user_id, l.name,
        l.salesperson_id, COALESCE(s.name, '')::text AS salesperson_name,
        l.method, l.door, l.status, l.happened_at, l.day,
@@ -61,14 +62,26 @@ WHERE l.branch_id = sqlc.arg(branch_id)
        OR (sqlc.arg(filter)::text = 'staff' AND l.device_user_id <> '')
        OR (sqlc.arg(filter)::text = 'visitors' AND l.device_user_id = '')
        OR (sqlc.arg(filter)::text = 'refused' AND l.status <> 0))
+  AND (sqlc.narg(from_day)::date IS NULL OR l.day >= sqlc.narg(from_day)::date)
+  AND (sqlc.narg(to_day)::date IS NULL OR l.day <= sqlc.narg(to_day)::date)
+  AND (sqlc.arg(search)::text = ''
+       OR l.name ILIKE '%' || sqlc.arg(search)::text || '%'
+       OR s.name ILIKE '%' || sqlc.arg(search)::text || '%')
 ORDER BY l.day DESC, l.device_entry_id DESC
 LIMIT sqlc.arg(page_size);
 
 -- name: CountAttendanceAccessLog :one
--- The page's filter counts over one branch's whole log.
+-- The page's filter counts over one branch's log, within the same day range
+-- and name search as ListAttendanceAccessLogPage.
 SELECT COUNT(*)::bigint AS all_entries,
-       COUNT(*) FILTER (WHERE device_user_id <> '')::bigint AS staff,
-       COUNT(*) FILTER (WHERE device_user_id = '')::bigint AS visitors,
-       COUNT(*) FILTER (WHERE status <> 0)::bigint AS refused
-FROM attendance_access_log
-WHERE branch_id = $1;
+       COUNT(*) FILTER (WHERE l.device_user_id <> '')::bigint AS staff,
+       COUNT(*) FILTER (WHERE l.device_user_id = '')::bigint AS visitors,
+       COUNT(*) FILTER (WHERE l.status <> 0)::bigint AS refused
+FROM attendance_access_log l
+LEFT JOIN salespersons s ON s.id = l.salesperson_id
+WHERE l.branch_id = sqlc.arg(branch_id)
+  AND (sqlc.narg(from_day)::date IS NULL OR l.day >= sqlc.narg(from_day)::date)
+  AND (sqlc.narg(to_day)::date IS NULL OR l.day <= sqlc.narg(to_day)::date)
+  AND (sqlc.arg(search)::text = ''
+       OR l.name ILIKE '%' || sqlc.arg(search)::text || '%'
+       OR s.name ILIKE '%' || sqlc.arg(search)::text || '%');

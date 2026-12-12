@@ -312,7 +312,24 @@ type listAccessLogRequest struct {
 	BeforeEntry int64  `form:"before_entry"`
 	Filter      string `form:"filter"`
 	PageSize    int32  `form:"page_size"`
+	// Only days from..to (either may be empty), and only names containing Q.
+	FromDay string `form:"from_day"`
+	ToDay   string `form:"to_day"`
+	Q       string `form:"q"`
 }
+
+// optionalDay parses a YYYY-MM-DD query value; empty is no bound.
+func optionalDay(name, value string) (sql.NullTime, error) {
+	if value == "" {
+		return sql.NullTime{}, nil
+	}
+	day, err := time.Parse(accessLogDayLayout, value)
+	if err != nil {
+		return sql.NullTime{}, fmt.Errorf("%s %q is not YYYY-MM-DD", name, value)
+	}
+	return sql.NullTime{Time: day, Valid: true}, nil
+}
+
 
 const (
 	accessLogDefaultPage = 60
@@ -378,14 +395,30 @@ func (server *Server) listAccessLogPage(ctx *gin.Context, req listAccessLogReque
 	if size > accessLogMaxPage {
 		size = accessLogMaxPage
 	}
-	params := db.ListAttendanceAccessLogPageParams{BranchID: req.BranchID, Filter: filter, PageSize: size + 1}
-	if req.BeforeDay != "" {
-		before, err := time.Parse(accessLogDayLayout, req.BeforeDay)
-		if err != nil {
-			server.writeError(ctx, http.StatusBadRequest, fmt.Errorf("before_day %q is not YYYY-MM-DD", req.BeforeDay))
-			return
-		}
-		params.BeforeDay = sql.NullTime{Time: before, Valid: true}
+	before, err := optionalDay("before_day", req.BeforeDay)
+	if err != nil {
+		server.writeError(ctx, http.StatusBadRequest, err)
+		return
+	}
+	from, err := optionalDay("from_day", req.FromDay)
+	if err != nil {
+		server.writeError(ctx, http.StatusBadRequest, err)
+		return
+	}
+	to, err := optionalDay("to_day", req.ToDay)
+	if err != nil {
+		server.writeError(ctx, http.StatusBadRequest, err)
+		return
+	}
+	if from.Valid && to.Valid && to.Time.Before(from.Time) {
+		from, to = to, from
+	}
+	search := likeEscaper.Replace(strings.TrimSpace(req.Q))
+	params := db.ListAttendanceAccessLogPageParams{
+		BranchID: req.BranchID, Filter: filter, PageSize: size + 1,
+		BeforeDay: before, FromDay: from, ToDay: to, Search: search,
+	}
+	if before.Valid {
 		params.BeforeEntry = req.BeforeEntry
 	}
 	rows, err := server.store.ListAttendanceAccessLogPage(ctx, params)
@@ -403,7 +436,9 @@ func (server *Server) listAccessLogPage(ctx *gin.Context, req listAccessLogReque
 	if rows == nil {
 		rows = []db.ListAttendanceAccessLogPageRow{}
 	}
-	counts, err := server.store.CountAttendanceAccessLog(ctx, req.BranchID)
+	counts, err := server.store.CountAttendanceAccessLog(ctx, db.CountAttendanceAccessLogParams{
+		BranchID: req.BranchID, FromDay: from, ToDay: to, Search: search,
+	})
 	if err != nil {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return

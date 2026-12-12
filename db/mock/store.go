@@ -1048,7 +1048,7 @@ func (mr *MockStoreMockRecorder) CountAssets(arg0, arg1 interface{}) *gomock.Cal
 }
 
 // CountAttendanceAccessLog mocks base method.
-func (m *MockStore) CountAttendanceAccessLog(arg0 context.Context, arg1 int64) (db.CountAttendanceAccessLogRow, error) {
+func (m *MockStore) CountAttendanceAccessLog(arg0 context.Context, arg1 db.CountAttendanceAccessLogParams) (db.CountAttendanceAccessLogRow, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "CountAttendanceAccessLog", arg0, arg1)
 	ret0, _ := ret[0].(db.CountAttendanceAccessLogRow)

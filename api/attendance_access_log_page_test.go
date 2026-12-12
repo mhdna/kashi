@@ -257,3 +257,73 @@ func TestAccessLogFeedFixture(t *testing.T) {
 	path := filepath.Join("..", "ui", "src", "utils", "testdata", "access_log_pages.json")
 	require.NoError(t, os.WriteFile(path, append(data, '\n'), 0o644))
 }
+
+// A day range and a name search narrow both the entries and the counts.
+func TestAccessLogFeedDayRangeAndSearch(t *testing.T) {
+	rig := newAccessLogRig(t)
+	rig.staff(rig.a, "Roula Khalefe", "9")
+	d := func(n int) time.Time { return accessLogDay.AddDate(0, 0, n) }
+	rig.sendOK(rig.a,
+		punchEntry(1, "9", "R. K.", 0, d(-10)),
+		punchEntry(2, "-", "Visitor", 1, d(-5)),
+		punchEntry(3, "9", "R. K.", 0, d(-5)),
+		punchEntry(4, "77", "Hawraa 50%_off", 0, d(-1)),
+		punchEntry(5, "-", "Visitor", 1, d(0)),
+	)
+	ids := func(q url.Values) ([]int64, map[string]int64) {
+		ans := rig.page(rig.a.Branch.ID, q)
+		out := []int64{}
+		for _, e := range ans.Entries {
+			out = append(out, e.DeviceEntryID)
+		}
+		return out, ans.Counts
+	}
+
+	got, counts := ids(url.Values{"from_day": {"2026-12-05"}, "to_day": {"2026-12-09"}})
+	require.Equal(t, []int64{4, 3, 2}, got, "both ends included")
+	require.Equal(t, map[string]int64{"all": 3, "staff": 2, "visitors": 1, "refused": 1}, counts)
+	got, _ = ids(url.Values{"from_day": {"2026-12-09"}, "to_day": {"2026-12-05"}})
+	require.Equal(t, []int64{4, 3, 2}, got, "a reversed range is swapped")
+	got, _ = ids(url.Values{"from_day": {"2026-12-09"}})
+	require.Equal(t, []int64{5, 4}, got, "from only")
+	got, _ = ids(url.Values{"to_day": {"2026-11-30"}})
+	require.Equal(t, []int64{1}, got, "to only")
+	got, _ = ids(url.Values{"from_day": {"2026-12-10"}, "to_day": {"2026-12-10"}})
+	require.Equal(t, []int64{5}, got, "one day")
+	got, _ = ids(url.Values{"from_day": {"2026-12-05"}, "to_day": {"2026-12-05"}, "filter": {"refused"}})
+	require.Equal(t, []int64{2}, got)
+
+	got, counts = ids(url.Values{"q": {"roula"}})
+	require.Equal(t, []int64{3, 1}, got, "kashi's name, any case")
+	require.Equal(t, int64(2), counts["all"])
+	got, _ = ids(url.Values{"q": {"  r. k. "}})
+	require.Equal(t, []int64{3, 1}, got, "the machine's spelling, trimmed")
+	got, _ = ids(url.Values{"q": {"%"}})
+	require.Equal(t, []int64{4}, got, "% is a letter, not a wildcard")
+	got, _ = ids(url.Values{"q": {"_"}})
+	require.Equal(t, []int64{4}, got)
+	got, counts = ids(url.Values{"q": {"nobody"}})
+	require.Empty(t, got)
+	require.Equal(t, int64(0), counts["all"])
+
+	// Paging within a range still ends inside it.
+	q := url.Values{"from_day": {"2026-12-05"}, "page_size": {"1"}}
+	var all []int64
+	for {
+		ans := rig.page(rig.a.Branch.ID, q)
+		for _, e := range ans.Entries {
+			all = append(all, e.DeviceEntryID)
+		}
+		if ans.Next == nil {
+			break
+		}
+		q.Set("before_day", ans.Next.Day)
+		q.Set("before_entry", fmt.Sprint(ans.Next.Entry))
+	}
+	require.Equal(t, []int64{5, 4, 3, 2}, all)
+
+	for _, bad := range []url.Values{{"from_day": {"x"}}, {"to_day": {"12/10/2026"}}} {
+		code, _ := rig.pageRaw(rig.a.Branch.ID, bad)
+		require.Equal(t, http.StatusBadRequest, code)
+	}
+}
