@@ -293,17 +293,18 @@ RETURNING *;
 INSERT INTO salesperson_photos (salesperson_id, content_type, data, source, updated_at)
 VALUES ($1, $2, $3, 'upload', now())
 ON CONFLICT (salesperson_id) DO UPDATE
-SET content_type = excluded.content_type, data = excluded.data, source = 'upload', updated_at = now();
+SET content_type = excluded.content_type, data = excluded.data, source = 'upload', chosen = false, updated_at = now();
 
 -- name: SetPunchSalespersonPhoto :execrows
 -- A punch snapshot as the photo: only for someone with no photo, or a punch
--- photo older than sqlc.arg(refresh_before). Never over an upload. 0 rows =
--- nothing changed.
+-- photo older than sqlc.arg(refresh_before). Never over an upload or a
+-- chosen punch photo. 0 rows = nothing changed.
 INSERT INTO salesperson_photos (salesperson_id, content_type, data, source, updated_at)
 VALUES (sqlc.arg(salesperson_id), sqlc.arg(content_type), sqlc.arg(data), 'punch', now())
 ON CONFLICT (salesperson_id) DO UPDATE
 SET content_type = excluded.content_type, data = excluded.data, source = 'punch', updated_at = now()
-WHERE salesperson_photos.source = 'punch' AND salesperson_photos.updated_at < sqlc.arg(refresh_before);
+WHERE salesperson_photos.source = 'punch' AND NOT salesperson_photos.chosen
+  AND salesperson_photos.updated_at < sqlc.arg(refresh_before);
 
 -- name: GetSalespersonPhoto :one
 SELECT * FROM salesperson_photos
