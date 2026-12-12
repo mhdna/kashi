@@ -2004,8 +2004,8 @@ type Querier interface {
 	SetProductSource(ctx context.Context, arg SetProductSourceParams) error
 	SetProductVariantActive(ctx context.Context, arg SetProductVariantActiveParams) error
 	// A punch snapshot as the photo: only for someone with no photo, or a punch
-	// photo older than sqlc.arg(refresh_before). Never over an upload. 0 rows =
-	// nothing changed.
+	// photo older than sqlc.arg(refresh_before). Never over an upload or a
+	// chosen punch photo. 0 rows = nothing changed.
 	SetPunchSalespersonPhoto(ctx context.Context, arg SetPunchSalespersonPhotoParams) (int64, error)
 	SetPurchaseStatus(ctx context.Context, arg SetPurchaseStatusParams) (Purchase, error)
 	SetPurchaseTotals(ctx context.Context, arg SetPurchaseTotalsParams) error

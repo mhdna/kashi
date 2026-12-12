@@ -369,7 +369,7 @@ func (q *Queries) GetSalespersonByAttendanceID(ctx context.Context, arg GetSales
 }
 
 const getSalespersonPhoto = `-- name: GetSalespersonPhoto :one
-SELECT salesperson_id, content_type, data, updated_at, source FROM salesperson_photos
+SELECT salesperson_id, content_type, data, updated_at, source, chosen FROM salesperson_photos
 WHERE salesperson_id = $1
 `
 
@@ -382,6 +382,7 @@ func (q *Queries) GetSalespersonPhoto(ctx context.Context, salespersonID int64) 
 		&i.Data,
 		&i.UpdatedAt,
 		&i.Source,
+		&i.Chosen,
 	)
 	return i, err
 }
@@ -932,7 +933,8 @@ INSERT INTO salesperson_photos (salesperson_id, content_type, data, source, upda
 VALUES ($1, $2, $3, 'punch', now())
 ON CONFLICT (salesperson_id) DO UPDATE
 SET content_type = excluded.content_type, data = excluded.data, source = 'punch', updated_at = now()
-WHERE salesperson_photos.source = 'punch' AND salesperson_photos.updated_at < $4
+WHERE salesperson_photos.source = 'punch' AND NOT salesperson_photos.chosen
+  AND salesperson_photos.updated_at < $4
 `
 
 type SetPunchSalespersonPhotoParams struct {
@@ -943,8 +945,8 @@ type SetPunchSalespersonPhotoParams struct {
 }
 
 // A punch snapshot as the photo: only for someone with no photo, or a punch
-// photo older than sqlc.arg(refresh_before). Never over an upload. 0 rows =
-// nothing changed.
+// photo older than sqlc.arg(refresh_before). Never over an upload or a
+// chosen punch photo. 0 rows = nothing changed.
 func (q *Queries) SetPunchSalespersonPhoto(ctx context.Context, arg SetPunchSalespersonPhotoParams) (int64, error) {
 	result, err := q.db.ExecContext(ctx, setPunchSalespersonPhoto,
 		arg.SalespersonID,
@@ -1329,7 +1331,7 @@ const upsertSalespersonPhoto = `-- name: UpsertSalespersonPhoto :exec
 INSERT INTO salesperson_photos (salesperson_id, content_type, data, source, updated_at)
 VALUES ($1, $2, $3, 'upload', now())
 ON CONFLICT (salesperson_id) DO UPDATE
-SET content_type = excluded.content_type, data = excluded.data, source = 'upload', updated_at = now()
+SET content_type = excluded.content_type, data = excluded.data, source = 'upload', chosen = false, updated_at = now()
 `
 
 type UpsertSalespersonPhotoParams struct {

@@ -1918,6 +1918,7 @@ type SalespersonPhoto struct {
 	Data          []byte    `json:"data"`
 	UpdatedAt     time.Time `json:"updated_at"`
 	Source        string    `json:"source"`
+	Chosen        bool      `json:"chosen"`
 }
 
 type SecurityAlert struct {
