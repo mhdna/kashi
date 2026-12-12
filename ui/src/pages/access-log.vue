@@ -92,52 +92,51 @@
         </template>
         <template v-else>{{ t('No entries match this filter.') }}</template>
       </div>
-      <v-table v-else density="comfortable">
-        <thead>
-          <tr>
-            <th class="access-picture-col">{{ t('Picture') }}</th>
-            <th>{{ t('Time') }}</th>
-            <th>{{ t('Who came') }}</th>
-            <th>{{ t('How') }}</th>
-            <th>{{ t('Result') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="row in rows" :key="row.id" data-test="row">
-            <td class="access-picture-col py-1">
-              <button
-                v-if="row.picture"
-                :aria-label="t('Open the picture')"
-                class="access-thumb"
-                data-test="thumb"
-                type="button"
-                @click="openPicture(row)"
-              >
-                <img v-if="thumbs[row.id]" alt="" :src="thumbs[row.id]">
-              </button>
-              <span v-else class="text-caption text-medium-emphasis">
-                {{ row.pictureWaiting ? t('Coming') : t('No picture') }}
-              </span>
-            </td>
-            <td class="text-no-wrap" data-test="time">{{ row.time }}</td>
-            <td data-test="who">
-              <template v-if="row.staff">
-                <div>{{ row.name }}</div>
-                <div v-if="!row.linked" class="text-caption text-medium-emphasis">
-                  {{ t('Machine ID {id}, nobody in kashi has it', { id: row.userId }) }}
-                </div>
-              </template>
-              <span v-else class="text-medium-emphasis">{{ t('Visitor') }}</span>
-            </td>
-            <td class="text-no-wrap" data-test="how">
-              {{ row.method ? t(row.method) : t('Type {n}', { n: row.methodCode }) }}<template v-if="row.door">, {{ t('door {door}', { door: row.door }) }}</template>
-            </td>
-            <td :class="row.refused ? 'text-error' : ''" data-test="result">
-              {{ row.refused ? t('Refused') : t('Let in') }}
-            </td>
-          </tr>
-        </tbody>
-      </v-table>
+      <div v-else class="access-grid pa-4" data-test="grid">
+        <div
+          v-for="row in rows"
+          :key="row.id"
+          :class="['access-card', { 'access-card--refused': row.refused }]"
+          data-test="row"
+        >
+          <button
+            v-if="row.picture"
+            :aria-label="t('Open the picture')"
+            class="access-thumb"
+            data-test="thumb"
+            type="button"
+            @click="openPicture(row)"
+          >
+            <img v-if="thumbs[row.id]" alt="" :src="thumbs[row.id]">
+          </button>
+          <div v-else class="access-thumb access-thumb--empty text-caption text-medium-emphasis">
+            {{ row.pictureWaiting ? t('Coming') : t('No picture') }}
+          </div>
+          <div class="access-info">
+            <div class="d-flex align-baseline ga-2">
+              <div class="access-who" data-test="who">
+                <template v-if="row.staff">
+                  <div class="text-truncate font-weight-medium">{{ row.name }}</div>
+                  <div v-if="!row.linked" class="text-caption text-medium-emphasis">
+                    {{ t('Machine ID {id}, nobody in kashi has it', { id: row.userId }) }}
+                  </div>
+                </template>
+                <span v-else class="text-medium-emphasis">{{ t('Visitor') }}</span>
+              </div>
+              <v-spacer />
+              <span class="access-time text-no-wrap" data-test="time">{{ row.time }}</span>
+            </div>
+            <div class="d-flex align-baseline ga-2 text-caption">
+              <span class="text-medium-emphasis text-no-wrap" data-test="how">{{ row.method ? t(row.method) : t('Type {n}', { n: row.methodCode }) }}<template v-if="row.door">, {{ t('door {door}', { door: row.door }) }}</template></span>
+              <v-spacer />
+              <span
+                :class="row.refused ? 'text-error font-weight-medium' : 'text-medium-emphasis'"
+                data-test="result"
+              >{{ row.refused ? t('Refused') : t('Let in') }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </v-card>
 
     <v-dialog v-model="pictureDialog" max-width="720">
@@ -270,19 +269,33 @@
 <style scoped>
 .access-branch { max-width: 220px; }
 .access-day { width: 170px; }
-.access-picture-col { width: 72px; }
+.access-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.access-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-radius: 6px;
+  overflow: hidden;
+}
+.access-card--refused { border-color: rgba(var(--v-theme-error), 0.6); }
 .access-thumb {
   display: block;
-  width: 56px;
-  height: 42px;
+  width: 100%;
+  aspect-ratio: 4 / 3;
   padding: 0;
   border: 0;
-  border-radius: 4px;
-  overflow: hidden;
   background: rgba(var(--v-theme-on-surface), 0.06);
   cursor: zoom-in;
 }
+.access-thumb--empty { display: flex; align-items: center; justify-content: center; cursor: default; }
 .access-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.access-thumb:focus-visible { outline: 2px solid rgb(var(--v-theme-primary)); outline-offset: 2px; }
+.access-thumb:focus-visible { outline: 2px solid rgb(var(--v-theme-primary)); outline-offset: -2px; }
+.access-info { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 2px; }
+.access-who { min-width: 0; }
+.access-time { font-variant-numeric: tabular-nums; }
 .access-full { display: block; max-width: 100%; margin: 0 auto; }
 </style>

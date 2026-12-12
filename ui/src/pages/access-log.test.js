@@ -144,4 +144,15 @@ describe('Access log page', () => {
     expect(w.find('[data-test="till-statuses"]').exists()).toBe(false)
     expect(w.findAll('[data-test="row"]').length).toBe(4)
   })
+
+  it('lays entries out as picture cards, refused ones outlined, no table', async () => {
+    const w = await open()
+    expect(w.find('table').exists()).toBe(false)
+    const cards = w.findAll('[data-test="grid"] [data-test="row"]')
+    expect(cards).toHaveLength(4)
+    expect(cards.map(c => c.classes().includes('access-card--refused'))).toEqual([false, false, true, false])
+    expect(cards[2].find('[data-test="thumb"] img').attributes('src')).toBe('blob:picture')
+    expect(cards[0].find('[data-test="thumb"]').exists()).toBe(false)
+    expect(cards[0].text()).toContain('Coming')
+  })
 })
