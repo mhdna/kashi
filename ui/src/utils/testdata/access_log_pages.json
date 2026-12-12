@@ -1,0 +1,147 @@
+[
+  {
+    "counts": {
+      "all": 4,
+      "refused": 2,
+      "staff": 2,
+      "visitors": 2
+    },
+    "entries": [
+      {
+        "branch_id": 3,
+        "day": "2026-12-10T00:00:00Z",
+        "device_entry_id": 13,
+        "device_user_id": "",
+        "door": "",
+        "happened_at": {
+          "Time": "2026-12-10T18:01:38+02:00",
+          "Valid": true
+        },
+        "has_picture": true,
+        "id": 13,
+        "method": 4,
+        "name": "Visitor",
+        "picture_ready": true,
+        "salesperson_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "salesperson_name": "",
+        "status": 1
+      },
+      {
+        "branch_id": 3,
+        "day": "2026-12-10T00:00:00Z",
+        "device_entry_id": 12,
+        "device_user_id": "9",
+        "door": "A",
+        "happened_at": {
+          "Time": "2026-12-10T18:00:38+02:00",
+          "Valid": true
+        },
+        "has_picture": true,
+        "id": 12,
+        "method": 4,
+        "name": "Mahdi A.",
+        "picture_ready": false,
+        "salesperson_id": {
+          "Int64": 41,
+          "Valid": true
+        },
+        "salesperson_name": "Mahdi Abbas",
+        "status": 0
+      },
+      {
+        "branch_id": 3,
+        "day": "2026-12-09T00:00:00Z",
+        "device_entry_id": 11,
+        "device_user_id": "",
+        "door": "",
+        "happened_at": {
+          "Time": "2026-12-09T19:00:38+02:00",
+          "Valid": true
+        },
+        "has_picture": true,
+        "id": 11,
+        "method": 4,
+        "name": "Visitor",
+        "picture_ready": false,
+        "salesperson_id": {
+          "Int64": 0,
+          "Valid": false
+        },
+        "salesperson_name": "",
+        "status": 1
+      }
+    ],
+    "next": {
+      "day": "2026-12-09",
+      "entry": 11
+    },
+    "tills": [
+      {
+        "code": "CT",
+        "reported_at": "2026-12-10T16:05:00Z",
+        "status": {
+          "enabled": true,
+          "last_entry_id": 13,
+          "last_read_at": "2026-12-10T18:05:00+02:00",
+          "panel_password_set": true,
+          "pictures_waiting": 0,
+          "read_error": "",
+          "send_error": "",
+          "waiting": 0
+        }
+      }
+    ]
+  },
+  {
+    "counts": {
+      "all": 4,
+      "refused": 2,
+      "staff": 2,
+      "visitors": 2
+    },
+    "entries": [
+      {
+        "branch_id": 3,
+        "day": "2026-12-09T00:00:00Z",
+        "device_entry_id": 10,
+        "device_user_id": "9",
+        "door": "A",
+        "happened_at": {
+          "Time": "2026-12-09T18:00:38+02:00",
+          "Valid": true
+        },
+        "has_picture": true,
+        "id": 10,
+        "method": 4,
+        "name": "Mahdi A.",
+        "picture_ready": false,
+        "salesperson_id": {
+          "Int64": 41,
+          "Valid": true
+        },
+        "salesperson_name": "Mahdi Abbas",
+        "status": 0
+      }
+    ],
+    "next": null,
+    "tills": [
+      {
+        "code": "CT",
+        "reported_at": "2026-12-10T16:05:00Z",
+        "status": {
+          "enabled": true,
+          "last_entry_id": 13,
+          "last_read_at": "2026-12-10T18:05:00+02:00",
+          "panel_password_set": true,
+          "pictures_waiting": 0,
+          "read_error": "",
+          "send_error": "",
+          "waiting": 0
+        }
+      }
+    ]
+  }
+]

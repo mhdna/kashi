@@ -170,6 +170,9 @@ type Querier interface {
 	// The home page's "today" count next to the IT Management feed.
 	CountAdminActivitiesSince(ctx context.Context, since time.Time) (int64, error)
 	CountAssets(ctx context.Context, arg CountAssetsParams) (int64, error)
+	// The page's filter counts over one branch's log, within the same day range
+	// and name search as ListAttendanceAccessLogPage.
+	CountAttendanceAccessLog(ctx context.Context, arg CountAttendanceAccessLogParams) (CountAttendanceAccessLogRow, error)
 	CountAttributeValues(ctx context.Context, arg CountAttributeValuesParams) (int64, error)
 	CountAuditLogs(ctx context.Context, arg CountAuditLogsParams) (int64, error)
 	CountBatchesFiltered(ctx context.Context, search string) (int64, error)
@@ -913,6 +916,11 @@ type Querier interface {
 	ListAttendanceAccessLogBefore(ctx context.Context, arg ListAttendanceAccessLogBeforeParams) ([]ListAttendanceAccessLogBeforeRow, error)
 	// Attendance IDs with at least one accepted face punch picture.
 	ListAttendanceAccessLogFacePictureUserIDs(ctx context.Context, branchID int64) ([]string, error)
+	// One branch's whole log, newest first, a page at a time: the entries before
+	// the (day, device_entry_id) cursor, or from the newest when it is null,
+	// that match the page's filter (all, staff, visitors, refused), the day
+	// range (either end may be null) and the name search ('' for none).
+	ListAttendanceAccessLogPage(ctx context.Context, arg ListAttendanceAccessLogPageParams) ([]ListAttendanceAccessLogPageRow, error)
 	ListAttributeValuesPage(ctx context.Context, arg ListAttributeValuesPageParams) ([]ListAttributeValuesPageRow, error)
 	ListAttributes(ctx context.Context) ([]Attribute, error)
 	ListAuditLogs(ctx context.Context, arg ListAuditLogsParams) ([]ListAuditLogsRow, error)

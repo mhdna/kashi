@@ -62,6 +62,8 @@ export function accessRow (entry) {
     method: methodLabel(entry.method),
     methodCode: entry.method,
     door: entry.door ?? '',
+    // The machine's day, YYYY-MM-DD.
+    day: String(entry.day ?? '').slice(0, 10),
     picture: Boolean(entry.picture_ready),
     // The till said a picture is coming but it hasn't arrived yet.
     pictureWaiting: Boolean(entry.has_picture) && !entry.picture_ready,
@@ -136,4 +138,76 @@ export function tillStatus (till) {
 // tillStatuses for every till of the branch, in the order kashi sent them.
 export function tillStatuses (tills) {
   return Array.isArray(tills) ? tills.map(till => tillStatus(till)) : []
+}
+
+// dayTitle names a day heading of the feed: Today, Yesterday, or the date.
+export function dayTitle (day, now = new Date()) {
+  if (!day) {return { key: 'Unknown day', params: {} }}
+  const current = today(now)
+  if (day === current) {return { key: 'Today', params: {} }}
+  if (day === shiftDay(current, -1)) {return { key: 'Yesterday', params: {} }}
+  const [y, m, d] = day.split('-')
+  return { key: '{date}', params: { date: `${d}/${m}/${y}` } }
+}
+
+// groupByDay splits feed rows (already newest first) into one group per day,
+// in order.
+export function groupByDay (rows) {
+  const groups = []
+  for (const row of rows ?? []) {
+    const last = groups.at(-1)
+    if (last && last.day === row.day) {
+      last.rows.push(row)
+    } else {
+      groups.push({ day: row.day, rows: [row] })
+    }
+  }
+  return groups
+}
+
+// appendPage adds a newly loaded page to the feed, skipping any entry
+// already shown (a till sending late never doubles a card).
+export function appendPage (entries, page) {
+  const seen = new Set(entries.map(e => e.id))
+  return [...entries, ...(page ?? []).filter(e => !seen.has(e.id))]
+}
+
+// The day range picks of the page, in menu order. 'custom' uses the typed
+// from/to days.
+export const DAY_RANGES = ['all', 'today', 'yesterday', 'week', 'month', 'thisMonth', 'custom']
+
+// dayRange is the { from, to } (YYYY-MM-DD, '' for open) a pick stands for.
+export function dayRange (pick, now = new Date(), custom = {}) {
+  const current = today(now)
+  switch (pick) {
+    case 'today': { return { from: current, to: current } }
+    case 'yesterday': {
+      const day = shiftDay(current, -1)
+      return { from: day, to: day }
+    }
+    case 'week': { return { from: shiftDay(current, -6), to: current } }
+    case 'month': { return { from: shiftDay(current, -29), to: current } }
+    case 'thisMonth': { return { from: `${current.slice(0, 8)}01`, to: current } }
+    case 'custom': {
+      let from = custom.from || ''
+      let to = custom.to || ''
+      if (from && to && to < from) {[from, to] = [to, from]}
+      return { from, to }
+    }
+    default: { return { from: '', to: '' } }
+  }
+}
+
+// feedQuery is the GET /access_log query for one page of the feed.
+export function feedQuery ({ branchId, filter = 'all', from = '', to = '', search = '', next = null, pageSize = 60 }) {
+  const q = new URLSearchParams({ branch_id: String(branchId), filter, page_size: String(pageSize) })
+  if (from) {q.set('from_day', from)}
+  if (to) {q.set('to_day', to)}
+  const term = search.trim()
+  if (term) {q.set('q', term)}
+  if (next) {
+    q.set('before_day', next.day)
+    q.set('before_entry', String(next.entry))
+  }
+  return q.toString()
 }
