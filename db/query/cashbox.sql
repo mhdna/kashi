@@ -323,3 +323,26 @@ photo_source = $3,
 updated_at = now()
 WHERE id = $1
 RETURNING *;
+
+-- name: UpsertSalespersonViewPhoto :exec
+-- The viewing picture (avatar only, never sent to the attendance machine).
+INSERT INTO salesperson_view_photos (salesperson_id, content_type, data, updated_at)
+VALUES ($1, $2, $3, now())
+ON CONFLICT (salesperson_id) DO UPDATE
+SET content_type = excluded.content_type, data = excluded.data, updated_at = now();
+
+-- name: GetSalespersonViewPhoto :one
+SELECT * FROM salesperson_view_photos
+WHERE salesperson_id = $1;
+
+-- name: DeleteSalespersonViewPhoto :exec
+DELETE FROM salesperson_view_photos
+WHERE salesperson_id = $1;
+
+-- name: SetSalespersonViewPhotoSha :one
+-- updated_at moves so the till pulls the new picture.
+UPDATE salespersons
+SET view_photo_sha = $2,
+updated_at = now()
+WHERE id = $1
+RETURNING *;

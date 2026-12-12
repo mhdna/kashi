@@ -1910,6 +1910,7 @@ type Salesperson struct {
 	IsSalesperson       bool          `json:"is_salesperson"`
 	PhotoSha            string        `json:"photo_sha"`
 	PhotoSource         string        `json:"photo_source"`
+	ViewPhotoSha        string        `json:"view_photo_sha"`
 }
 
 type SalespersonPhoto struct {
@@ -1919,6 +1920,13 @@ type SalespersonPhoto struct {
 	UpdatedAt     time.Time `json:"updated_at"`
 	Source        string    `json:"source"`
 	Chosen        bool      `json:"chosen"`
+}
+
+type SalespersonViewPhoto struct {
+	SalespersonID int64     `json:"salesperson_id"`
+	ContentType   string    `json:"content_type"`
+	Data          []byte    `json:"data"`
+	UpdatedAt     time.Time `json:"updated_at"`
 }
 
 type SecurityAlert struct {

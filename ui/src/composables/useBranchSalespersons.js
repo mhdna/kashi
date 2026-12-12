@@ -94,8 +94,31 @@ export function useBranchSalespersons () {
     return URL.createObjectURL(await res.blob())
   }
 
+  // The viewing picture: the avatar the till's Attendance page shows. Never
+  // sent to the attendance machine (that's the face photo above).
+  async function setBranchSalespersonViewPhoto (id, blob) {
+    const form = new FormData()
+    form.append('photo', blob, 'avatar.jpg')
+    return requestJSON(`${API_BASE}/salespersons/${id}/view_photo`, { method: 'PUT', body: form })
+  }
+
+  async function deleteBranchSalespersonViewPhoto (id) {
+    return requestJSON(`${API_BASE}/salespersons/${id}/view_photo`, { method: 'DELETE' })
+  }
+
+  async function fetchBranchSalespersonViewPhotoUrl (id) {
+    const res = await authFetch(`${API_BASE}/salespersons/${id}/view_photo`, { cache: 'no-cache' })
+    if (!res.ok) {
+      throw new Error('The photo could not be loaded')
+    }
+    return URL.createObjectURL(await res.blob())
+  }
+
   return {
     listBranchSalespersons,
+    setBranchSalespersonViewPhoto,
+    deleteBranchSalespersonViewPhoto,
+    fetchBranchSalespersonViewPhotoUrl,
     setBranchSalespersonPhoto,
     deleteBranchSalespersonPhoto,
     fetchBranchSalespersonPhotoUrl,
