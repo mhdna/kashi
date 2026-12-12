@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { machineStaffIndex, machineStaffLine } from './machineStaff'
+import { machineStaffIndex, machineStaffLine, machineSyncButton } from './machineStaff'
 
 const rama = { attendance_user_id: '210', is_active: true }
 const reg = (code, at, list) => ({ code, reported_settings_at: at, reported_settings: list === undefined ? {} : { attendance_staff: list } })
@@ -38,5 +38,21 @@ describe('machineStaffLine', () => {
     expect(machineStaffLine(null, rama)).toBeNull()
     expect(machineStaffLine(idx([]), { attendance_user_id: '', is_active: true })).toBeNull()
     expect(machineStaffLine(idx([{ attendance_user_id: '210', error: 'x' }]), { ...rama, is_active: false })).toBeNull()
+  })
+})
+
+describe('machineSyncButton', () => {
+  const plan = (toAdd, photos, after = 0) => ({ till: 'CT', to_add: Array.from({ length: toAdd }, (_, i) => ({ user_id: String(i) })), photos: Array.from({ length: photos }, (_, i) => ({ salesperson_id: i })), photos_after_add: after })
+  it('is hidden until a till reports the machine', () => {
+    expect(machineSyncButton(null)).toBeNull()
+    expect(machineSyncButton({ plan: { till: '', to_add: [], photos: [] }, count: 0 })).toBeNull()
+  })
+  it('is dark when there is nothing to do', () => {
+    expect(machineSyncButton({ plan: plan(0, 0), count: 0 })).toEqual({ lit: false, count: 0, key: 'Everyone on the attendance machine is in kashi', params: {} })
+  })
+  it('lights with what it will do (Centro: 34 people, some with door pictures)', () => {
+    expect(machineSyncButton({ plan: plan(34, 1, 5), count: 35 })).toEqual({ lit: true, count: 35, key: '{add} to add (inactive), {photos} photos from the door', params: { add: 34, photos: 6 } })
+    expect(machineSyncButton({ plan: plan(2, 0), count: 2 }).key).toBe('{add} to add (inactive)')
+    expect(machineSyncButton({ plan: plan(0, 3), count: 3 })).toEqual({ lit: true, count: 3, key: '{photos} photos from the door', params: { photos: 3 } })
   })
 })

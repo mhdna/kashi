@@ -608,6 +608,8 @@ func (server *Server) setupRoutes() {
 
 	authRoutes.GET("/branches/:id/salespersons", server.listSalespersons)
 	authRoutes.POST("/branches/:id/salespersons", server.createSalesperson)
+	authRoutes.GET("/branches/:id/machine_staff_sync", server.getMachineStaffSync)
+	authRoutes.POST("/branches/:id/machine_staff_sync", server.runMachineStaffSync)
 	authRoutes.PUT("/salespersons/:id", server.updateSalesperson)
 	authRoutes.PUT("/salespersons/:id/active", server.setSalespersonActive)
 	authRoutes.PUT("/salespersons/:id/color", server.setSalespersonColor)

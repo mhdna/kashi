@@ -608,6 +608,21 @@
         </template>
       </v-card-text>
       <v-card-actions>
+        <div v-if="machineSync" class="d-flex align-center ga-3 ps-2" data-test="machine-sync">
+          <v-btn
+            :color="machineSync.lit ? 'primary' : undefined"
+            data-test="machine-sync-btn"
+            :disabled="!canEdit || !machineSync.lit"
+            :loading="machineSyncRunning"
+            prepend-icon="mdi-account-sync"
+            :variant="machineSync.lit ? 'flat' : 'text'"
+            @click="runMachineSync"
+          >
+            {{ t('Sync from attendance machine') }}
+            <span v-if="machineSync.lit" class="ms-2">{{ machineSync.count }}</span>
+          </v-btn>
+          <span class="text-caption text-medium-emphasis">{{ t(machineSync.key, machineSync.params) }}</span>
+        </div>
         <v-spacer />
         <v-btn :text="t('Close')" @click="salespersonsDialog = false" />
       </v-card-actions>
@@ -713,7 +728,7 @@
   import { useNotify } from '@/composables/useNotify'
   import { usePageAccess } from '@/composables/usePageAccess'
   import { hiddenBranchMessage } from '@/utils/hiddenBranchMessage'
-  import { machineStaffIndex, machineStaffLine } from '@/utils/machineStaff'
+  import { machineStaffIndex, machineStaffLine, machineSyncButton } from '@/utils/machineStaff'
 
   const notify = useNotify()
 
@@ -727,6 +742,8 @@
     setBranchActive,
     setBranchHiddenFromReports,
     listRegisters,
+    getMachineStaffSync,
+    runMachineStaffSync,
     createRegister,
     setRegisterActive,
     setRegisterHiddenFromReports,
@@ -1032,17 +1049,34 @@
   // What the branch's tills last said about each person on the attendance
   // machine; a failed read just leaves the lines out.
   const machineStaff = ref(null)
+  const machineSync = ref(null)
+  const machineSyncRunning = ref(false)
+
+  async function runMachineSync () {
+    machineSyncRunning.value = true
+    try {
+      const done = await runMachineStaffSync(salespersonsBranch.value.id)
+      notify.success(t('Added {added} from the attendance machine (inactive), {photos} photos', { added: done.added, photos: done.photos }))
+      await loadSalespersons()
+    } catch (error) {
+      notify.error(error.message)
+    } finally {
+      machineSyncRunning.value = false
+    }
+  }
 
   async function loadSalespersons () {
     salespersonsLoading.value = true
     try {
       const branchId = salespersonsBranch.value.id
-      const [people, regs] = await Promise.all([
+      const [people, regs, sync] = await Promise.all([
         listBranchSalespersons(branchId),
         listRegisters(branchId).catch(() => []),
+        getMachineStaffSync(branchId).catch(() => null),
       ])
       salespersonsList.value = people
       machineStaff.value = machineStaffIndex(regs)
+      machineSync.value = machineSyncButton(sync)
     } catch (error) {
       notify.error(error.message)
     } finally {
