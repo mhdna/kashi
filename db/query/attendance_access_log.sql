@@ -43,3 +43,21 @@ LIMIT $2;
 -- name: DeleteAttendanceAccessLogEntries :exec
 DELETE FROM attendance_access_log
 WHERE id = ANY(sqlc.arg(ids)::bigint[]);
+
+-- name: LinkAttendanceAccessLogToSalesperson :execrows
+-- Entries read before the person existed in kashi get linked once they do.
+UPDATE attendance_access_log SET salesperson_id = sqlc.arg(salesperson_id)
+WHERE branch_id = sqlc.arg(branch_id) AND device_user_id = sqlc.arg(device_user_id) AND salesperson_id IS NULL;
+
+-- name: LatestAttendanceAccessLogFacePicture :one
+-- The newest accepted face punch with a picture for one attendance ID.
+SELECT * FROM attendance_access_log
+WHERE branch_id = sqlc.arg(branch_id) AND device_user_id = sqlc.arg(device_user_id)
+  AND method = 4 AND status = 0 AND picture_path <> ''
+ORDER BY happened_at DESC NULLS LAST, id DESC
+LIMIT 1;
+
+-- name: ListAttendanceAccessLogFacePictureUserIDs :many
+-- Attendance IDs with at least one accepted face punch picture.
+SELECT DISTINCT device_user_id FROM attendance_access_log
+WHERE branch_id = sqlc.arg(branch_id) AND method = 4 AND status = 0 AND picture_path <> '' AND device_user_id <> '';

@@ -282,6 +282,8 @@ var routeRules = []routeRule{
 	rule("/branch_targets", "branches", "branches", "analytics"),
 	rule("/target_series", "branches", "branches", "analytics"),
 	rule("/branches/:id/salespersons", "branches", "branches", "hr", "analytics", "sales"),
+	// Adds staff enrolled at the attendance machine: a Branches write.
+	rule("/branches/:id/machine_staff_sync", "branches", "branches", "hr"),
 	rule("/salespersons", "branches", "branches", "hr", "analytics", "sales"),
 
 	// Analytics

@@ -70,6 +70,16 @@ export function useBranches () {
     return data?.registers ?? []
   }
 
+  // Staff enrolled at the attendance machine but missing in kashi, and door
+  // pictures for staff without a photo (Staff dialog).
+  async function getMachineStaffSync (branchId) {
+    return requestJSON(`${API_BASE}/branches/${branchId}/machine_staff_sync`)
+  }
+
+  async function runMachineStaffSync (branchId) {
+    return requestJSON(`${API_BASE}/branches/${branchId}/machine_staff_sync`, { method: 'POST' })
+  }
+
   async function listAllRegisters () {
     const data = await requestJSON(`${API_BASE}/branch_registers`)
     return data?.registers ?? []
@@ -136,6 +146,8 @@ export function useBranches () {
     fetchConnectedBranches,
     fetchSyncingBranches,
     listRegisters,
+    getMachineStaffSync,
+    runMachineStaffSync,
     listAllRegisters,
     createRegister,
     updateRegister,

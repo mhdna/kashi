@@ -133,6 +133,64 @@ func (q *Queries) GetAttendanceAccessLogEntryByID(ctx context.Context, id int64)
 	return i, err
 }
 
+const latestAttendanceAccessLogFacePicture = `-- name: LatestAttendanceAccessLogFacePicture :one
+SELECT id, branch_id, register_id, device_entry_id, device_user_id, name, salesperson_id, method, door, status, happened_at, day, has_picture, picture_path, picture_sha, created_at FROM attendance_access_log
+WHERE branch_id = $1 AND device_user_id = $2
+  AND method = 4 AND status = 0 AND picture_path <> ''
+ORDER BY happened_at DESC NULLS LAST, id DESC
+LIMIT 1
+`
+
+type LatestAttendanceAccessLogFacePictureParams struct {
+	BranchID     int64  `json:"branch_id"`
+	DeviceUserID string `json:"device_user_id"`
+}
+
+// The newest accepted face punch with a picture for one attendance ID.
+func (q *Queries) LatestAttendanceAccessLogFacePicture(ctx context.Context, arg LatestAttendanceAccessLogFacePictureParams) (AttendanceAccessLog, error) {
+	row := q.db.QueryRowContext(ctx, latestAttendanceAccessLogFacePicture, arg.BranchID, arg.DeviceUserID)
+	var i AttendanceAccessLog
+	err := row.Scan(
+		&i.ID,
+		&i.BranchID,
+		&i.RegisterID,
+		&i.DeviceEntryID,
+		&i.DeviceUserID,
+		&i.Name,
+		&i.SalespersonID,
+		&i.Method,
+		&i.Door,
+		&i.Status,
+		&i.HappenedAt,
+		&i.Day,
+		&i.HasPicture,
+		&i.PicturePath,
+		&i.PictureSha,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const linkAttendanceAccessLogToSalesperson = `-- name: LinkAttendanceAccessLogToSalesperson :execrows
+UPDATE attendance_access_log SET salesperson_id = $1
+WHERE branch_id = $2 AND device_user_id = $3 AND salesperson_id IS NULL
+`
+
+type LinkAttendanceAccessLogToSalespersonParams struct {
+	SalespersonID sql.NullInt64 `json:"salesperson_id"`
+	BranchID      int64         `json:"branch_id"`
+	DeviceUserID  string        `json:"device_user_id"`
+}
+
+// Entries read before the person existed in kashi get linked once they do.
+func (q *Queries) LinkAttendanceAccessLogToSalesperson(ctx context.Context, arg LinkAttendanceAccessLogToSalespersonParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, linkAttendanceAccessLogToSalesperson, arg.SalespersonID, arg.BranchID, arg.DeviceUserID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const listAttendanceAccessLog = `-- name: ListAttendanceAccessLog :many
 SELECT l.id, l.branch_id, l.device_entry_id, l.device_user_id, l.name,
        l.salesperson_id, COALESCE(s.name, '')::text AS salesperson_name,
@@ -237,6 +295,35 @@ func (q *Queries) ListAttendanceAccessLogBefore(ctx context.Context, arg ListAtt
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listAttendanceAccessLogFacePictureUserIDs = `-- name: ListAttendanceAccessLogFacePictureUserIDs :many
+SELECT DISTINCT device_user_id FROM attendance_access_log
+WHERE branch_id = $1 AND method = 4 AND status = 0 AND picture_path <> '' AND device_user_id <> ''
+`
+
+// Attendance IDs with at least one accepted face punch picture.
+func (q *Queries) ListAttendanceAccessLogFacePictureUserIDs(ctx context.Context, branchID int64) ([]string, error) {
+	rows, err := q.db.QueryContext(ctx, listAttendanceAccessLogFacePictureUserIDs, branchID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var device_user_id string
+		if err := rows.Scan(&device_user_id); err != nil {
+			return nil, err
+		}
+		items = append(items, device_user_id)
 	}
 	if err := rows.Close(); err != nil {
 		return nil, err

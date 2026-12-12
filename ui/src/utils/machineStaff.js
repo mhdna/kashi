@@ -38,3 +38,22 @@ export function machineStaffLine (index, person) {
   }
   return { tone: 'muted', key: 'Being written to the attendance machine', params: {} }
 }
+
+// machineSyncButton is the Staff dialog's "Sync from attendance machine"
+// button for GET /branches/:id/machine_staff_sync. null hides it (no till has
+// reported the machine's users). lit: there is something to do.
+export function machineSyncButton (answer) {
+  const plan = answer?.plan
+  if (!plan || !plan.till) {return null}
+  const add = plan.to_add?.length ?? 0
+  const photos = (plan.photos?.length ?? 0) + (plan.photos_after_add ?? 0)
+  const count = Number(answer.count ?? 0)
+  if (count <= 0) {
+    return { lit: false, count: 0, key: 'Everyone on the attendance machine is in kashi', params: {} }
+  }
+  if (add > 0 && photos > 0) {
+    return { lit: true, count, key: '{add} to add (inactive), {photos} photos from the door', params: { add, photos } }
+  }
+  if (add > 0) {return { lit: true, count, key: '{add} to add (inactive)', params: { add } }}
+  return { lit: true, count, key: '{photos} photos from the door', params: { photos } }
+}

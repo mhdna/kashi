@@ -272,17 +272,18 @@ func (server *Server) putBranchAccessLogPicture(ctx *gin.Context) {
 // person's staff photo when nobody uploaded one (and refreshes such a photo
 // at most weekly). An uploaded photo is never replaced. Failures are only
 // logged: the access log entry itself is stored either way.
-func (server *Server) photoFromPunch(ctx context.Context, entry db.AttendanceAccessLog, data []byte) {
+// It answers whether the photo was set.
+func (server *Server) photoFromPunch(ctx context.Context, entry db.AttendanceAccessLog, data []byte) bool {
 	if entry.Method != accessLogMethodFace || entry.Status != accessLogStatusAccepted || !entry.SalespersonID.Valid {
-		return
+		return false
 	}
 	salesperson, err := server.store.GetSalesperson(ctx, entry.SalespersonID.Int64)
 	if err != nil || !salesperson.BranchID.Valid || salesperson.BranchID.Int64 != entry.BranchID || salesperson.PhotoSource == photoSourceUpload {
-		return
+		return false
 	}
 	contentType, err := checkSalespersonPhoto(data)
 	if err != nil {
-		return
+		return false
 	}
 	stored, err := server.store.SetPunchSalespersonPhoto(ctx, db.SetPunchSalespersonPhotoParams{
 		SalespersonID: salesperson.ID, ContentType: contentType, Data: data,
@@ -290,17 +291,18 @@ func (server *Server) photoFromPunch(ctx context.Context, entry db.AttendanceAcc
 	})
 	if err != nil {
 		log.Printf("access log: photo from punch for salesperson %d: %v", salesperson.ID, err)
-		return
+		return false
 	}
 	if stored == 0 {
-		return
+		return false
 	}
 	updated, err := server.store.SetSalespersonPhotoSha(ctx, db.SetSalespersonPhotoShaParams{ID: salesperson.ID, PhotoSha: photoSha(data), PhotoSource: photoSourcePunch})
 	if err != nil {
 		log.Printf("access log: photo from punch for salesperson %d: %v", salesperson.ID, err)
-		return
+		return false
 	}
 	server.branchHub.notify(updated.BranchID.Int64, branchWSMessage{Type: "salesperson_updated"})
+	return true
 }
 
 type listAccessLogRequest struct {

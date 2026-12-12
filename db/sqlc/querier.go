@@ -876,7 +876,11 @@ type Querier interface {
 	LastWhatsAppPollAt(ctx context.Context, clientPhone string) (time.Time, error)
 	// When this phone was last actually messaged; no rows when never.
 	LastWhatsAppSentAt(ctx context.Context, clientPhone string) (time.Time, error)
+	// The newest accepted face punch with a picture for one attendance ID.
+	LatestAttendanceAccessLogFacePicture(ctx context.Context, arg LatestAttendanceAccessLogFacePictureParams) (AttendanceAccessLog, error)
 	LatestGooglePlaceSnapshot(ctx context.Context, placeID string) (GooglePlaceSnapshot, error)
+	// Entries read before the person existed in kashi get linked once they do.
+	LinkAttendanceAccessLogToSalesperson(ctx context.Context, arg LinkAttendanceAccessLogToSalespersonParams) (int64, error)
 	LinkUnknownItemSession(ctx context.Context, arg LinkUnknownItemSessionParams) error
 	ListActiveBranchRegisterIDs(ctx context.Context, branchID int64) ([]int64, error)
 	ListActiveBranchTargetSeries(ctx context.Context) ([]BranchTargetSeries, error)
@@ -907,6 +911,8 @@ type Querier interface {
 	ListAttendanceAccessLog(ctx context.Context, arg ListAttendanceAccessLogParams) ([]ListAttendanceAccessLogRow, error)
 	// Entries past the keep window, for the daily clean-up.
 	ListAttendanceAccessLogBefore(ctx context.Context, arg ListAttendanceAccessLogBeforeParams) ([]ListAttendanceAccessLogBeforeRow, error)
+	// Attendance IDs with at least one accepted face punch picture.
+	ListAttendanceAccessLogFacePictureUserIDs(ctx context.Context, branchID int64) ([]string, error)
 	ListAttributeValuesPage(ctx context.Context, arg ListAttributeValuesPageParams) ([]ListAttributeValuesPageRow, error)
 	ListAttributes(ctx context.Context) ([]Attribute, error)
 	ListAuditLogs(ctx context.Context, arg ListAuditLogsParams) ([]ListAuditLogsRow, error)

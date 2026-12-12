@@ -7708,6 +7708,21 @@ func (mr *MockStoreMockRecorder) LastWhatsAppSentAt(arg0, arg1 interface{}) *gom
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "LastWhatsAppSentAt", reflect.TypeOf((*MockStore)(nil).LastWhatsAppSentAt), arg0, arg1)
 }
 
+// LatestAttendanceAccessLogFacePicture mocks base method.
+func (m *MockStore) LatestAttendanceAccessLogFacePicture(arg0 context.Context, arg1 db.LatestAttendanceAccessLogFacePictureParams) (db.AttendanceAccessLog, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "LatestAttendanceAccessLogFacePicture", arg0, arg1)
+	ret0, _ := ret[0].(db.AttendanceAccessLog)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// LatestAttendanceAccessLogFacePicture indicates an expected call of LatestAttendanceAccessLogFacePicture.
+func (mr *MockStoreMockRecorder) LatestAttendanceAccessLogFacePicture(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "LatestAttendanceAccessLogFacePicture", reflect.TypeOf((*MockStore)(nil).LatestAttendanceAccessLogFacePicture), arg0, arg1)
+}
+
 // LatestGooglePlaceSnapshot mocks base method.
 func (m *MockStore) LatestGooglePlaceSnapshot(arg0 context.Context, arg1 string) (db.GooglePlaceSnapshot, error) {
 	m.ctrl.T.Helper()
@@ -7721,6 +7736,21 @@ func (m *MockStore) LatestGooglePlaceSnapshot(arg0 context.Context, arg1 string)
 func (mr *MockStoreMockRecorder) LatestGooglePlaceSnapshot(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "LatestGooglePlaceSnapshot", reflect.TypeOf((*MockStore)(nil).LatestGooglePlaceSnapshot), arg0, arg1)
+}
+
+// LinkAttendanceAccessLogToSalesperson mocks base method.
+func (m *MockStore) LinkAttendanceAccessLogToSalesperson(arg0 context.Context, arg1 db.LinkAttendanceAccessLogToSalespersonParams) (int64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "LinkAttendanceAccessLogToSalesperson", arg0, arg1)
+	ret0, _ := ret[0].(int64)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// LinkAttendanceAccessLogToSalesperson indicates an expected call of LinkAttendanceAccessLogToSalesperson.
+func (mr *MockStoreMockRecorder) LinkAttendanceAccessLogToSalesperson(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "LinkAttendanceAccessLogToSalesperson", reflect.TypeOf((*MockStore)(nil).LinkAttendanceAccessLogToSalesperson), arg0, arg1)
 }
 
 // LinkUnknownItemSession mocks base method.
@@ -7975,6 +8005,21 @@ func (m *MockStore) ListAttendanceAccessLogBefore(arg0 context.Context, arg1 db.
 func (mr *MockStoreMockRecorder) ListAttendanceAccessLogBefore(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListAttendanceAccessLogBefore", reflect.TypeOf((*MockStore)(nil).ListAttendanceAccessLogBefore), arg0, arg1)
+}
+
+// ListAttendanceAccessLogFacePictureUserIDs mocks base method.
+func (m *MockStore) ListAttendanceAccessLogFacePictureUserIDs(arg0 context.Context, arg1 int64) ([]string, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListAttendanceAccessLogFacePictureUserIDs", arg0, arg1)
+	ret0, _ := ret[0].([]string)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListAttendanceAccessLogFacePictureUserIDs indicates an expected call of ListAttendanceAccessLogFacePictureUserIDs.
+func (mr *MockStoreMockRecorder) ListAttendanceAccessLogFacePictureUserIDs(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListAttendanceAccessLogFacePictureUserIDs", reflect.TypeOf((*MockStore)(nil).ListAttendanceAccessLogFacePictureUserIDs), arg0, arg1)
 }
 
 // ListAttributeValuesPage mocks base method.
