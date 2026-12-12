@@ -361,8 +361,36 @@ func TestAccessLogAuthAndBadInput(t *testing.T) {
 	require.Len(t, []rune(rig.list(rig.a.Branch.ID, "2026-12-10")[0].Name), accessLogNameMaxRunes)
 }
 
-func TestAccessLogCleanupKeeps90Days(t *testing.T) {
+// By default the whole history stays: nothing is ever deleted.
+func TestAccessLogKeepsTheWholeHistoryByDefault(t *testing.T) {
 	rig := newAccessLogRig(t)
+	now := time.Date(2026, 12, 10, 3, 0, 0, 0, time.UTC)
+	ancient := now.AddDate(-2, 0, 0)
+	rig.sendOK(rig.a, punchEntry(1, "9", "Two years ago", 0, ancient), punchEntry(2, "9", "New", 0, now))
+	require.Equal(t, http.StatusOK, rig.picture(rig.a, 1, testJPEG(t, 16, 16)).Code)
+	entry, _ := rig.store.GetAttendanceAccessLogEntry(context.Background(), db.GetAttendanceAccessLogEntryParams{BranchID: rig.a.Branch.ID, DeviceEntryID: 1})
+
+	n, err := rig.server.cleanAccessLog(context.Background(), now)
+	require.NoError(t, err)
+	require.Zero(t, n)
+	require.Len(t, rig.list(rig.a.Branch.ID, ancient.Format("2006-01-02")), 1, "a two-year-old entry stays")
+	_, statErr := os.Stat(entry.PicturePath)
+	require.NoError(t, statErr, "and its picture")
+
+	// RunAccessLogCleanup returns at once with no limit (it would block on its ticker otherwise).
+	done := make(chan struct{})
+	go func() { rig.server.RunAccessLogCleanup(context.Background()); close(done) }()
+	select {
+	case <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("the clean-up runs with no limit set")
+	}
+}
+
+// ACCESS_LOG_KEEP_DAYS, when set, deletes older entries and their pictures.
+func TestAccessLogCleanupKeepsTheSetDays(t *testing.T) {
+	rig := newAccessLogRig(t)
+	rig.server.config.AccessLogKeepDays = 90
 	now := time.Date(2026, 12, 10, 3, 0, 0, 0, time.UTC)
 	old := now.AddDate(0, 0, -91)
 	edge := now.AddDate(0, 0, -90)

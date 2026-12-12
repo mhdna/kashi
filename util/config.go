@@ -26,6 +26,9 @@ type Config struct {
 	// snapshots sent by the tills (api/attendance_access_log.go) are saved.
 	// Defaults to ./storage/access_log when unset.
 	AccessLogStorageDir string `mapstructure:"ACCESS_LOG_STORAGE_DIR"`
+	// AccessLogKeepDays deletes access log entries and pictures older than
+	// this many days; 0 (the default) keeps the whole history.
+	AccessLogKeepDays int `mapstructure:"ACCESS_LOG_KEEP_DAYS"`
 	// TransferAttachmentStorageDir is where the optional photo attached to
 	// a branch-initiated transfer request (api/branch_transfer.go) is
 	// saved. Defaults to ./storage/transfer_attachments when unset.

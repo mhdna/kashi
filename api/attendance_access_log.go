@@ -31,15 +31,14 @@ import (
 // web panel and sends it here, then each entry's camera snapshot
 // (kashi-pos attendance_access_log.go). A repeat is a no-op, so a till can
 // resend whatever it isn't sure arrived. Pictures are files under
-// ACCESS_LOG_STORAGE_DIR; entries and pictures go after accessLogKeep.
+// ACCESS_LOG_STORAGE_DIR; the whole history is kept unless
+// ACCESS_LOG_KEEP_DAYS says how many days to keep.
 
 const (
 	defaultAccessLogStorageDir = "./storage/access_log"
 	maxAccessLogBatch          = 500
 	maxAccessPictureBytes      = 4 << 20
 	accessLogNameMaxRunes      = 100
-	// How long entries and their pictures are kept.
-	accessLogKeep           = 90 * 24 * time.Hour
 	accessLogCleanupEvery   = 24 * time.Hour
 	accessLogCleanupBatch   = 1000
 	accessLogDayLayout      = "2006-01-02"
@@ -521,9 +520,13 @@ func (server *Server) getAccessLogPicture(ctx *gin.Context) {
 	ctx.File(entry.PicturePath)
 }
 
-// RunAccessLogCleanup deletes entries and pictures older than accessLogKeep
-// once a day.
+// RunAccessLogCleanup deletes entries and pictures older than
+// ACCESS_LOG_KEEP_DAYS once a day; with no limit set it does nothing, and
+// the whole history stays.
 func (server *Server) RunAccessLogCleanup(ctx context.Context) {
+	if server.config.AccessLogKeepDays <= 0 {
+		return
+	}
 	ticker := time.NewTicker(accessLogCleanupEvery)
 	defer ticker.Stop()
 	for {
@@ -540,10 +543,15 @@ func (server *Server) RunAccessLogCleanup(ctx context.Context) {
 	}
 }
 
-// cleanAccessLog removes entries whose day is older than accessLogKeep
-// before now: rows first (so nothing points at a missing file), then files.
+// cleanAccessLog removes entries whose day is more than
+// ACCESS_LOG_KEEP_DAYS before now: rows first (so nothing points at a
+// missing file), then files. With no limit set it removes nothing.
 func (server *Server) cleanAccessLog(ctx context.Context, now time.Time) (int, error) {
-	cutoff, _ := time.Parse(accessLogDayLayout, now.Add(-accessLogKeep).Format(accessLogDayLayout))
+	keep := server.config.AccessLogKeepDays
+	if keep <= 0 {
+		return 0, nil
+	}
+	cutoff, _ := time.Parse(accessLogDayLayout, now.AddDate(0, 0, -keep).Format(accessLogDayLayout))
 	removed := 0
 	for {
 		rows, err := server.store.ListAttendanceAccessLogBefore(ctx, db.ListAttendanceAccessLogBeforeParams{Day: cutoff, Limit: accessLogCleanupBatch})
