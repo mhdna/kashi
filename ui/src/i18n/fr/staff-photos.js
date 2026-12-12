@@ -11,4 +11,9 @@ export default {
   'The photo could not be read': 'La photo n\'a pas pu être lue',
   'The photo could not be loaded': 'La photo n\'a pas pu être chargée',
   'From a punch': 'Prise au pointage',
+  'On the attendance machine': 'Sur la pointeuse',
+  'Being written to the attendance machine': 'En cours d\'envoi à la pointeuse',
+  'Waiting for the till {code}': 'En attente de la caisse {code}',
+  'Not on the attendance machine: {error}': 'Pas sur la pointeuse : {error}',
+  'Not updated on the attendance machine: {error}': 'Pas mis à jour sur la pointeuse : {error}',
 }

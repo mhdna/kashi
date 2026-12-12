@@ -515,7 +515,17 @@
                     variant="outlined"
                     @keyup.enter="submitEditSalesperson(person)"
                   />
-                  <template v-else>{{ person.name }}</template>
+                  <template v-else>
+                    {{ person.name }}
+                    <div
+                      v-if="machineStaffLine(machineStaff, person)"
+                      class="text-caption"
+                      :class="machineStaffLine(machineStaff, person).tone === 'error' ? 'text-error' : 'text-medium-emphasis'"
+                      :data-test="`machine-staff-${person.id}`"
+                    >
+                      {{ t(machineStaffLine(machineStaff, person).key, machineStaffLine(machineStaff, person).params) }}
+                    </div>
+                  </template>
                 </td>
                 <td>
                   <v-text-field
@@ -703,6 +713,7 @@
   import { useNotify } from '@/composables/useNotify'
   import { usePageAccess } from '@/composables/usePageAccess'
   import { hiddenBranchMessage } from '@/utils/hiddenBranchMessage'
+  import { machineStaffIndex, machineStaffLine } from '@/utils/machineStaff'
 
   const notify = useNotify()
 
@@ -1018,10 +1029,20 @@
     await loadSalespersons()
   }
 
+  // What the branch's tills last said about each person on the attendance
+  // machine; a failed read just leaves the lines out.
+  const machineStaff = ref(null)
+
   async function loadSalespersons () {
     salespersonsLoading.value = true
     try {
-      salespersonsList.value = await listBranchSalespersons(salespersonsBranch.value.id)
+      const branchId = salespersonsBranch.value.id
+      const [people, regs] = await Promise.all([
+        listBranchSalespersons(branchId),
+        listRegisters(branchId).catch(() => []),
+      ])
+      salespersonsList.value = people
+      machineStaff.value = machineStaffIndex(regs)
     } catch (error) {
       notify.error(error.message)
     } finally {
