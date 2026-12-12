@@ -625,6 +625,9 @@ func (server *Server) setupRoutes() {
 	authRoutes.PUT("/salespersons/:id/photo", server.setSalespersonPhoto)
 	authRoutes.DELETE("/salespersons/:id/photo", server.deleteSalespersonPhoto)
 	authRoutes.GET("/salespersons/:id/photo", server.getSalespersonPhoto)
+	authRoutes.PUT("/salespersons/:id/view_photo", server.setSalespersonViewPhoto)
+	authRoutes.DELETE("/salespersons/:id/view_photo", server.deleteSalespersonViewPhoto)
+	authRoutes.GET("/salespersons/:id/view_photo", server.getSalespersonViewPhoto)
 
 	authRoutes.GET("/employees", server.listEmployees)
 	authRoutes.POST("/employees", server.createEmployee)
@@ -716,6 +719,7 @@ func (server *Server) setupRoutes() {
 	branchRoutes.GET("/expense_photos/:id/file", server.branchExpensePhotoFile)
 	branchRoutes.GET("/transfer_photo", server.branchTransferPhoto)
 	branchRoutes.GET("/salesperson_photos/:id", server.branchSalespersonPhoto)
+	branchRoutes.GET("/salesperson_view_photos/:id", server.branchSalespersonViewPhoto)
 	branchRoutes.POST("/access_log", server.createBranchAccessLog)
 	branchRoutes.PUT("/access_log/:device_entry_id/picture", server.putBranchAccessLogPicture)
 	branchRoutes.PUT("/door_camera", server.putBranchDoorCamera)

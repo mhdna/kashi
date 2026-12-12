@@ -16,5 +16,6 @@
   "attendance_user_id_set": true,
   "is_salesperson": true,
   "photo_sha": "aedcab7cdfb38864",
-  "photo_source": "upload"
+  "photo_source": "upload",
+  "view_photo_sha": ""
 }

@@ -578,6 +578,7 @@ type Querier interface {
 	DeleteRolePermissions(ctx context.Context, roleID int64) error
 	DeleteSalesperson(ctx context.Context, id int64) error
 	DeleteSalespersonPhoto(ctx context.Context, salespersonID int64) error
+	DeleteSalespersonViewPhoto(ctx context.Context, salespersonID int64) error
 	DeleteSize(ctx context.Context, id int64) error
 	DeleteSizes(ctx context.Context, ids []int64) (int64, error)
 	DeleteStockCountItems(ctx context.Context, stockCountID int64) error
@@ -814,6 +815,7 @@ type Querier interface {
 	// Another salesperson of the same branch already using this device number.
 	GetSalespersonByAttendanceID(ctx context.Context, arg GetSalespersonByAttendanceIDParams) (Salesperson, error)
 	GetSalespersonPhoto(ctx context.Context, salespersonID int64) (SalespersonPhoto, error)
+	GetSalespersonViewPhoto(ctx context.Context, salespersonID int64) (SalespersonViewPhoto, error)
 	GetSecuritySettings(ctx context.Context) (SecuritySetting, error)
 	GetSession(ctx context.Context, id uuid.UUID) (Session, error)
 	GetShift(ctx context.Context, id int64) (Shift, error)
@@ -2024,6 +2026,8 @@ type Querier interface {
 	// updated_at moves so the till pulls the change and resends the person to
 	// the attendance machine.
 	SetSalespersonPhotoSha(ctx context.Context, arg SetSalespersonPhotoShaParams) (Salesperson, error)
+	// updated_at moves so the till pulls the new picture.
+	SetSalespersonViewPhotoSha(ctx context.Context, arg SetSalespersonViewPhotoShaParams) (Salesperson, error)
 	SetStockCountNote(ctx context.Context, arg SetStockCountNoteParams) error
 	SetStockCountStatus(ctx context.Context, arg SetStockCountStatusParams) (StockCount, error)
 	// A new photo starts upright, whatever the previous one was turned to.
@@ -2185,6 +2189,8 @@ type Querier interface {
 	UpsertRolePermission(ctx context.Context, arg UpsertRolePermissionParams) error
 	// An uploaded photo: replaces whatever was there, a punch photo included.
 	UpsertSalespersonPhoto(ctx context.Context, arg UpsertSalespersonPhotoParams) error
+	// The viewing picture (avatar only, never sent to the attendance machine).
+	UpsertSalespersonViewPhoto(ctx context.Context, arg UpsertSalespersonViewPhotoParams) error
 	// The Security page and its request middleware (api/security.go).
 	// Folds one flush's worth of requests from an IP into its row: counters
 	// add up, the "last" columns and the location are overwritten.

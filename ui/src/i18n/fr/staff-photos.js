@@ -22,4 +22,10 @@ export default {
   'Waiting for the till {code}': 'En attente de la caisse {code}',
   'Not on the attendance machine: {error}': 'Pas sur la pointeuse : {error}',
   'Not updated on the attendance machine: {error}': 'Pas mis à jour sur la pointeuse : {error}',
+  'Viewing picture': 'Photo d\'affichage',
+  'Shown on the till\'s Attendance page, never sent to the attendance machine': 'Affichée sur la page Présence de la caisse, jamais envoyée à la pointeuse',
+  'Add picture': 'Ajouter une photo d\'affichage',
+  'Replace picture': 'Remplacer la photo d\'affichage',
+  'Remove picture': 'Supprimer la photo d\'affichage',
+  'Picture saved. The till\'s Attendance page shows it.': 'Photo enregistrée. La page Présence de la caisse l\'affiche.',
 }
