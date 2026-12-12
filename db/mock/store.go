@@ -1047,6 +1047,21 @@ func (mr *MockStoreMockRecorder) CountAssets(arg0, arg1 interface{}) *gomock.Cal
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CountAssets", reflect.TypeOf((*MockStore)(nil).CountAssets), arg0, arg1)
 }
 
+// CountAttendanceAccessLog mocks base method.
+func (m *MockStore) CountAttendanceAccessLog(arg0 context.Context, arg1 int64) (db.CountAttendanceAccessLogRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CountAttendanceAccessLog", arg0, arg1)
+	ret0, _ := ret[0].(db.CountAttendanceAccessLogRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// CountAttendanceAccessLog indicates an expected call of CountAttendanceAccessLog.
+func (mr *MockStoreMockRecorder) CountAttendanceAccessLog(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CountAttendanceAccessLog", reflect.TypeOf((*MockStore)(nil).CountAttendanceAccessLog), arg0, arg1)
+}
+
 // CountAttributeValues mocks base method.
 func (m *MockStore) CountAttributeValues(arg0 context.Context, arg1 db.CountAttributeValuesParams) (int64, error) {
 	m.ctrl.T.Helper()
@@ -7975,6 +7990,21 @@ func (m *MockStore) ListAttendanceAccessLogBefore(arg0 context.Context, arg1 db.
 func (mr *MockStoreMockRecorder) ListAttendanceAccessLogBefore(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListAttendanceAccessLogBefore", reflect.TypeOf((*MockStore)(nil).ListAttendanceAccessLogBefore), arg0, arg1)
+}
+
+// ListAttendanceAccessLogPage mocks base method.
+func (m *MockStore) ListAttendanceAccessLogPage(arg0 context.Context, arg1 db.ListAttendanceAccessLogPageParams) ([]db.ListAttendanceAccessLogPageRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListAttendanceAccessLogPage", arg0, arg1)
+	ret0, _ := ret[0].([]db.ListAttendanceAccessLogPageRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListAttendanceAccessLogPage indicates an expected call of ListAttendanceAccessLogPage.
+func (mr *MockStoreMockRecorder) ListAttendanceAccessLogPage(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListAttendanceAccessLogPage", reflect.TypeOf((*MockStore)(nil).ListAttendanceAccessLogPage), arg0, arg1)
 }
 
 // ListAttributeValuesPage mocks base method.

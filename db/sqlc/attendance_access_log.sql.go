@@ -13,6 +13,35 @@ import (
 	"github.com/lib/pq"
 )
 
+const countAttendanceAccessLog = `-- name: CountAttendanceAccessLog :one
+SELECT COUNT(*)::bigint AS all_entries,
+       COUNT(*) FILTER (WHERE device_user_id <> '')::bigint AS staff,
+       COUNT(*) FILTER (WHERE device_user_id = '')::bigint AS visitors,
+       COUNT(*) FILTER (WHERE status <> 0)::bigint AS refused
+FROM attendance_access_log
+WHERE branch_id = $1
+`
+
+type CountAttendanceAccessLogRow struct {
+	AllEntries int64 `json:"all_entries"`
+	Staff      int64 `json:"staff"`
+	Visitors   int64 `json:"visitors"`
+	Refused    int64 `json:"refused"`
+}
+
+// The page's filter counts over one branch's whole log.
+func (q *Queries) CountAttendanceAccessLog(ctx context.Context, branchID int64) (CountAttendanceAccessLogRow, error) {
+	row := q.db.QueryRowContext(ctx, countAttendanceAccessLog, branchID)
+	var i CountAttendanceAccessLogRow
+	err := row.Scan(
+		&i.AllEntries,
+		&i.Staff,
+		&i.Visitors,
+		&i.Refused,
+	)
+	return i, err
+}
+
 const createAttendanceAccessLogEntry = `-- name: CreateAttendanceAccessLogEntry :execrows
 INSERT INTO attendance_access_log (
   branch_id, register_id, device_entry_id, device_user_id, name, salesperson_id,
@@ -234,6 +263,96 @@ func (q *Queries) ListAttendanceAccessLogBefore(ctx context.Context, arg ListAtt
 	for rows.Next() {
 		var i ListAttendanceAccessLogBeforeRow
 		if err := rows.Scan(&i.ID, &i.PicturePath); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listAttendanceAccessLogPage = `-- name: ListAttendanceAccessLogPage :many
+SELECT l.id, l.branch_id, l.device_entry_id, l.device_user_id, l.name,
+       l.salesperson_id, COALESCE(s.name, '')::text AS salesperson_name,
+       l.method, l.door, l.status, l.happened_at, l.day,
+       l.has_picture, (l.picture_path <> '')::boolean AS picture_ready
+FROM attendance_access_log l
+LEFT JOIN salespersons s ON s.id = l.salesperson_id
+WHERE l.branch_id = $1
+  AND ($2::date IS NULL
+       OR (l.day, l.device_entry_id) < ($2::date, $3::bigint))
+  AND ($4::text = 'all'
+       OR ($4::text = 'staff' AND l.device_user_id <> '')
+       OR ($4::text = 'visitors' AND l.device_user_id = '')
+       OR ($4::text = 'refused' AND l.status <> 0))
+ORDER BY l.day DESC, l.device_entry_id DESC
+LIMIT $5
+`
+
+type ListAttendanceAccessLogPageParams struct {
+	BranchID    int64        `json:"branch_id"`
+	BeforeDay   sql.NullTime `json:"before_day"`
+	BeforeEntry int64        `json:"before_entry"`
+	Filter      string       `json:"filter"`
+	PageSize    int32        `json:"page_size"`
+}
+
+type ListAttendanceAccessLogPageRow struct {
+	ID              int64         `json:"id"`
+	BranchID        int64         `json:"branch_id"`
+	DeviceEntryID   int64         `json:"device_entry_id"`
+	DeviceUserID    string        `json:"device_user_id"`
+	Name            string        `json:"name"`
+	SalespersonID   sql.NullInt64 `json:"salesperson_id"`
+	SalespersonName string        `json:"salesperson_name"`
+	Method          int32         `json:"method"`
+	Door            string        `json:"door"`
+	Status          int32         `json:"status"`
+	HappenedAt      sql.NullTime  `json:"happened_at"`
+	Day             time.Time     `json:"day"`
+	HasPicture      bool          `json:"has_picture"`
+	PictureReady    bool          `json:"picture_ready"`
+}
+
+// One branch's whole log, newest first, a page at a time: the entries before
+// the (day, device_entry_id) cursor, or from the newest when it is null,
+// that match the page's filter (all, staff, visitors, refused).
+func (q *Queries) ListAttendanceAccessLogPage(ctx context.Context, arg ListAttendanceAccessLogPageParams) ([]ListAttendanceAccessLogPageRow, error) {
+	rows, err := q.db.QueryContext(ctx, listAttendanceAccessLogPage,
+		arg.BranchID,
+		arg.BeforeDay,
+		arg.BeforeEntry,
+		arg.Filter,
+		arg.PageSize,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListAttendanceAccessLogPageRow{}
+	for rows.Next() {
+		var i ListAttendanceAccessLogPageRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.BranchID,
+			&i.DeviceEntryID,
+			&i.DeviceUserID,
+			&i.Name,
+			&i.SalespersonID,
+			&i.SalespersonName,
+			&i.Method,
+			&i.Door,
+			&i.Status,
+			&i.HappenedAt,
+			&i.Day,
+			&i.HasPicture,
+			&i.PictureReady,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

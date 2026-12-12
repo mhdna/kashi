@@ -305,14 +305,40 @@ func (server *Server) photoFromPunch(ctx context.Context, entry db.AttendanceAcc
 
 type listAccessLogRequest struct {
 	BranchID int64  `form:"branch_id" binding:"required,min=1"`
-	Day      string `form:"day" binding:"required"`
+	Day      string `form:"day"`
+	// The paged feed: entries before (BeforeDay, BeforeEntry), newest first,
+	// matching Filter, PageSize at a time.
+	BeforeDay   string `form:"before_day"`
+	BeforeEntry int64  `form:"before_entry"`
+	Filter      string `form:"filter"`
+	PageSize    int32  `form:"page_size"`
 }
 
-// listAccessLog is the Access log page: one branch's day, newest first.
+const (
+	accessLogDefaultPage = 60
+	accessLogMaxPage     = 200
+)
+
+var accessLogFilters = map[string]bool{"all": true, "staff": true, "visitors": true, "refused": true}
+
+// accessLogCursor is where the next page starts: the last entry sent.
+type accessLogCursor struct {
+	Day   string `json:"day"`
+	Entry int64  `json:"entry"`
+}
+
+// listAccessLog is the Access log page. With day, one branch's day, newest
+// first (older pages). Without it, the branch's whole log newest first, a
+// page at a time, with the filter counts and the cursor of the next page
+// (null on the last one).
 func (server *Server) listAccessLog(ctx *gin.Context) {
 	var req listAccessLogRequest
 	if err := ctx.ShouldBindQuery(&req); err != nil {
 		server.writeError(ctx, http.StatusBadRequest, err)
+		return
+	}
+	if req.Day == "" {
+		server.listAccessLogPage(ctx, req)
 		return
 	}
 	day, err := time.Parse(accessLogDayLayout, req.Day)
@@ -334,6 +360,67 @@ func (server *Server) listAccessLog(ctx *gin.Context) {
 		return
 	}
 	server.writeJSON(ctx, http.StatusOK, envelope{"entries": rows, "tills": tills})
+}
+
+func (server *Server) listAccessLogPage(ctx *gin.Context, req listAccessLogRequest) {
+	filter := req.Filter
+	if filter == "" {
+		filter = "all"
+	}
+	if !accessLogFilters[filter] {
+		server.writeError(ctx, http.StatusBadRequest, fmt.Errorf("filter %q is not all, staff, visitors or refused", req.Filter))
+		return
+	}
+	size := req.PageSize
+	if size <= 0 {
+		size = accessLogDefaultPage
+	}
+	if size > accessLogMaxPage {
+		size = accessLogMaxPage
+	}
+	params := db.ListAttendanceAccessLogPageParams{BranchID: req.BranchID, Filter: filter, PageSize: size + 1}
+	if req.BeforeDay != "" {
+		before, err := time.Parse(accessLogDayLayout, req.BeforeDay)
+		if err != nil {
+			server.writeError(ctx, http.StatusBadRequest, fmt.Errorf("before_day %q is not YYYY-MM-DD", req.BeforeDay))
+			return
+		}
+		params.BeforeDay = sql.NullTime{Time: before, Valid: true}
+		params.BeforeEntry = req.BeforeEntry
+	}
+	rows, err := server.store.ListAttendanceAccessLogPage(ctx, params)
+	if err != nil {
+		server.writeError(ctx, http.StatusInternalServerError, err)
+		return
+	}
+	// One extra row says whether there is another page.
+	var next *accessLogCursor
+	if len(rows) > int(size) {
+		rows = rows[:size]
+		last := rows[len(rows)-1]
+		next = &accessLogCursor{Day: last.Day.Format(accessLogDayLayout), Entry: last.DeviceEntryID}
+	}
+	if rows == nil {
+		rows = []db.ListAttendanceAccessLogPageRow{}
+	}
+	counts, err := server.store.CountAttendanceAccessLog(ctx, req.BranchID)
+	if err != nil {
+		server.writeError(ctx, http.StatusInternalServerError, err)
+		return
+	}
+	tills, err := server.accessLogTills(ctx, req.BranchID)
+	if err != nil {
+		server.writeError(ctx, http.StatusInternalServerError, err)
+		return
+	}
+	server.writeJSON(ctx, http.StatusOK, envelope{
+		"entries": rows,
+		"tills":   tills,
+		"next":    next,
+		"counts": map[string]int64{
+			"all": counts.AllEntries, "staff": counts.Staff, "visitors": counts.Visitors, "refused": counts.Refused,
+		},
+	})
 }
 
 // accessLogTill is what one till last said about reading the machine: the
