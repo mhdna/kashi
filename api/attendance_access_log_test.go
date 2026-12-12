@@ -569,6 +569,34 @@ func TestUploadedPhotoAlwaysWinsOverPunches(t *testing.T) {
 	require.Equal(t, "punch", source)
 }
 
+// A punch photo chosen by hand (salesperson_photos.chosen) stays when newer
+// punches come, still isn't sent to the machine, and an upload replaces it.
+func TestChosenPunchPhotoStays(t *testing.T) {
+	rig := newAccessLogRig(t)
+	rama := rig.staff(rig.a, "Rama", "15")
+	chosen := testJPEG(t, 320, 240)
+	rig.punchWithPicture(rig.a, punchEntry(1, "15", "Rama", 0, accessLogDay), chosen)
+	_, err := rig.conn.Exec(`UPDATE salesperson_photos SET chosen = true, updated_at = now() - interval '400 days' WHERE salesperson_id = $1`, rama.ID)
+	require.NoError(t, err)
+
+	rig.punchWithPicture(rig.a, punchEntry(2, "15", "Rama", 0, accessLogDay.AddDate(0, 0, 8)), testJPEG(t, 400, 300))
+	sp, data, source := rig.photo(rama.ID)
+	require.Equal(t, chosen, data)
+	require.Equal(t, "punch", source)
+	require.Equal(t, photoSha(chosen), sp.PhotoSha)
+	require.Equal(t, http.StatusNotFound, rig.tillPhotoStatus(rig.a, rama.ID), "a chosen punch photo is still not sent to the machine")
+
+	uploaded := testJPEG(t, 600, 600)
+	rec := photoUpload(t, rig.server, strconv.FormatInt(rama.ID, 10), "photo", uploaded)
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	var stillChosen bool
+	require.NoError(t, rig.conn.QueryRow(`SELECT chosen FROM salesperson_photos WHERE salesperson_id = $1`, rama.ID).Scan(&stillChosen))
+	require.False(t, stillChosen, "an upload clears the flag")
+	_, data, source = rig.photo(rama.ID)
+	require.Equal(t, uploaded, data)
+	require.Equal(t, "upload", source)
+}
+
 // Only a successful face punch of a known person, with a usable picture.
 func TestOnlyGoodFacePunchesBecomePhotos(t *testing.T) {
 	rig := newAccessLogRig(t)
