@@ -82,8 +82,8 @@
 
       <div v-if="statuses.length > 0" class="px-6 pt-3 text-body-2" data-test="till-statuses">
         <div
-          v-for="st in statuses"
-          :key="st.code"
+          v-for="(st, i) in statuses"
+          :key="`${st.code}-${i}`"
           :class="st.tone === 'error' ? 'text-error' : 'text-medium-emphasis'"
           :data-test="`till-status-${st.tone}`"
         >
@@ -171,6 +171,7 @@
           >
             {{ t('Show more') }}
           </v-btn>
+          <span v-else-if="olderComing" class="text-caption text-medium-emphasis" data-test="end">{{ t('Older entries are still on the way from the machine.') }}</span>
           <span v-else class="text-caption text-medium-emphasis" data-test="end">{{ t('That is everything.') }}</span>
         </div>
         <div v-if="loadError" class="text-error text-body-2 text-center pb-4" data-test="more-error">{{ loadError }}</div>
@@ -284,7 +285,7 @@
   import { useAccessLog } from '@/composables/useAccessLog'
   import { useBranches } from '@/composables/useBranches'
   import { t } from '@/i18n'
-  import { ACCESS_FILTERS, accessRows, appendPage, DAY_RANGES, dayRange, dayTitle, groupByDay, tillStatuses, today } from '@/utils/accessLog'
+  import { ACCESS_FILTERS, accessRows, appendPage, DAY_RANGES, dayRange, dayTitle, groupByDay, historyPending, tillStatuses, today } from '@/utils/accessLog'
   import { MAX_ZOOM, pan, percent, resetView, toggle, wheel, zoomIn, zoomOut } from '@/utils/pictureZoom'
 
   // Every entry at a branch's attendance machine door, newest first, more
@@ -307,6 +308,7 @@
   const counts = ref({ all: 0, staff: 0, visitors: 0, refused: 0 })
   const tills = ref([])
   const statuses = computed(() => tillStatuses(tills.value))
+  const olderComing = computed(() => historyPending(tills.value))
   const loading = ref(false)
   const loadError = ref('')
   const thumbs = reactive({})

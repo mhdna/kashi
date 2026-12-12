@@ -182,6 +182,16 @@ describe('Access log feed', () => {
     expect(w.findAll('[data-test="row"]')[1].text()).toContain('Coming')
   })
 
+  it('while a till still brings the history, says so and the end of the feed is not the end', async () => {
+    const tills = [{ ...pages[0].tills[0], status: { ...pages[0].tills[0].status, history_done: false, history_oldest_day: '2026-09-03' } }]
+    answers = q => ({ ...(q.get('before_day') ? pages[1] : pages[0]), tills })
+    const w = await open()
+    expect(cells(w, 'till-status-muted')).toEqual(['CT is still bringing older entries from the machine, back to 03/09/2026 so far.'])
+    await w.find('[data-test="load-more"]').trigger('click')
+    await flushPromises()
+    expect(w.find('[data-test="end"]').text()).toBe('Older entries are still on the way from the machine.')
+  })
+
   it('says what each till last reported, from the real answer', async () => {
     const w = await open()
     expect(w.find('[data-test="till-status-ok"]').text()).toBe('CT read the machine at 10/12 18:05.')

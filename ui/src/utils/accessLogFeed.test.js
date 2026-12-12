@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { appendPage, DAY_RANGES, dayRange, dayTitle, feedQuery, groupByDay } from './accessLog'
+import { appendPage, DAY_RANGES, dayRange, dayTitle, feedQuery, groupByDay, historyPending, historyStatus, tillStatuses } from './accessLog'
 
 const now = new Date(2026, 11, 10, 20, 0) // 10 December 2026, local time
 
@@ -80,5 +80,34 @@ describe('grouping and pages', () => {
     expect(feedQuery({ branchId: 3, filter: 'staff', from: '2026-12-01', to: '2026-12-10', search: '  roula ', next: { day: '2026-12-05', entry: 77 }, pageSize: 20 }))
       .toBe('branch_id=3&filter=staff&page_size=20&from_day=2026-12-01&to_day=2026-12-10&q=roula&before_day=2026-12-05&before_entry=77')
     expect(feedQuery({ branchId: 3, search: '   ' })).not.toContain('q=')
+  })
+})
+
+describe('history status', () => {
+  const ok = { enabled: true, panel_password_set: true, read_error: '', send_error: '', waiting: 0, last_read_at: '2026-12-10T18:05:00+02:00' }
+  const till = extra => ({ code: 'CT', reported_at: '2026-12-10T16:05:00Z', status: { ...ok, ...extra } })
+
+  it('says how far back a till still reading the history got', () => {
+    expect(historyStatus(till({ history_done: false, history_oldest_day: '2026-09-03' })))
+      .toEqual({ code: 'CT', tone: 'muted', key: '{code} is still bringing older entries from the machine, back to {date} so far.', params: { code: 'CT', date: '03/09/2026' } })
+    expect(historyStatus(till({ history_done: false, history_oldest_day: '' })).key).toBe('{code} is starting to bring the older entries from the machine.')
+  })
+
+  it('says nothing when done, from an older till, or when it cannot read', () => {
+    expect(historyStatus(till({ history_done: true, history_oldest_day: '2026-01-01' }))).toBeNull()
+    expect(historyStatus(till({}))).toBeNull()
+    expect(historyStatus(till({ history_done: false, enabled: false }))).toBeNull()
+    expect(historyStatus(till({ history_done: false, panel_password_set: false }))).toBeNull()
+    expect(historyStatus({ code: 'CT', status: null })).toBeNull()
+    expect(historyStatus(undefined)).toBeNull()
+  })
+
+  it('follows each till\'s own line, and marks the feed as not complete', () => {
+    const tills = [till({ history_done: false, history_oldest_day: '2026-09-03' }), { ...till({ history_done: true }), code: 'CT2' }]
+    expect(tillStatuses(tills).map(s => s.code)).toEqual(['CT', 'CT', 'CT2'])
+    expect(tillStatuses(tills)[0].tone).toBe('ok')
+    expect(historyPending(tills)).toBe(true)
+    expect(historyPending([tills[1]])).toBe(false)
+    expect(historyPending(null)).toBe(false)
   })
 })

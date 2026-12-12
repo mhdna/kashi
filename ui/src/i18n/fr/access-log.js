@@ -47,4 +47,7 @@ export default {
   'Pick days': 'Choisir les jours',
   'Unknown day': 'Jour inconnu',
   '{date}': '{date}',
+  '{code} is starting to bring the older entries from the machine.': '{code} commence à récupérer les anciennes entrées de la pointeuse.',
+  '{code} is still bringing older entries from the machine, back to {date} so far.': '{code} récupère encore les anciennes entrées de la pointeuse, jusqu\'au {date} pour l\'instant.',
+  'Older entries are still on the way from the machine.': 'Les anciennes entrées arrivent encore de la pointeuse.',
 }

@@ -135,9 +135,30 @@ export function tillStatus (till) {
   return { code, tone: 'ok', key: '{code} read the machine at {at}.', params: { code, at } }
 }
 
-// tillStatuses for every till of the branch, in the order kashi sent them.
+// historyStatus is the line for a till still reading the machine's older
+// history (kashi-pos readAccessHistory), or null: when it is done, or from a
+// till too old to read the history (no history_done in its report).
+export function historyStatus (till) {
+  const s = till?.status
+  if (!s || typeof s !== 'object' || s.history_done !== false || !s.enabled || !s.panel_password_set) {return null}
+  const code = till.code ?? ''
+  const day = s.history_oldest_day
+  if (!day) {return { code, tone: 'muted', key: '{code} is starting to bring the older entries from the machine.', params: { code } }}
+  const [y, m, d] = day.split('-')
+  return { code, tone: 'muted', key: '{code} is still bringing older entries from the machine, back to {date} so far.', params: { code, date: `${d}/${m}/${y}` } }
+}
+
+// historyPending is true while any till is still bringing older entries,
+// so the end of the feed isn't the end of the log yet.
+export function historyPending (tills) {
+  return Array.isArray(tills) && tills.some(till => historyStatus(till) !== null)
+}
+
+// tillStatuses for every till of the branch, in the order kashi sent them,
+// each followed by its history line while it has one.
 export function tillStatuses (tills) {
-  return Array.isArray(tills) ? tills.map(till => tillStatus(till)) : []
+  if (!Array.isArray(tills)) {return []}
+  return tills.flatMap(till => [tillStatus(till), historyStatus(till)].filter(Boolean))
 }
 
 // dayTitle names a day heading of the feed: Today, Yesterday, or the date.
