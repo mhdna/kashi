@@ -22,6 +22,9 @@ type paymentReminderCard struct {
 	LockSeconds       int64  `json:"lock_seconds"`
 	PrintDelaySeconds int64  `json:"print_delay_seconds"`
 	StopDate          string `json:"stop_date"` // YYYY-MM-DD, a note only
+	// UnpaidSince (YYYY-MM-DD): the till counts "1 month and 11 days
+	// unpaid" from it in place of Subtitle.
+	UnpaidSince string `json:"unpaid_since"`
 }
 
 // validPaymentReminder checks a payment_reminder value before it is stored

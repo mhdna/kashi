@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { emptyReminder, MAX_LOGO_BYTES, parseReminder, readLogo, reminderJSON } from './paymentReminder'
+import { emptyReminder, MAX_LOGO_BYTES, parseReminder, readLogo, reminderJSON, unpaidFor, unpaidLine } from './paymentReminder'
 
-const stored = '{"enabled":true,"logo":"data:image/png;base64,AAAA","badge":"CANCELLATION WARNING","title":"VPS hosting","subtitle":"2 months unpaid: $80","message":"Past due since 01/11/2026","lock_seconds":15,"print_delay_seconds":5,"stop_date":"2027-01-15"}'
+const stored = '{"enabled":true,"logo":"data:image/png;base64,AAAA","badge":"CANCELLATION WARNING","title":"VPS hosting","subtitle":"2 months unpaid: $80","message":"Past due since 01/11/2026","lock_seconds":15,"print_delay_seconds":5,"stop_date":"2027-01-15","unpaid_since":"2026-11-02"}'
 
 describe('payment reminder', () => {
   it('round-trips the stored card', () => {
@@ -18,6 +18,28 @@ describe('payment reminder', () => {
   it('sends nothing when off, so a branch that paid is clean', () => {
     expect(reminderJSON({ ...parseReminder(stored), enabled: false })).toBe('')
     expect(reminderJSON(null)).toBe('')
+  })
+
+  it('sends the unpaid-since date only as YYYY-MM-DD', () => {
+    const on = (unpaid_since) => JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, unpaid_since })).unpaid_since
+    expect(on('2026-11-02')).toBe('2026-11-02')
+    expect(on('02/11/2026')).toBe('')
+    expect(on(null)).toBe('')
+    expect(parseReminder('{"enabled":true,"unpaid_since":"2026-11-02"}').unpaid_since).toBe('2026-11-02')
+  })
+
+  it('counts the second line from the unpaid-since date the way the till does', () => {
+    const line = (unpaid_since, now) => unpaidLine({ subtitle: 'Unpaid: $41.82', unpaid_since }, now)
+    expect(line('2026-11-02', new Date(2026, 11, 13, 9))).toBe('1 month and 11 days unpaid')
+    expect(line('2026-11-02', new Date(2026, 11, 2))).toBe('1 month unpaid')
+    expect(line('2026-11-02', new Date(2026, 11, 3))).toBe('1 month and 1 day unpaid')
+    expect(line('2026-11-02', new Date(2027, 0, 9))).toBe('2 months and 7 days unpaid')
+    expect(line('2026-11-02', new Date(2026, 10, 20))).toBe('18 days unpaid')
+    expect(line('2026-11-02', new Date(2026, 10, 2))).toBe('Unpaid since today')
+    expect(line('2027-01-31', new Date(2027, 1, 28))).toBe('1 month unpaid')
+    expect(line('', new Date(2026, 11, 13))).toBe('Unpaid: $41.82')
+    expect(line('2027-01-01', new Date(2026, 11, 13))).toBe('Unpaid: $41.82')
+    expect(unpaidFor('2026-11-02', new Date(2026, 11, 13))).toEqual({ months: 1, days: 11 })
   })
 
   it('sends the stop date only as YYYY-MM-DD', () => {

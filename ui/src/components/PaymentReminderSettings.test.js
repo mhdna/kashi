@@ -42,6 +42,14 @@ describe('PaymentReminderSettings', () => {
     vi.useRealTimers()
   })
 
+  it('previews the second line counted from the unpaid-since date', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 13, 15))
+    show({ value: stored.replace('}', ',"unpaid_since":"2026-11-02"}') })
+    expect(wrapper.find('[data-test=pr-preview-subtitle]').text()).toBe('1 month and 11 days unpaid')
+    vi.useRealTimers()
+  })
+
   it('turns it on with the typed card and sends it to the branch', async () => {
     updateBranchSettings.mockResolvedValue({})
     show()

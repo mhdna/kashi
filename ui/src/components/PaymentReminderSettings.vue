@@ -75,6 +75,19 @@
           :label="t('Second line')"
           variant="outlined"
         />
+        <v-text-field
+          v-model="form.unpaid_since"
+          class="mb-3"
+          clearable
+          data-test="pr-unpaid-since"
+          density="compact"
+          :disabled="!canEdit"
+          :hint="t('The till counts how long it is unpaid from this day, in place of the second line.')"
+          :label="t('Unpaid since')"
+          persistent-hint
+          type="date"
+          variant="outlined"
+        />
         <v-textarea
           v-model="form.message"
           auto-grow
@@ -130,7 +143,7 @@
           <img v-if="form.logo" alt="" class="pr-card__logo" :src="form.logo">
           <div v-if="form.badge" class="pr-card__badge"><v-icon icon="mdi-alert-outline" size="18" /> {{ form.badge }}</div>
           <div class="pr-card__title">{{ form.title || t('Service renewal') }}</div>
-          <div v-if="form.subtitle" class="pr-card__subtitle">{{ form.subtitle }}</div>
+          <div v-if="secondLine" class="pr-card__subtitle" data-test="pr-preview-subtitle">{{ secondLine }}</div>
           <div class="pr-card__message">{{ form.message || t('Past due. Renew now to avoid permanent cancellation.') }}</div>
           <div v-if="stopNote" class="pr-card__stop" data-test="pr-preview-stop">{{ stopNote }}</div>
         </div>
@@ -154,7 +167,7 @@
   import { useBranchSettings } from '@/composables/useBranchSettings'
   import { useNotify } from '@/composables/useNotify'
   import { t } from '@/i18n'
-  import { parseReminder, readLogo, reminderJSON } from '@/utils/paymentReminder'
+  import { parseReminder, readLogo, reminderJSON, unpaidLine } from '@/utils/paymentReminder'
 
   const props = defineProps({
     branchId: { type: Number, required: true },
@@ -169,6 +182,9 @@
   const form = ref(parseReminder(props.value))
   const saving = ref(false)
   const fileInput = ref<HTMLInputElement | null>(null)
+
+  // The second line as the till shows it today.
+  const secondLine = computed(() => unpaidLine(form.value, new Date(), t))
 
   // The till's countdown line, as of today.
   const stopNote = computed(() => {
