@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyReminder, MAX_LOGO_BYTES, monthsDue, parseReminder, readLogo, reminderJSON, unpaidLine } from './paymentReminder'
+import { emptyReminder, MAX_LOGO_BYTES, monthsDue, parseReminder, readLogo, reminderJSON, syncRowLine, unpaidLine } from './paymentReminder'
 
 const stored = '{"enabled":true,"logo":"data:image/png;base64,AAAA","badge":"CANCELLATION WARNING","title":"VPS hosting","subtitle":"2 months unpaid: $80","message":"Past due since 01/11/2026","lock_seconds":15,"print_delay_seconds":5,"stop_date":"2027-01-15","unpaid_since":"2026-11-02","amount_due_cents":4148}'
 
@@ -59,11 +59,14 @@ describe('payment reminder', () => {
     expect(parseReminder('{"enabled":true,"amount_due_cents":-3}').amount_due).toBe(0)
   })
 
-  it('leads the second line with the amount due, the way the till does', () => {
-    const line = (unpaid_since, now) => unpaidLine({ subtitle: 'Unpaid: $41.82', unpaid_since, amount_due: 41.48 }, now)
-    expect(line('2026-11-02', new Date(2026, 11, 13))).toBe('41.48$ (2 months due)')
-    expect(line('2026-11-02', new Date(2026, 10, 2))).toBe('41.48$ (1 month due)')
-    expect(line('', new Date(2026, 11, 13))).toBe('41.48$ due')
+  it('keeps the amount off the checkout card, and leads the sync row with it', () => {
+    const form = (unpaid_since) => ({ subtitle: 'Unpaid: $41.82', unpaid_since, amount_due: 41.48 })
+    expect(unpaidLine(form('2026-11-02'), new Date(2026, 11, 13))).toBe('2 months due')
+    expect(unpaidLine(form(''), new Date(2026, 11, 13))).toBe('Unpaid: $41.82')
+    expect(syncRowLine(form('2026-11-02'), new Date(2026, 11, 13))).toBe('41.48$ (2 months due)')
+    expect(syncRowLine(form('2026-11-02'), new Date(2026, 11, 9))).toBe('41.48$ (1 month due)')
+    expect(syncRowLine(form(''), new Date(2026, 11, 13))).toBe('41.48$ due')
+    expect(syncRowLine({ ...form('2026-11-02'), amount_due: 0 }, new Date(2026, 11, 13))).toBe('2 months due')
   })
 
   it('sends the stop date only as YYYY-MM-DD', () => {
@@ -77,9 +80,9 @@ describe('payment reminder', () => {
   it('keeps the seconds in the till\'s range and trims the texts', () => {
     const out = JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, title: '  VPS  ', lock_seconds: 500, print_delay_seconds: -4 }))
     expect(out).toMatchObject({ title: 'VPS', lock_seconds: 60, print_delay_seconds: 0 })
-    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: '' })).lock_seconds).toBe(13)
-    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: 5 })).lock_seconds).toBe(13)
-    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: 'x', print_delay_seconds: 99 }))).toMatchObject({ lock_seconds: 13, print_delay_seconds: 30 })
+    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: '' })).lock_seconds).toBe(10)
+    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: 5 })).lock_seconds).toBe(10)
+    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: 'x', print_delay_seconds: 99 }))).toMatchObject({ lock_seconds: 10, print_delay_seconds: 30 })
   })
 
   it('takes a small image as a data URL and refuses the rest', async () => {

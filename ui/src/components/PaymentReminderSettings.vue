@@ -81,7 +81,7 @@
           data-test="pr-amount-due"
           density="compact"
           :disabled="!canEdit"
-          :hint="t('Shown as 41.48$ (2 months due), in place of the second line. 0 for none.')"
+          :hint="t('Shown in the till\'s sync dialog as 41.48$ (2 months due), never on the checkout card. 0 for none.')"
           :label="t('Amount due ($)')"
           min="0"
           persistent-hint
@@ -119,7 +119,7 @@
             v-model.number="form.lock_seconds"
             density="compact"
             :disabled="!canEdit"
-            :hint="t('13 to 60')"
+            :hint="t('10 to 60')"
             :label="t('Seconds before it can be closed')"
             persistent-hint
             type="number"

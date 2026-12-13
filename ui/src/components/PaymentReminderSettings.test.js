@@ -50,12 +50,13 @@ describe('PaymentReminderSettings', () => {
     vi.useRealTimers()
   })
 
-  it('previews the amount due with how long it has been due', () => {
+  it('previews the months due, never the amount, on the card', () => {
     vi.useFakeTimers({ toFake: ['Date'] })
     vi.setSystemTime(new Date(2026, 11, 13, 15))
     show({ value: stored.replace('}', ',"unpaid_since":"2026-11-02","amount_due_cents":4148}') })
     expect(wrapper.find('[data-test=pr-amount-due] input').element.value).toBe('41.48')
-    expect(wrapper.find('[data-test=pr-preview-subtitle]').text()).toBe('41.48$ (2 months due)')
+    expect(wrapper.find('[data-test=pr-preview-subtitle]').text()).toBe('2 months due')
+    expect(wrapper.find('[data-test=pr-preview]').text()).not.toContain('41.48')
     vi.useRealTimers()
   })
 

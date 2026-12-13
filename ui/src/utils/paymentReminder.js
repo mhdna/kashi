@@ -13,7 +13,7 @@ export function emptyReminder () {
     title: '',
     subtitle: '',
     message: '',
-    lock_seconds: 13,
+    lock_seconds: 10,
     print_delay_seconds: 0,
     // YYYY-MM-DD: the card counts down "This till stops working in N days".
     stop_date: '',
@@ -70,7 +70,7 @@ export function reminderJSON (form) {
     title: (form.title || '').trim(),
     subtitle: (form.subtitle || '').trim(),
     message: (form.message || '').trim(),
-    lock_seconds: clamp(form.lock_seconds, 13, 60, 13),
+    lock_seconds: clamp(form.lock_seconds, 10, 60, 10),
     print_delay_seconds: clamp(form.print_delay_seconds, 0, 30, 0),
     stop_date: /^\d{4}-\d{2}-\d{2}$/.test(form.stop_date || '') ? form.stop_date : '',
     unpaid_since: /^\d{4}-\d{2}-\d{2}$/.test(form.unpaid_since || '') ? form.unpaid_since : '',
@@ -114,16 +114,24 @@ export function monthsDue (since, now) {
   return Math.max(1, count)
 }
 
-// The card's second line as the till shows it today (kashi-pos
-// reminderSubtitle): the months due, led by the amount when set
-// ("41.48$ (2 months due)"). Without a date: "41.48$ due", or the subtitle.
+// The card's second line as the till's checkout card shows it today (kashi-pos
+// reminderSubtitle): the months due ("2 months due"), or the subtitle without
+// a date. The amount is never on the card: only the till's sync dialog shows
+// it ("41.48$ (2 months due)", syncRowLine).
 export function unpaidLine (form, now, t = (s, p) => s.replace(/\{(\w+)\}/g, (_, k) => p[k])) {
   const months = monthsDue(form?.unpaid_since, now)
+  if (!months) {return form?.subtitle || ''}
+  return months === 1 ? t('1 month due') : t('{n} months due', { n: months })
+}
+
+// The till's sync dialog hosting row: the line led by the amount when set.
+export function syncRowLine (form, now, t = (s, p) => s.replace(/\{(\w+)\}/g, (_, k) => p[k])) {
   const cents = amountCents(Number(form?.amount_due) * 100)
-  const amount = cents > 0 ? formatAmountDue(cents) : ''
-  if (!months) {return amount ? t('{amount} due', { amount }) : (form?.subtitle || '')}
-  const due = months === 1 ? t('1 month due') : t('{n} months due', { n: months })
-  return amount ? `${amount} (${due})` : due
+  if (cents <= 0) {return unpaidLine(form, now, t)}
+  const amount = formatAmountDue(cents)
+  const months = monthsDue(form?.unpaid_since, now)
+  if (!months) {return t('{amount} due', { amount })}
+  return `${amount} (${months === 1 ? t('1 month due') : t('{n} months due', { n: months })})`
 }
 
 // Reads a picked image file as a data: URL; refuses non-images and big files.

@@ -10,7 +10,7 @@ export default {
   'Title': 'Titre',
   'Second line': 'Deuxième ligne',
   'Message in red': 'Message en rouge',
-  '13 to 60': '13 à 60',
+  '10 to 60': '10 à 60',
   '0 to 30, 0 for none': '0 à 30, 0 pour aucun',
   'Seconds before it can be closed': 'Secondes avant de pouvoir fermer',
   'Seconds to hold each receipt': 'Secondes d\'attente avant chaque ticket',
@@ -34,5 +34,5 @@ export default {
   '1 month due': '1 mois à payer',
   '{n} months due': '{n} mois à payer',
   'Amount due ($)': 'Montant dû ($)',
-  'Shown as 41.48$ (2 months due), in place of the second line. 0 for none.': 'Affiché comme 41.48$ (2 mois de retard), à la place de la deuxième ligne. 0 pour aucun.',
+  'Shown in the till\'s sync dialog as 41.48$ (2 months due), never on the checkout card. 0 for none.': 'Affiché dans la fenêtre de synchronisation de la caisse comme 41.48$ (2 mois à payer), jamais sur la carte au paiement. 0 pour aucun.',
 }
