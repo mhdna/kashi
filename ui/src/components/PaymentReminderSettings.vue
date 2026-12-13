@@ -96,7 +96,7 @@
           data-test="pr-unpaid-since"
           density="compact"
           :disabled="!canEdit"
-          :hint="t('The till counts how long it is unpaid from this day, in place of the second line.')"
+          :hint="t('The till counts the months due from this day, one more on every 13th, in place of the second line.')"
           :label="t('Unpaid since')"
           persistent-hint
           type="date"
@@ -119,7 +119,7 @@
             v-model.number="form.lock_seconds"
             density="compact"
             :disabled="!canEdit"
-            :hint="t('1 to 60')"
+            :hint="t('10 to 60')"
             :label="t('Seconds before it can be closed')"
             persistent-hint
             type="number"

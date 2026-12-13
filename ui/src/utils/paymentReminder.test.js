@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyReminder, MAX_LOGO_BYTES, parseReminder, readLogo, reminderJSON, unpaidFor, unpaidLine } from './paymentReminder'
+import { emptyReminder, MAX_LOGO_BYTES, monthsDue, parseReminder, readLogo, reminderJSON, unpaidLine } from './paymentReminder'
 
 const stored = '{"enabled":true,"logo":"data:image/png;base64,AAAA","badge":"CANCELLATION WARNING","title":"VPS hosting","subtitle":"2 months unpaid: $80","message":"Past due since 01/11/2026","lock_seconds":15,"print_delay_seconds":5,"stop_date":"2027-01-15","unpaid_since":"2026-11-02","amount_due_cents":4148}'
 
@@ -28,18 +28,25 @@ describe('payment reminder', () => {
     expect(parseReminder('{"enabled":true,"unpaid_since":"2026-11-02"}').unpaid_since).toBe('2026-11-02')
   })
 
-  it('counts the second line from the unpaid-since date the way the till does', () => {
+  it('counts one more month due on every 13th, the way the till does', () => {
     const line = (unpaid_since, now) => unpaidLine({ subtitle: 'Unpaid: $41.82', unpaid_since }, now)
-    expect(line('2026-11-02', new Date(2026, 11, 13, 9))).toBe('1 month and 11 days unpaid')
-    expect(line('2026-11-02', new Date(2026, 11, 2))).toBe('1 month unpaid')
-    expect(line('2026-11-02', new Date(2026, 11, 3))).toBe('1 month and 1 day unpaid')
-    expect(line('2026-11-02', new Date(2027, 0, 9))).toBe('2 months and 7 days unpaid')
-    expect(line('2026-11-02', new Date(2026, 10, 20))).toBe('18 days unpaid')
-    expect(line('2026-11-02', new Date(2026, 10, 2))).toBe('Unpaid since today')
-    expect(line('2027-01-31', new Date(2027, 1, 28))).toBe('1 month unpaid')
+    expect(line('2026-11-02', new Date(2026, 10, 2))).toBe('1 month due')
+    expect(line('2026-11-02', new Date(2026, 11, 9))).toBe('1 month due')
+    expect(line('2026-11-02', new Date(2026, 11, 12))).toBe('1 month due')
+    expect(line('2026-11-02', new Date(2026, 11, 13))).toBe('2 months due')
+    expect(line('2026-11-02', new Date(2027, 0, 12))).toBe('2 months due')
+    expect(line('2026-11-02', new Date(2027, 0, 13))).toBe('3 months due')
+    expect(line('2026-11-20', new Date(2026, 11, 13))).toBe('1 month due')
     expect(line('', new Date(2026, 11, 13))).toBe('Unpaid: $41.82')
     expect(line('2027-01-01', new Date(2026, 11, 13))).toBe('Unpaid: $41.82')
-    expect(unpaidFor('2026-11-02', new Date(2026, 11, 13))).toEqual({ months: 1, days: 11 })
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    for (let i = 0; i < 300; i++) {
+      const since = new Date(2026, 0, 1 + ((i * 37) % 700))
+      const now = new Date(since.getFullYear(), since.getMonth(), since.getDate() + ((i * 53) % 500), 15)
+      let n = 0
+      for (const d = new Date(since); d <= now; d.setDate(d.getDate() + 1)) {if (d.getDate() === 13) {n++}}
+      expect(monthsDue(iso(since), now)).toBe(Math.max(1, n))
+    }
   })
 
   it('sends the amount due in whole cents, anything odd as none', () => {
@@ -54,10 +61,8 @@ describe('payment reminder', () => {
 
   it('leads the second line with the amount due, the way the till does', () => {
     const line = (unpaid_since, now) => unpaidLine({ subtitle: 'Unpaid: $41.82', unpaid_since, amount_due: 41.48 }, now)
-    expect(line('2026-10-13', new Date(2026, 11, 13))).toBe('41.48$ (2 months due)')
-    expect(line('2026-11-02', new Date(2026, 11, 13))).toBe('41.48$ (1 month and 11 days due)')
-    expect(line('2026-11-02', new Date(2026, 10, 20))).toBe('41.48$ (18 days due)')
-    expect(line('2026-11-02', new Date(2026, 10, 2))).toBe('41.48$ (due today)')
+    expect(line('2026-11-02', new Date(2026, 11, 13))).toBe('41.48$ (2 months due)')
+    expect(line('2026-11-02', new Date(2026, 10, 2))).toBe('41.48$ (1 month due)')
     expect(line('', new Date(2026, 11, 13))).toBe('41.48$ due')
   })
 
@@ -72,7 +77,8 @@ describe('payment reminder', () => {
   it('keeps the seconds in the till\'s range and trims the texts', () => {
     const out = JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, title: '  VPS  ', lock_seconds: 500, print_delay_seconds: -4 }))
     expect(out).toMatchObject({ title: 'VPS', lock_seconds: 60, print_delay_seconds: 0 })
-    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: '' })).lock_seconds).toBe(1)
+    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: '' })).lock_seconds).toBe(10)
+    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: 5 })).lock_seconds).toBe(10)
     expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: 'x', print_delay_seconds: 99 }))).toMatchObject({ lock_seconds: 10, print_delay_seconds: 30 })
   })
 

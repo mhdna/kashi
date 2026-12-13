@@ -17,8 +17,8 @@ export function emptyReminder () {
     print_delay_seconds: 0,
     // YYYY-MM-DD: the card counts down "This till stops working in N days".
     stop_date: '',
-    // YYYY-MM-DD: the till counts "1 month and 11 days unpaid" from it, in
-    // place of the subtitle.
+    // YYYY-MM-DD: the till counts the months due from it, one more on every
+    // 13th, in place of the subtitle.
     unpaid_since: '',
     // In dollars on the form, sent as amount_due_cents; 0 for none. The till
     // shows "41.48$ (2 months due)" in place of the second line.
@@ -70,7 +70,7 @@ export function reminderJSON (form) {
     title: (form.title || '').trim(),
     subtitle: (form.subtitle || '').trim(),
     message: (form.message || '').trim(),
-    lock_seconds: clamp(form.lock_seconds, 1, 60, 10),
+    lock_seconds: clamp(form.lock_seconds, 10, 60, 10),
     print_delay_seconds: clamp(form.print_delay_seconds, 0, 30, 0),
     stop_date: /^\d{4}-\d{2}-\d{2}$/.test(form.stop_date || '') ? form.stop_date : '',
     unpaid_since: /^\d{4}-\d{2}-\d{2}$/.test(form.unpaid_since || '') ? form.unpaid_since : '',
@@ -99,23 +99,31 @@ export function unpaidFor (since, now) {
   return { months, days: Math.round(today - after(months)) }
 }
 
+// Each month's bill falls due on this day of the month (kashi-pos billDueDay).
+export const BILL_DUE_DAY = 13
+
+// The monthly bills due, the way the till counts them (kashi-pos monthsDue):
+// one for every 13th from the unpaid-since day through today, at least one
+// once that day has come. From 02/11: 1 until 12/12, 2 from 13/12.
+export function monthsDue (since, now) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(since || '')
+  if (!m || !unpaidFor(since, now)) {return 0}
+  const [y, mo, d] = [Number(m[1]), Number(m[2]) - 1, Number(m[3])]
+  const monthsApart = (now.getFullYear() - y) * 12 + (now.getMonth() - mo)
+  const count = monthsApart + 1 - (d > BILL_DUE_DAY ? 1 : 0) - (now.getDate() < BILL_DUE_DAY ? 1 : 0)
+  return Math.max(1, count)
+}
+
 // The card's second line as the till shows it today (kashi-pos
-// lib/paymentReminder.ts reminderSubtitle). With an amount: "41.48$ (1 month
-// and 11 days due)", "41.48$ (due today)", or "41.48$ due" without a date.
-// Without one: counted from unpaid_since when set, else the subtitle as
-// written.
+// reminderSubtitle): the months due, led by the amount when set
+// ("41.48$ (2 months due)"). Without a date: "41.48$ due", or the subtitle.
 export function unpaidLine (form, now, t = (s, p) => s.replace(/\{(\w+)\}/g, (_, k) => p[k])) {
-  const span = unpaidFor(form?.unpaid_since, now)
+  const months = monthsDue(form?.unpaid_since, now)
   const cents = amountCents(Number(form?.amount_due) * 100)
   const amount = cents > 0 ? formatAmountDue(cents) : ''
-  if (!span) {return amount ? t('{amount} due', { amount }) : (form?.subtitle || '')}
-  const { months, days } = span
-  const monthWord = months === 1 ? t('1 month') : t('{n} months', { n: months })
-  const dayWord = days === 1 ? t('1 day') : t('{n} days', { n: days })
-  let words = ''
-  if (months === 0) {words = days === 0 ? '' : dayWord} else if (days === 0) {words = monthWord} else {words = t('{months} and {days}', { months: monthWord, days: dayWord })}
-  if (amount) {return words ? t('{amount} ({span} due)', { amount, span: words }) : t('{amount} (due today)', { amount })}
-  return words ? t('{span} unpaid', { span: words }) : t('Unpaid since today')
+  if (!months) {return amount ? t('{amount} due', { amount }) : (form?.subtitle || '')}
+  const due = months === 1 ? t('1 month due') : t('{n} months due', { n: months })
+  return amount ? `${amount} (${due})` : due
 }
 
 // Reads a picked image file as a data: URL; refuses non-images and big files.
