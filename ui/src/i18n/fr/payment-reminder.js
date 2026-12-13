@@ -28,4 +28,13 @@ export default {
   'This till stops working today.': 'Cette caisse cesse de fonctionner aujourd\'hui.',
   'This till stops working tomorrow, {date}.': 'Cette caisse cesse de fonctionner demain, le {date}.',
   'This till stops working in {days} days, on {date}.': 'Cette caisse cesse de fonctionner dans {days} jours, le {date}.',
+  'Unpaid since': 'Impayé depuis le',
+  'The till counts how long it is unpaid from this day, in place of the second line.': 'La caisse compte depuis combien de temps c\'est impayé à partir de ce jour, à la place de la deuxième ligne.',
+  'Unpaid since today': 'Impayé depuis aujourd\'hui',
+  '1 month': '1 mois',
+  '{n} months': '{n} mois',
+  '1 day': '1 jour',
+  '{n} days': '{n} jours',
+  '{months} and {days}': '{months} et {days}',
+  '{span} unpaid': 'Impayé depuis {span}',
 }
