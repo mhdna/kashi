@@ -20,6 +20,9 @@ export function emptyReminder () {
     // YYYY-MM-DD: the till counts "1 month and 11 days unpaid" from it, in
     // place of the subtitle.
     unpaid_since: '',
+    // In dollars on the form, sent as amount_due_cents; 0 for none. The till
+    // shows "41.48$ (2 months due)" in place of the second line.
+    amount_due: 0,
   }
 }
 
@@ -37,12 +40,24 @@ export function parseReminder (raw) {
   for (const key of Object.keys(form)) {
     if (typeof stored[key] === typeof form[key]) {form[key] = stored[key]}
   }
+  form.amount_due = amountCents(stored.amount_due_cents) / 100
   return form
 }
 
 function clamp (n, lo, hi, fallback) {
   const v = Math.floor(Number(n))
   return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback
+}
+
+// A whole, positive number of cents, else 0.
+function amountCents (v) {
+  const n = Math.round(Number(v))
+  return Number.isFinite(n) && n > 0 ? n : 0
+}
+
+// The amount as the till shows it: "41.48$".
+export function formatAmountDue (cents) {
+  return `${(cents / 100).toFixed(2)}$`
 }
 
 // The value to send: '' when off, so a branch that paid has nothing left.
@@ -59,6 +74,7 @@ export function reminderJSON (form) {
     print_delay_seconds: clamp(form.print_delay_seconds, 0, 30, 0),
     stop_date: /^\d{4}-\d{2}-\d{2}$/.test(form.stop_date || '') ? form.stop_date : '',
     unpaid_since: /^\d{4}-\d{2}-\d{2}$/.test(form.unpaid_since || '') ? form.unpaid_since : '',
+    amount_due_cents: amountCents(Number(form.amount_due) * 100),
   })
 }
 
@@ -83,18 +99,23 @@ export function unpaidFor (since, now) {
   return { months, days: Math.round(today - after(months)) }
 }
 
-// The card's second line as the till shows it today: counted from
-// unpaid_since when set, else the subtitle as written.
+// The card's second line as the till shows it today (kashi-pos
+// lib/paymentReminder.ts reminderSubtitle). With an amount: "41.48$ (1 month
+// and 11 days due)", "41.48$ (due today)", or "41.48$ due" without a date.
+// Without one: counted from unpaid_since when set, else the subtitle as
+// written.
 export function unpaidLine (form, now, t = (s, p) => s.replace(/\{(\w+)\}/g, (_, k) => p[k])) {
   const span = unpaidFor(form?.unpaid_since, now)
-  if (!span) {return form?.subtitle || ''}
+  const cents = amountCents(Number(form?.amount_due) * 100)
+  const amount = cents > 0 ? formatAmountDue(cents) : ''
+  if (!span) {return amount ? t('{amount} due', { amount }) : (form?.subtitle || '')}
   const { months, days } = span
-  if (months === 0 && days === 0) {return t('Unpaid since today')}
   const monthWord = months === 1 ? t('1 month') : t('{n} months', { n: months })
   const dayWord = days === 1 ? t('1 day') : t('{n} days', { n: days })
-  if (months === 0) {return t('{span} unpaid', { span: dayWord })}
-  if (days === 0) {return t('{span} unpaid', { span: monthWord })}
-  return t('{span} unpaid', { span: t('{months} and {days}', { months: monthWord, days: dayWord }) })
+  let words = ''
+  if (months === 0) {words = days === 0 ? '' : dayWord} else if (days === 0) {words = monthWord} else {words = t('{months} and {days}', { months: monthWord, days: dayWord })}
+  if (amount) {return words ? t('{amount} ({span} due)', { amount, span: words }) : t('{amount} (due today)', { amount })}
+  return words ? t('{span} unpaid', { span: words }) : t('Unpaid since today')
 }
 
 // Reads a picked image file as a data: URL; refuses non-images and big files.

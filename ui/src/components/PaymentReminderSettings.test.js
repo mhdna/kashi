@@ -50,6 +50,15 @@ describe('PaymentReminderSettings', () => {
     vi.useRealTimers()
   })
 
+  it('previews the amount due with how long it has been due', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 13, 15))
+    show({ value: stored.replace('}', ',"unpaid_since":"2026-10-13","amount_due_cents":4148}') })
+    expect(wrapper.find('[data-test=pr-amount-due] input').element.value).toBe('41.48')
+    expect(wrapper.find('[data-test=pr-preview-subtitle]').text()).toBe('41.48$ (2 months due)')
+    vi.useRealTimers()
+  })
+
   it('turns it on with the typed card and sends it to the branch', async () => {
     updateBranchSettings.mockResolvedValue({})
     show()
@@ -57,13 +66,14 @@ describe('PaymentReminderSettings', () => {
     await wrapper.find('[data-test=pr-title] input').setValue('VPS hosting')
     await wrapper.find('[data-test=pr-subtitle] input').setValue('2 months unpaid: $80')
     await wrapper.find('[data-test=pr-message] textarea').setValue('Past due since 01/11/2026')
+    await wrapper.find('[data-test=pr-amount-due] input').setValue('41.48')
     await wrapper.find('[data-test=pr-save]').trigger('click')
     await flushPromises()
     expect(updateBranchSettings).toHaveBeenCalledTimes(1)
     const [branchId, payload] = updateBranchSettings.mock.calls[0]
     expect(branchId).toBe(7)
     expect(JSON.parse(payload.payment_reminder)).toMatchObject({
-      enabled: true, badge: 'CANCELLATION WARNING', title: 'VPS hosting', subtitle: '2 months unpaid: $80', message: 'Past due since 01/11/2026',
+      enabled: true, badge: 'CANCELLATION WARNING', title: 'VPS hosting', subtitle: '2 months unpaid: $80', message: 'Past due since 01/11/2026', amount_due_cents: 4148,
     })
     expect(wrapper.emitted('saved')[0][0]).toBe(payload.payment_reminder)
   })

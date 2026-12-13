@@ -76,6 +76,20 @@
           variant="outlined"
         />
         <v-text-field
+          v-model.number="form.amount_due"
+          class="mb-3"
+          data-test="pr-amount-due"
+          density="compact"
+          :disabled="!canEdit"
+          :hint="t('Shown as 41.48$ (2 months due), in place of the second line. 0 for none.')"
+          :label="t('Amount due ($)')"
+          min="0"
+          persistent-hint
+          step="0.01"
+          type="number"
+          variant="outlined"
+        />
+        <v-text-field
           v-model="form.unpaid_since"
           class="mb-3"
           clearable

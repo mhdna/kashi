@@ -37,4 +37,9 @@ export default {
   '{n} days': '{n} jours',
   '{months} and {days}': '{months} et {days}',
   '{span} unpaid': 'Impayé depuis {span}',
+  '{amount} due': '{amount} à payer',
+  '{amount} ({span} due)': '{amount} ({span} de retard)',
+  '{amount} (due today)': '{amount} (à payer aujourd\'hui)',
+  'Amount due ($)': 'Montant dû ($)',
+  'Shown as 41.48$ (2 months due), in place of the second line. 0 for none.': 'Affiché comme 41.48$ (2 mois de retard), à la place de la deuxième ligne. 0 pour aucun.',
 }
