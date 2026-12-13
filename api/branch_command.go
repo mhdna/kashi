@@ -41,6 +41,9 @@ var allowedBranchCommandTypes = map[string]bool{
 	// exchange_opening.go).
 	"open_invoice_exchange": true,
 	"sync_now":            true,
+	// Fold a till's own staff record into a kashi salesperson (kashi-pos
+	// salesperson_merge_command.go). Needs register_id: record ids are per till.
+	"merge_salesperson": true,
 	// Swap or transfer a balance in a till's open shift. allow_negative
 	// (taking the source below zero) needs shift_negative_balance.
 	"replace_shift_balance": true,
@@ -285,6 +288,9 @@ func (server *Server) resolveCommandTarget(ctx *gin.Context, branchID int64, req
 
 	case "open_invoice_exchange":
 		return server.resolveOpenExchangeTarget(ctx, branchID, req.Payload)
+
+	case "merge_salesperson":
+		return server.resolveMergeSalespersonTarget(ctx, branchID, req)
 	}
 
 	if req.RegisterID != 0 {
@@ -657,4 +663,32 @@ func (server *Server) retryBranchCommand(ctx *gin.Context) {
 		return
 	}
 	server.writeJSON(ctx, http.StatusOK, envelope{"command": commands[0]})
+}
+
+// resolveMergeSalespersonTarget checks a merge_salesperson before it is
+// queued: it names one register of the branch (the till-only record's id
+// means something only there) and a salesperson of this branch.
+func (server *Server) resolveMergeSalespersonTarget(ctx *gin.Context, branchID int64, req createBranchCommandRequest) (int64, json.RawMessage, int, error) {
+	var target struct {
+		LocalID       int64 `json:"local_id"`
+		SalespersonID int64 `json:"salesperson_id"`
+	}
+	if err := json.Unmarshal(req.Payload, &target); err != nil || target.LocalID <= 0 || target.SalespersonID <= 0 {
+		return 0, nil, http.StatusBadRequest, errors.New("merge_salesperson needs local_id and salesperson_id")
+	}
+	if req.RegisterID == 0 {
+		return 0, nil, http.StatusBadRequest, errors.New("merge_salesperson needs the till's register_id")
+	}
+	register, err := server.store.GetBranchRegister(ctx, req.RegisterID)
+	if err != nil || register.BranchID != branchID {
+		return 0, nil, http.StatusBadRequest, errRegisterBranchMismatch
+	}
+	person, err := server.store.GetSalesperson(ctx, target.SalespersonID)
+	if err != nil {
+		return 0, nil, statusForLookup(err), err
+	}
+	if !person.BranchID.Valid || person.BranchID.Int64 != branchID {
+		return 0, nil, http.StatusBadRequest, errors.New("that salesperson isn't on this branch")
+	}
+	return req.RegisterID, req.Payload, 0, nil
 }

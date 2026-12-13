@@ -610,6 +610,13 @@
             <v-btn color="primary" :loading="salespersonSaving" :text="t('Add')" type="submit" />
           </form>
         </template>
+        <TillOnlyStaff
+          v-if="!salespersonsLoading && salespersonsBranch"
+          :branch-id="salespersonsBranch.id"
+          :can-edit="canEdit"
+          :people="salespersonsList"
+          :registers="staffRegisters"
+        />
       </v-card-text>
       <v-card-actions>
         <div v-if="machineSync" class="d-flex align-center ga-3 ps-2" data-test="machine-sync">
@@ -721,17 +728,18 @@
 </template>
 
 <script setup lang="ts">
-  import { t } from '@/i18n'
   import { computed, onMounted, onUnmounted, ref } from 'vue'
   import StaffPhotoCell from '@/components/StaffPhotoCell.vue'
   import StaffViewPhotoCell from '@/components/StaffViewPhotoCell.vue'
-  import { useAdminSocket } from '@/composables/useAdminSocket'
+  import TillOnlyStaff from '@/components/TillOnlyStaff.vue'
   import WatchTillButton from '@/components/WatchTillButton.vue'
+  import { useAdminSocket } from '@/composables/useAdminSocket'
   import { useBranches } from '@/composables/useBranches'
   import { useBranchSalespersons } from '@/composables/useBranchSalespersons'
   import { useBranchTargets } from '@/composables/useBranchTargets'
   import { useNotify } from '@/composables/useNotify'
   import { usePageAccess } from '@/composables/usePageAccess'
+  import { t } from '@/i18n'
   import { hiddenBranchMessage } from '@/utils/hiddenBranchMessage'
   import { machineStaffIndex, machineStaffLine, machineSyncButton } from '@/utils/machineStaff'
 
@@ -1054,6 +1062,7 @@
   // What the branch's tills last said about each person on the attendance
   // machine; a failed read just leaves the lines out.
   const machineStaff = ref(null)
+  const staffRegisters = ref([])
   const machineSync = ref(null)
   const machineSyncRunning = ref(false)
 
@@ -1081,6 +1090,7 @@
       ])
       salespersonsList.value = people
       machineStaff.value = machineStaffIndex(regs)
+      staffRegisters.value = regs
       machineSync.value = machineSyncButton(sync)
     } catch (error) {
       notify.error(error.message)
