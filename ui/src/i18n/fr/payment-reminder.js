@@ -10,7 +10,7 @@ export default {
   'Title': 'Titre',
   'Second line': 'Deuxième ligne',
   'Message in red': 'Message en rouge',
-  '10 to 60': '10 à 60',
+  '13 to 60': '13 à 60',
   '0 to 30, 0 for none': '0 à 30, 0 pour aucun',
   'Seconds before it can be closed': 'Secondes avant de pouvoir fermer',
   'Seconds to hold each receipt': 'Secondes d\'attente avant chaque ticket',

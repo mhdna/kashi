@@ -119,7 +119,7 @@
             v-model.number="form.lock_seconds"
             density="compact"
             :disabled="!canEdit"
-            :hint="t('10 to 60')"
+            :hint="t('13 to 60')"
             :label="t('Seconds before it can be closed')"
             persistent-hint
             type="number"

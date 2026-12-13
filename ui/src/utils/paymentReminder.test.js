@@ -77,9 +77,9 @@ describe('payment reminder', () => {
   it('keeps the seconds in the till\'s range and trims the texts', () => {
     const out = JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, title: '  VPS  ', lock_seconds: 500, print_delay_seconds: -4 }))
     expect(out).toMatchObject({ title: 'VPS', lock_seconds: 60, print_delay_seconds: 0 })
-    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: '' })).lock_seconds).toBe(10)
-    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: 5 })).lock_seconds).toBe(10)
-    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: 'x', print_delay_seconds: 99 }))).toMatchObject({ lock_seconds: 10, print_delay_seconds: 30 })
+    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: '' })).lock_seconds).toBe(13)
+    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: 5 })).lock_seconds).toBe(13)
+    expect(JSON.parse(reminderJSON({ ...emptyReminder(), enabled: true, lock_seconds: 'x', print_delay_seconds: 99 }))).toMatchObject({ lock_seconds: 13, print_delay_seconds: 30 })
   })
 
   it('takes a small image as a data URL and refuses the rest', async () => {

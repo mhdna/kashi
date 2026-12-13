@@ -13,7 +13,7 @@ export function emptyReminder () {
     title: '',
     subtitle: '',
     message: '',
-    lock_seconds: 10,
+    lock_seconds: 13,
     print_delay_seconds: 0,
     // YYYY-MM-DD: the card counts down "This till stops working in N days".
     stop_date: '',
@@ -70,7 +70,7 @@ export function reminderJSON (form) {
     title: (form.title || '').trim(),
     subtitle: (form.subtitle || '').trim(),
     message: (form.message || '').trim(),
-    lock_seconds: clamp(form.lock_seconds, 10, 60, 10),
+    lock_seconds: clamp(form.lock_seconds, 13, 60, 13),
     print_delay_seconds: clamp(form.print_delay_seconds, 0, 30, 0),
     stop_date: /^\d{4}-\d{2}-\d{2}$/.test(form.stop_date || '') ? form.stop_date : '',
     unpaid_since: /^\d{4}-\d{2}-\d{2}$/.test(form.unpaid_since || '') ? form.unpaid_since : '',
