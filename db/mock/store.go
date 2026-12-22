@@ -8561,6 +8561,51 @@ func (mr *MockStoreMockRecorder) ListBranchLoanHistoryForSync(arg0, arg1 interfa
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListBranchLoanHistoryForSync", reflect.TypeOf((*MockStore)(nil).ListBranchLoanHistoryForSync), arg0, arg1)
 }
 
+// ListBranchManagerChanges mocks base method.
+func (m *MockStore) ListBranchManagerChanges(arg0 context.Context, arg1 db.ListBranchManagerChangesParams) ([]db.ListBranchManagerChangesRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListBranchManagerChanges", arg0, arg1)
+	ret0, _ := ret[0].([]db.ListBranchManagerChangesRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListBranchManagerChanges indicates an expected call of ListBranchManagerChanges.
+func (mr *MockStoreMockRecorder) ListBranchManagerChanges(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListBranchManagerChanges", reflect.TypeOf((*MockStore)(nil).ListBranchManagerChanges), arg0, arg1)
+}
+
+// ListBranchManagerCommands mocks base method.
+func (m *MockStore) ListBranchManagerCommands(arg0 context.Context, arg1 db.ListBranchManagerCommandsParams) ([]db.ListBranchManagerCommandsRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListBranchManagerCommands", arg0, arg1)
+	ret0, _ := ret[0].([]db.ListBranchManagerCommandsRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListBranchManagerCommands indicates an expected call of ListBranchManagerCommands.
+func (mr *MockStoreMockRecorder) ListBranchManagerCommands(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListBranchManagerCommands", reflect.TypeOf((*MockStore)(nil).ListBranchManagerCommands), arg0, arg1)
+}
+
+// ListBranchManagerUnknownItems mocks base method.
+func (m *MockStore) ListBranchManagerUnknownItems(arg0 context.Context, arg1 db.ListBranchManagerUnknownItemsParams) ([]db.ListBranchManagerUnknownItemsRow, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListBranchManagerUnknownItems", arg0, arg1)
+	ret0, _ := ret[0].([]db.ListBranchManagerUnknownItemsRow)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListBranchManagerUnknownItems indicates an expected call of ListBranchManagerUnknownItems.
+func (mr *MockStoreMockRecorder) ListBranchManagerUnknownItems(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListBranchManagerUnknownItems", reflect.TypeOf((*MockStore)(nil).ListBranchManagerUnknownItems), arg0, arg1)
+}
+
 // ListBranchPlaceIDs mocks base method.
 func (m *MockStore) ListBranchPlaceIDs(arg0 context.Context) ([]db.ListBranchPlaceIDsRow, error) {
 	m.ctrl.T.Helper()

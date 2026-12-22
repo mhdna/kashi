@@ -303,11 +303,14 @@ func (server *Server) recordAdminActivity(a adminActivity) {
 	}
 
 	// A branch route reads "updated settings of <branch>": finish the
-	// sentence with the branch's name.
+	// sentence with the branch's name. The branch itself is kept beside it,
+	// for the till's Manager page (branch_manager_feed.go).
+	var branchID sql.NullInt64
 	if a.isBranchRoute && entityID.Valid {
 		name := "branch #" + strconv.FormatInt(entityID.Int64, 10)
 		if branch, err := server.store.GetBranch(ctx, entityID.Int64); err == nil {
 			name = branch.Name
+			branchID = sql.NullInt64{Int64: branch.ID, Valid: true}
 		}
 		if strings.Contains(summary, "{branch}") {
 			summary = strings.ReplaceAll(summary, "{branch}", name)
@@ -340,6 +343,7 @@ func (server *Server) recordAdminActivity(a adminActivity) {
 		EntityID: entityID,
 		Summary:  summary,
 		Detail:   detail,
+		BranchID: branchID,
 	}); err != nil {
 		log.Printf("record admin activity (%s %s): %v", method, route, err)
 		return

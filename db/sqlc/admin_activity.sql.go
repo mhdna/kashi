@@ -72,9 +72,9 @@ func (q *Queries) CountAdminActivitiesSince(ctx context.Context, since time.Time
 }
 
 const createAdminActivity = `-- name: CreateAdminActivity :one
-INSERT INTO admin_activities (user_id, method, route, entity_id, summary, detail)
-VALUES ($1, $2, $3, $4, $5, $6)
-RETURNING id, user_id, method, route, entity_id, summary, detail, created_at, repeat_count, release_type
+INSERT INTO admin_activities (user_id, method, route, entity_id, summary, detail, branch_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
+RETURNING id, user_id, method, route, entity_id, summary, detail, created_at, repeat_count, release_type, branch_id
 `
 
 type CreateAdminActivityParams struct {
@@ -84,6 +84,7 @@ type CreateAdminActivityParams struct {
 	EntityID sql.NullInt64 `json:"entity_id"`
 	Summary  string        `json:"summary"`
 	Detail   string        `json:"detail"`
+	BranchID sql.NullInt64 `json:"branch_id"`
 }
 
 func (q *Queries) CreateAdminActivity(ctx context.Context, arg CreateAdminActivityParams) (AdminActivity, error) {
@@ -94,6 +95,7 @@ func (q *Queries) CreateAdminActivity(ctx context.Context, arg CreateAdminActivi
 		arg.EntityID,
 		arg.Summary,
 		arg.Detail,
+		arg.BranchID,
 	)
 	var i AdminActivity
 	err := row.Scan(
@@ -107,6 +109,7 @@ func (q *Queries) CreateAdminActivity(ctx context.Context, arg CreateAdminActivi
 		&i.CreatedAt,
 		&i.RepeatCount,
 		&i.ReleaseType,
+		&i.BranchID,
 	)
 	return i, err
 }

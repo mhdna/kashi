@@ -1030,6 +1030,17 @@ type Querier interface {
 	ListBranchInvoices(ctx context.Context, arg ListBranchInvoicesParams) ([]BranchInvoice, error)
 	ListBranchInvoicesPage(ctx context.Context, arg ListBranchInvoicesPageParams) ([]BranchInvoice, error)
 	ListBranchLoanHistoryForSync(ctx context.Context, arg ListBranchLoanHistoryForSyncParams) ([]ListBranchLoanHistoryForSyncRow, error)
+	// Everything else done to the branch or one of its registers. Commands have
+	// their own list. Logins (POS users) and register keys are left out, like
+	// users and roles are from the home page's feed.
+	ListBranchManagerChanges(ctx context.Context, arg ListBranchManagerChangesParams) ([]ListBranchManagerChangesRow, error)
+	// Commands sent to the branch's tills. The payload, result and error stay
+	// out: they can hold settings and passwords. Setting a login's PIN isn't listed.
+	ListBranchManagerCommands(ctx context.Context, arg ListBranchManagerCommandsParams) ([]ListBranchManagerCommandsRow, error)
+	// What was settled on the branch's unknown items: matched to a product, or
+	// let through with no picture. One unit can have both, so an entry's id is
+	// twice the slot's, plus one for the second kind.
+	ListBranchManagerUnknownItems(ctx context.Context, arg ListBranchManagerUnknownItemsParams) ([]ListBranchManagerUnknownItemsRow, error)
 	ListBranchPlaceIDs(ctx context.Context) ([]ListBranchPlaceIDsRow, error)
 	// ---------------------------------------------------------------------------
 	// Branch (kashi-pos) sales. branch_invoice_items itself carries no product

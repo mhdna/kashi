@@ -460,6 +460,7 @@ type AdminActivity struct {
 	CreatedAt   time.Time     `json:"created_at"`
 	RepeatCount int32         `json:"repeat_count"`
 	ReleaseType string        `json:"release_type"`
+	BranchID    sql.NullInt64 `json:"branch_id"`
 }
 
 type AppRelease struct {

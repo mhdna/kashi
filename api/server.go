@@ -711,6 +711,7 @@ func (server *Server) setupRoutes() {
 	branchRoutes.POST("/clients", server.putBranchClient)
 	branchRoutes.POST("/clients_batch", server.putBranchClients)
 	branchRoutes.GET("/targets/progress", server.branchTargetsProgress)
+	branchRoutes.GET("/manager_feed", server.branchManagerFeed)
 	branchRoutes.GET("/commands/pending", server.branchPendingCommands)
 	branchRoutes.POST("/commands/:id/ack", server.ackBranchCommand)
 	branchRoutes.GET("/expenses/upload_status", server.branchExpenseUploadStatus)

@@ -21,8 +21,8 @@ WHERE act.id = (
 RETURNING act.id;
 
 -- name: CreateAdminActivity :one
-INSERT INTO admin_activities (user_id, method, route, entity_id, summary, detail)
-VALUES ($1, $2, $3, $4, $5, $6)
+INSERT INTO admin_activities (user_id, method, route, entity_id, summary, detail, branch_id)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
 RETURNING *;
 
 -- name: ListAdminActivities :many
