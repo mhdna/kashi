@@ -14,7 +14,7 @@ import (
 )
 
 const countDiscountListRuleDecided = `-- name: CountDiscountListRuleDecided :many
-WITH rules AS (
+WITH rules AS MATERIALIZED (
     SELECT r.id, r.position, r.max_price, r.over_price,
            ARRAY(SELECT discount_rule_word_pattern(x) FROM unnest(r.name_words) x) AS name_patterns,
            ARRAY(SELECT upper(x) || '%' FROM unnest(r.code_prefixes) x) AS prefixes,

@@ -106,8 +106,10 @@ BEGIN
     -- The rules that are on, their lists lowercased (prefixes as LIKE
     -- patterns) once, so matching is plain array tests on each product
     -- rather than a function unpacking every rule's lists per product.
+    -- MATERIALIZED is what makes it once: folded into the join, Postgres built
+    -- the word patterns again for every product (minutes, not a second).
     INSERT INTO discount_rule_wanted
-    WITH rules AS (
+    WITH rules AS MATERIALIZED (
         SELECT r.id, r.discount_list_id, r.position, r.discount, r.deal_id, r.deal_fallback_percent, r.max_price, r.over_price,
                ARRAY(SELECT discount_rule_word_pattern(x) FROM unnest(r.name_words) x) AS name_patterns,
                ARRAY(SELECT upper(x) || '%' FROM unnest(r.code_prefixes) x) AS prefixes,
@@ -122,11 +124,15 @@ BEGIN
           -- A rule that is off, or in a group that is off, decides nothing.
           AND r.is_enabled
           AND EXISTS (SELECT 1 FROM discount_list_rule_groups g WHERE g.id = r.group_id AND g.is_enabled)
+    ), facts AS MATERIALIZED (
+        -- Once too: on a wrong row guess the planner works them out per rule.
+        SELECT * FROM discount_rule_facts x
+        WHERE product_ids IS NULL OR x.product_id = ANY(product_ids)
     )
     SELECT DISTINCT ON (r.discount_list_id, f.product_variant_id)
            r.discount_list_id, f.product_variant_id, r.id, r.discount, r.deal_id, r.deal_fallback_percent
     FROM rules r
-    JOIN discount_rule_facts f ON
+    JOIN facts f ON
             (cardinality(r.prefixes) = 0 OR f.code LIKE ANY (r.prefixes))
         AND NOT (f.code LIKE ANY (r.except_prefixes))
         AND (cardinality(r.kinds) = 0 OR f.kind = ANY (r.kinds))
@@ -146,7 +152,6 @@ BEGIN
               SELECT min(i.price) FROM price_list_items i
               JOIN price_lists l ON l.id = i.price_list_id AND l.is_active
               WHERE i.product_variant_id = f.product_variant_id))
-      AND (product_ids IS NULL OR f.product_id = ANY(product_ids))
       AND NOT EXISTS (SELECT 1 FROM discount_list_items m
                       WHERE m.discount_list_id = r.discount_list_id
                         AND m.product_variant_id = f.product_variant_id AND m.rule_id IS NULL)

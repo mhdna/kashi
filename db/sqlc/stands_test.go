@@ -261,3 +261,36 @@ func TestStandRulesRandomized(t *testing.T) {
 		}
 	}
 }
+
+// Each rule's words and codes are prepared once, not once per product: folded
+// into the join it took minutes on the real catalog (docs/PERFORMANCE.md).
+func TestDiscountRulesRefreshStaysFast(t *testing.T) {
+	ctx := context.Background()
+	s := newStandShop(t)
+	tx, err := testDB.BeginTx(ctx, nil)
+	require.NoError(t, err)
+	defer tx.Rollback()
+	exec := func(query string, args ...any) {
+		_, err := tx.ExecContext(ctx, query, args...)
+		require.NoError(t, err)
+	}
+	prefix := "FAST" + util.RandomString(8)
+	exec(`CREATE TEMP TABLE like_variant ON COMMIT DROP AS SELECT color_id, size_id FROM product_variants WHERE id = $1`, s.product("seed", 0).ID)
+	exec(`WITH p AS (INSERT INTO products (code, name, description) SELECT $1 || g, 'lady item ' || g, '' FROM generate_series(1, 4000) g RETURNING id, code)
+		INSERT INTO product_variants (product_id, color_id, size_id, barcode, price) SELECT p.id, l.color_id, l.size_id, p.code, 1000 FROM p, like_variant l`, prefix)
+	var group int64
+	require.NoError(t, tx.QueryRowContext(ctx, `INSERT INTO discount_list_rule_groups (discount_list_id, name) VALUES ($1, 'g') RETURNING id`, s.list).Scan(&group))
+	exec(`INSERT INTO discount_list_rules (discount_list_id, group_id, position, name_words, discount)
+		SELECT $1, $2, g, ARRAY['no' || g, 'such' || g, 'word' || g, 'here' || g], 10 FROM generate_series(1, 60) g`, s.list, group)
+	exec(`INSERT INTO discount_list_rules (discount_list_id, group_id, position, code_prefixes, name_words, discount)
+		VALUES ($1, $2, 99, ARRAY[$3::text], ARRAY['item'], 20)`, s.list, group, prefix)
+
+	start := time.Now()
+	exec(`SELECT refresh_discount_rules(ARRAY[$1::bigint], NULL)`, s.list)
+	took := time.Since(start)
+	t.Logf("60 word rules over 4,000 products: %s", took)
+	var n int
+	require.NoError(t, tx.QueryRowContext(ctx, `SELECT count(*) FROM discount_list_items WHERE discount_list_id = $1 AND discount = 20`, s.list).Scan(&n))
+	require.Equal(t, 4000, n)
+	require.Less(t, took, 2500*time.Millisecond)
+}

@@ -12,6 +12,22 @@ Measured or reported slow things that are not fixed yet.
 
 ## Entries
 
+### 2026-12-24 Working out discount rules: 5 s to 1 s
+
+**Symptom:** saving a rule, a price or a product name re-runs every list's rules
+at commit; with a sale of 60 rules it took seconds.
+
+**Finding** (copy of the prod catalog, 14,257 products, 114 rules): 5.1 s with the
+function of migration 224. Rules on words of the name made it minutes: Postgres
+folded the "prepare each rule once" step into the join and built every rule's
+lists and patterns again for each product.
+
+**Change:** that step is `MATERIALIZED` in `refresh_discount_rules` (migration 271)
+and in the no-discount rules' count (`discount_list_rule.sql`): about 1 s,
+same rows. So are the product facts, which a wrong row guess had worked out again
+for every rule. One product still takes 12 ms.
+Test: `TestDiscountRulesRefreshStaysFast`.
+
 ### 2026-11-23 Live view of tills: what it costs
 
 Not a slow thing, a cost check for a new feature (`docs/plans/live-view.md`).

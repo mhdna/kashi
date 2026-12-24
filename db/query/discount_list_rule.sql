@@ -96,7 +96,7 @@ DELETE FROM discount_list_rule_options WHERE rule_id = $1;
 -- ListDiscountListRules counts it as 0. Every variant another rule decided has a
 -- row, so only the variants with none are matched: far fewer than the whole
 -- catalog against every rule, which took seconds.
-WITH rules AS (
+WITH rules AS MATERIALIZED (
     SELECT r.id, r.position, r.max_price, r.over_price,
            ARRAY(SELECT discount_rule_word_pattern(x) FROM unnest(r.name_words) x) AS name_patterns,
            ARRAY(SELECT upper(x) || '%' FROM unnest(r.code_prefixes) x) AS prefixes,
