@@ -3,6 +3,21 @@
 One entry per bug fixed in kashi, newest first: what went wrong, why, and
 what changed. Add an entry in the same commit as the fix.
 
+## 2026-12-24: A sale pulled back onto a fresh till was refunded at the shelf price
+
+**Symptom:** after a till was set up again and pulled its history, returning an
+item sold on a deal or with an invoice discount credited its shelf price: a $30
+item sold at $10 came back as $30, and a free item as its full price.
+
+**Cause:** the history sent each line's price, percent and total, but not the
+deal, its amount or the invoice discount. The till works out a return from
+those, not from the total.
+
+**Fix:** the history carries all of them and what the line was sold as
+(`api/branch_history_sync.go`); the till stores them (kashi-pos
+`sync_branch_history.go`). Tests: `TestHistoryLinesCarryWhatCameOff`, kashi-pos
+`TestImportedSaleReturnsWhatWasPaid`.
+
 ## 2026-12-24: A remote return or live cart change hit the wrong line of a product
 
 **Symptom:** one barcode sold twice on a sale at different discounts (a summer

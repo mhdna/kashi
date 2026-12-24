@@ -2,6 +2,7 @@ package api
 
 import (
 	"bytes"
+	"context"
 	"database/sql"
 	"encoding/json"
 	"net/http"
@@ -117,4 +118,28 @@ func TestBranchSaleKeepsTheStand(t *testing.T) {
 	newTestServer(t, store).router.ServeHTTP(rec, newBranchRequest(t, http.MethodPost, "/branch/sales_invoices", body))
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	require.Equal(t, []string{"$10 stand", ""}, got)
+}
+
+// The history a till pulls back says everything that came off a line, or the
+// till would refund it at the shelf price.
+func TestHistoryLinesCarryWhatCameOff(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	store := mockdb.NewMockStore(ctrl)
+	store.EXPECT().ListBranchInvoiceItemsForHistory(gomock.Any(), gomock.Any()).Return([]db.ListBranchInvoiceItemsForHistoryRow{
+		{BranchInvoiceID: 7, UnitPrice: 3000, LineTotal: 900, Quantity: 1, Deal: "$10 each", DealDiscount: 2000, InvoiceDiscount: 100, SaleOption: "$10 stand"},
+		{BranchInvoiceID: 7, UnitPrice: 500, LineTotal: 500, Quantity: 1},
+	}, nil)
+	store.EXPECT().ListBranchInvoicePaymentsForHistory(gomock.Any(), gomock.Any()).Return(nil, nil).AnyTimes()
+	store.EXPECT().ListBranchInvoiceCouponCodesForHistory(gomock.Any(), gomock.Any()).Return(nil, nil).AnyTimes()
+	rows, err := newTestServer(t, store).branchInvoiceHistoryRows(context.Background(), 1, []db.BranchInvoice{{ID: 7, Kind: "sales"}})
+	require.NoError(t, err)
+	require.Len(t, rows, 1)
+	line := rows[0].Items[0]
+	require.Equal(t, line.UnitPrice-line.DealDiscount-line.InvoiceDiscount, line.LineTotal)
+	require.Equal(t, "$10 each", line.Deal)
+	require.Equal(t, "$10 stand", line.SaleOption)
+	plain, err := json.Marshal(rows[0].Items[1])
+	require.NoError(t, err)
+	require.NotContains(t, string(plain), "deal")
+	require.NotContains(t, string(plain), "sale_option")
 }
