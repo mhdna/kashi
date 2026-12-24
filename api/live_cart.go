@@ -165,8 +165,11 @@ func (server *Server) getLiveCarts(ctx *gin.Context) {
 // shares one barcode, so one is named by its line ref (the till's unknownRef,
 // reported as lineRef), and can take a deal choice too.
 type liveCartLineOverride struct {
-	Barcode     string `json:"barcode" binding:"required"`
-	LineRef     string `json:"line_ref,omitempty"`
+	Barcode string `json:"barcode" binding:"required"`
+	LineRef string `json:"line_ref,omitempty"`
+	// What the line is sold as (its season or stand): one barcode can be on
+	// two lines. "" takes every line of the barcode.
+	SaleOption  string `json:"sale_option,omitempty"`
 	PriceCents  *int64 `json:"price_cents,omitempty"`
 	Discount    *int64 `json:"discount,omitempty"`
 	NoDeal      bool   `json:"no_deal,omitempty"`

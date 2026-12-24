@@ -3,6 +3,22 @@
 One entry per bug fixed in kashi, newest first: what went wrong, why, and
 what changed. Add an entry in the same commit as the fix.
 
+## 2026-12-24: A remote return or live cart change hit the wrong line of a product
+
+**Symptom:** one barcode sold twice on a sale at different discounts (a summer
+and a winter unit): returning the second from kashi made the till return the
+first, at its money. Changing one line from the live cart changed both.
+
+**Cause:** the return named a line by product and shelf price only, and a live
+cart change by barcode only.
+
+**Fix:** both also say what the line was sold as, and the return its percent
+(`ui/src/utils/remoteReturnPayload.js`, `ui/src/utils/liveCart.js`,
+`api/live_cart.go`; kashi-pos `commands.go`, `live_cart.go`). Needs the till
+version that reads them; an older one behaves as before. Tests:
+`remoteReturnPayload.test.js`, `liveCart.test.js`, `TestSetLiveCartOverride`,
+kashi-pos `TestRemoteReturnPicksTheStand`, `TestLiveCartOverrideNamesTheStand`.
+
 ## 2026-12-12: Door camera flipped to "No picture yet" between frames
 
 **Symptom:** At Centro the Door camera showed the shop, then kept switching to a dimmed picture with the red "No picture yet. Is the till at this branch on...?", even though the till was sending. The camera's landscape picture also sat small in a tall portrait box.

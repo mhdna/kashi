@@ -37,7 +37,7 @@ func TestSetLiveCartOverride(t *testing.T) {
 	price := int64(4500)
 	body := map[string]any{
 		"register_id": registerID, "sale_ref": "sale-1", "all_deals_off": true,
-		"lines": []map[string]any{{"barcode": "123", "price_cents": price}},
+		"lines": []map[string]any{{"barcode": "123", "sale_option": "$10 stand", "price_cents": price}},
 	}
 
 	// Nothing reported yet.
@@ -61,6 +61,7 @@ func TestSetLiveCartOverride(t *testing.T) {
 		AllDealsOff bool   `json:"all_deals_off"`
 		Lines       []struct {
 			Barcode    string `json:"barcode"`
+			SaleOption string `json:"sale_option"`
 			PriceCents *int64 `json:"price_cents"`
 		} `json:"lines"`
 	}
@@ -69,6 +70,7 @@ func TestSetLiveCartOverride(t *testing.T) {
 	require.True(t, payload.AllDealsOff)
 	require.Len(t, payload.Lines, 1)
 	require.Equal(t, price, *payload.Lines[0].PriceCents)
+	require.Equal(t, "$10 stand", payload.Lines[0].SaleOption)
 
 	e, _ := server.liveCarts.get(registerID)
 	require.Equal(t, int64(9), e.LastCommandID)

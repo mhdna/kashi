@@ -823,6 +823,7 @@ type BranchInvoiceItem struct {
 	Deal            string        `json:"deal"`
 	DealDiscount    int64         `json:"deal_discount"`
 	InvoiceDiscount int64         `json:"invoice_discount"`
+	SaleOption      string        `json:"sale_option"`
 }
 
 type BranchInvoicePayment struct {

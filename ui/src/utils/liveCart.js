@@ -2,14 +2,20 @@
 // lines can be changed, what is typed for each, and the override sent to the
 // till (api/live_cart.go, kashi-pos live_cart.go).
 //
-// A product's line goes by its barcode. Every unknown item shares one
+// A product's line goes by its barcode and what it is sold as. Every unknown item shares one
 // barcode, so one goes by its line ref (the till's unknownRef, reported as
 // lineRef), and also takes a deal choice. A till too old to report lineRef
 // can't have its unknown items changed.
 
+// One barcode sold as two things (a season, or the stand it came from) is two
+// lines, each with its own price.
+function barcodeKey (barcode, saleOption) {
+  return saleOption ? `${barcode}|${saleOption}` : barcode
+}
+
 // The key a line's draft is kept under.
 export function lineKey (line) {
-  return line.unknown ? `ref:${line.lineRef}` : line.barcode
+  return line.unknown ? `ref:${line.lineRef}` : barcodeKey(line.barcode, line.saleOption)
 }
 
 // Whether kashi can change this line.
@@ -43,7 +49,7 @@ export function emptyLineDraft () {
 export function draftLinesFromOverrides (overrides) {
   const lines = {}
   for (const l of overrides?.lines || []) {
-    const key = l.line_ref ? `ref:${l.line_ref}` : l.barcode
+    const key = l.line_ref ? `ref:${l.line_ref}` : barcodeKey(l.barcode, l.sale_option)
     lines[key] = {
       price: l.price_cents == null ? '' : (l.price_cents / 100).toFixed(2),
       discount: l.discount == null ? '' : String(l.discount),
@@ -67,7 +73,11 @@ export function buildOverrideLines (cartLines, draftLines, allDealsOff) {
     const l = draftLines[key]
     if (!l) {continue}
     const entry = { barcode: line.barcode }
-    if (line.unknown) {entry.line_ref = line.lineRef}
+    if (line.unknown) {
+      entry.line_ref = line.lineRef
+    } else if (line.saleOption) {
+      entry.sale_option = line.saleOption
+    }
     if (String(l.price ?? '').trim() !== '') {
       const cents = Math.round(Number(l.price) * 100)
       if (!(cents > 0)) {throw new Error(`${line.name}: enter a price above 0.`)}

@@ -53,8 +53,9 @@ INSERT INTO branch_invoice_items (
   product_uid,
   unknown,
   deal,
-  deal_discount
-) VALUES ( $1, $2, $3, $4, $5, $6, $7, $8, $9, $10 )
+  deal_discount,
+  sale_option
+) VALUES ( $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11 )
 RETURNING *;
 
 -- name: ListBranchInvoiceItems :many

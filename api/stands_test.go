@@ -87,3 +87,34 @@ func TestSetStandRuleAPIRefuses(t *testing.T) {
 		})
 	}
 }
+
+// A sale's line keeps what it was sold as.
+func TestBranchSaleKeepsTheStand(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	store := mockdb.NewMockStore(ctrl)
+	stubBranchAuth(store)
+	store.EXPECT().GetBranchSettings(gomock.Any(), gomock.Any()).Return(db.BranchSetting{}, sql.ErrNoRows).AnyTimes()
+	store.EXPECT().GetBranchInvoiceByClientRef(gomock.Any(), gomock.Any()).Return(db.BranchInvoice{}, sql.ErrNoRows)
+	store.EXPECT().GetDefaultCurrency(gomock.Any()).Return(db.Currency{Code: "USD"}, nil).AnyTimes()
+	store.EXPECT().InheritBranchInvoiceCancellation(gomock.Any(), int64(1)).Return(nil)
+	var got []string
+	store.EXPECT().CreateBranchInvoiceTx(gomock.Any(), gomock.Any()).
+		DoAndReturn(func(_ any, arg db.CreateBranchInvoiceTxParams) (db.CreateBranchInvoiceTxResult, error) {
+			for _, item := range arg.Items {
+				got = append(got, item.SaleOption)
+			}
+			return db.CreateBranchInvoiceTxResult{Invoice: db.BranchInvoice{ID: 1}}, nil
+		})
+	body := map[string]any{
+		"client_ref": "stand-1", "branch_invoice_code": "S-1", "branch_cashbox_account_id": 1, "branch_shift_id": 1,
+		"branch_inventory_id": 1, "occurred_at": time.Now().UTC(), "historical": true,
+		"items": []map[string]any{
+			{"branch_product_id": 1, "quantity": 1, "unit_price": 3000, "line_total": 1000, "sale_option": "$10 stand"},
+			{"branch_product_id": 1, "quantity": 1, "unit_price": 3000, "line_total": 3000},
+		},
+	}
+	rec := httptest.NewRecorder()
+	newTestServer(t, store).router.ServeHTTP(rec, newBranchRequest(t, http.MethodPost, "/branch/sales_invoices", body))
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	require.Equal(t, []string{"$10 stand", ""}, got)
+}

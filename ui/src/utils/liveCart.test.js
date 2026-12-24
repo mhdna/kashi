@@ -3,6 +3,7 @@ import {
   buildOverrideLines,
   canSetLine,
   draftLinesFromOverrides,
+  emptyLineDraft,
   lineKey,
   lockedLineText,
   unknownDealItems,
@@ -76,5 +77,32 @@ describe('deal choices', () => {
   it("name the till's deal", () => {
     expect(unknownDealItems('B1G1').map(c => c.title)).toEqual(['As rung', 'B1G1 · else 30%', 'B1G1 · else 20%', 'No deal'])
     expect(unknownDealItems('').map(c => c.value)).toEqual(['', 'b2g1_30', 'b2g1_20', 'none'])
+  })
+})
+
+describe('one barcode from two stands', () => {
+  const half = { barcode: 'bc-P', name: 'Pants', qty: 1, saleOption: '50% stand' }
+  const ten = { barcode: 'bc-P', name: 'Pants', qty: 1, saleOption: '$10 stand' }
+
+  it('is two lines, each with its own draft', () => {
+    expect(lineKey(half)).not.toBe(lineKey(ten))
+    const drafts = { [lineKey(ten)]: { ...emptyLineDraft(), price: '7' } }
+    expect(buildOverrideLines([half, ten], drafts, false))
+      .toEqual([{ barcode: 'bc-P', sale_option: '$10 stand', price_cents: 700 }])
+  })
+
+  it('reads back what it sent onto the same line', () => {
+    const drafts = { [lineKey(half)]: { ...emptyLineDraft(), discount: '20' }, [lineKey(ten)]: { ...emptyLineDraft(), noDeal: true } }
+    const lines = buildOverrideLines([half, ten], drafts, false)
+    const back = draftLinesFromOverrides({ lines })
+    expect(back[lineKey(half)].discount).toBe('20')
+    expect(back[lineKey(ten)].noDeal).toBe(true)
+    expect(Object.keys(back)).toHaveLength(2)
+  })
+
+  it('sends no stand for a line without one', () => {
+    const plain = { barcode: 'bc-A', name: 'Shirt', qty: 1, saleOption: '' }
+    expect(buildOverrideLines([plain], { 'bc-A': { ...emptyLineDraft(), price: '9' } }, false))
+      .toEqual([{ barcode: 'bc-A', price_cents: 900 }])
   })
 })

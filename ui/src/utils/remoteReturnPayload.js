@@ -30,5 +30,20 @@ export function remoteReturnPayload ({ invoice, reason = '', items, replacements
   return payload
 }
 
+// The lines to return, from the dialog's rows. A product can sit on several
+// lines of one sale (a deal's paid and free units, two prices, two stands);
+// the price, percent and what it was sold as tell the till which.
+export function remoteReturnItems (rows) {
+  return rows
+    .filter(row => row.selected)
+    .map(({ item, quantity, maxQuantity }) => ({
+      branch_product_id: item.branch_product_id,
+      unit_price: item.unit_price,
+      discount: item.discount,
+      ...(item.sale_option ? { sale_option: item.sale_option } : {}),
+      quantity: Math.min(Math.max(1, Number(quantity) || 1), maxQuantity),
+    }))
+}
+
 export const REMOTE_RETURN_RECEIPT_LABEL = 'Print the receipt on the till'
 export const REMOTE_RETURN_RECEIPT_HINT = "Unticked, the till doesn't print it. Ticked, it prints if the till prints return receipts. It can be printed later with Print on till."
