@@ -14,8 +14,9 @@ import (
 )
 
 const countDiscountListRuleDecided = `-- name: CountDiscountListRuleDecided :many
-WITH rules AS (
-    SELECT r.id, r.position, r.max_price,
+WITH rules AS MATERIALIZED (
+    SELECT r.id, r.position, r.max_price, r.over_price,
+           ARRAY(SELECT discount_rule_word_pattern(x) FROM unnest(r.name_words) x) AS name_patterns,
            ARRAY(SELECT upper(x) || '%' FROM unnest(r.code_prefixes) x) AS prefixes,
            ARRAY(SELECT upper(x) || '%' FROM unnest(r.except_code_prefixes) x) AS except_prefixes,
            ARRAY(SELECT lower(x) FROM unnest(r.kinds) x) AS kinds,
@@ -29,7 +30,7 @@ WITH rules AS (
       AND NOT EXISTS (SELECT 1 FROM discount_list_rule_options o WHERE o.rule_id = r.id)
       AND EXISTS (SELECT 1 FROM discount_list_rule_groups g WHERE g.id = r.group_id AND g.is_enabled)
 ), undecided AS MATERIALIZED (
-    SELECT f.product_variant_id, f.product_id, f.code, f.kind, f.category, f.sub_category, f.origin, f.brand FROM discount_rule_facts f
+    SELECT f.product_variant_id, f.product_id, f.code, f.kind, f.category, f.sub_category, f.origin, f.brand, f.name FROM discount_rule_facts f
     WHERE NOT EXISTS (SELECT 1 FROM discount_list_items m
                       WHERE m.discount_list_id = $1 AND m.product_variant_id = f.product_variant_id)
       AND NOT EXISTS (SELECT 1 FROM discount_list_option_items m
@@ -45,11 +46,16 @@ WITH rules AS (
         AND (cardinality(r.sub_categories) = 0 OR f.sub_category = ANY (r.sub_categories))
         AND (cardinality(r.origins) = 0 OR f.origin = ANY (r.origins))
         AND (cardinality(r.brands) = 0 OR f.brand = ANY (r.brands))
+        AND (cardinality(r.name_patterns) = 0 OR f.name ~ ANY (r.name_patterns))
     -- As in refresh_discount_rules (000208): the price in the active price lists.
-    WHERE r.max_price IS NULL OR r.max_price >= (
-        SELECT min(i.price) FROM price_list_items i
-        JOIN price_lists l ON l.id = i.price_list_id AND l.is_active
-        WHERE i.product_variant_id = f.product_variant_id)
+    WHERE (r.max_price IS NULL OR r.max_price >= (
+              SELECT min(i.price) FROM price_list_items i
+              JOIN price_lists l ON l.id = i.price_list_id AND l.is_active
+              WHERE i.product_variant_id = f.product_variant_id))
+      AND (r.over_price IS NULL OR r.over_price < (
+              SELECT min(i.price) FROM price_list_items i
+              JOIN price_lists l ON l.id = i.price_list_id AND l.is_active
+              WHERE i.product_variant_id = f.product_variant_id))
     ORDER BY f.product_variant_id, r.position, r.id
 )
 SELECT rule_id, COUNT(*)::bigint AS variants FROM decided GROUP BY rule_id
@@ -92,15 +98,17 @@ const createDiscountListRule = `-- name: CreateDiscountListRule :one
 INSERT INTO discount_list_rules (
   discount_list_id, position, name,
   code_prefixes, except_code_prefixes, kinds, categories, sub_categories, origins, brands,
-  discount, deal_id, group_id, is_enabled, max_price, deal_fallback_percent
+  discount, deal_id, group_id, is_enabled, max_price, deal_fallback_percent,
+  name_words, over_price, ask_options
 ) VALUES (
   $1, $2, $3,
   $4::text[], $5::text[], $6::text[],
   $7::text[], $8::text[], $9::text[],
   $10::text[], $11, $12::bigint,
   $13, $14, $15::bigint,
-  $16::smallint
-) RETURNING id, discount_list_id, position, name, code_prefixes, except_code_prefixes, kinds, categories, sub_categories, origins, brands, discount, created_at, deal_id, is_enabled, group_id, max_price, deal_fallback_percent
+  $16::smallint,
+  $17::text[], $18::bigint, $19
+) RETURNING id, discount_list_id, position, name, code_prefixes, except_code_prefixes, kinds, categories, sub_categories, origins, brands, discount, created_at, deal_id, is_enabled, group_id, max_price, deal_fallback_percent, ask_options, name_words, over_price
 `
 
 type CreateDiscountListRuleParams struct {
@@ -120,6 +128,9 @@ type CreateDiscountListRuleParams struct {
 	IsEnabled           bool          `json:"is_enabled"`
 	MaxPrice            sql.NullInt64 `json:"max_price"`
 	DealFallbackPercent sql.NullInt16 `json:"deal_fallback_percent"`
+	NameWords           []string      `json:"name_words"`
+	OverPrice           sql.NullInt64 `json:"over_price"`
+	AskOptions          bool          `json:"ask_options"`
 }
 
 func (q *Queries) CreateDiscountListRule(ctx context.Context, arg CreateDiscountListRuleParams) (DiscountListRule, error) {
@@ -140,6 +151,9 @@ func (q *Queries) CreateDiscountListRule(ctx context.Context, arg CreateDiscount
 		arg.IsEnabled,
 		arg.MaxPrice,
 		arg.DealFallbackPercent,
+		pq.Array(arg.NameWords),
+		arg.OverPrice,
+		arg.AskOptions,
 	)
 	var i DiscountListRule
 	err := row.Scan(
@@ -161,6 +175,9 @@ func (q *Queries) CreateDiscountListRule(ctx context.Context, arg CreateDiscount
 		&i.GroupID,
 		&i.MaxPrice,
 		&i.DealFallbackPercent,
+		&i.AskOptions,
+		pq.Array(&i.NameWords),
+		&i.OverPrice,
 	)
 	return i, err
 }
@@ -198,18 +215,24 @@ func (q *Queries) CreateDiscountListRuleGroup(ctx context.Context, arg CreateDis
 }
 
 const createDiscountListRuleOption = `-- name: CreateDiscountListRuleOption :exec
-INSERT INTO discount_list_rule_options (rule_id, sale_option_id, discount)
-VALUES ($1, $2, $3)
+INSERT INTO discount_list_rule_options (rule_id, sale_option_id, discount, deal_id)
+VALUES ($1, $2, $3, $4)
 `
 
 type CreateDiscountListRuleOptionParams struct {
-	RuleID       int64 `json:"rule_id"`
-	SaleOptionID int64 `json:"sale_option_id"`
-	Discount     int16 `json:"discount"`
+	RuleID       int64         `json:"rule_id"`
+	SaleOptionID int64         `json:"sale_option_id"`
+	Discount     int16         `json:"discount"`
+	DealID       sql.NullInt64 `json:"deal_id"`
 }
 
 func (q *Queries) CreateDiscountListRuleOption(ctx context.Context, arg CreateDiscountListRuleOptionParams) error {
-	_, err := q.db.ExecContext(ctx, createDiscountListRuleOption, arg.RuleID, arg.SaleOptionID, arg.Discount)
+	_, err := q.db.ExecContext(ctx, createDiscountListRuleOption,
+		arg.RuleID,
+		arg.SaleOptionID,
+		arg.Discount,
+		arg.DealID,
+	)
 	return err
 }
 
@@ -309,7 +332,7 @@ func (q *Queries) ListDiscountListRuleGroups(ctx context.Context, discountListID
 }
 
 const listDiscountListRuleOptions = `-- name: ListDiscountListRuleOptions :many
-SELECT o.rule_id, o.sale_option_id, so.name AS sale_option, o.discount
+SELECT o.rule_id, o.sale_option_id, so.name AS sale_option, o.discount, o.deal_id
 FROM discount_list_rule_options o
 JOIN discount_list_rules r ON r.id = o.rule_id
 JOIN sale_options so ON so.id = o.sale_option_id
@@ -318,10 +341,11 @@ ORDER BY o.rule_id, so.sort_order
 `
 
 type ListDiscountListRuleOptionsRow struct {
-	RuleID       int64  `json:"rule_id"`
-	SaleOptionID int64  `json:"sale_option_id"`
-	SaleOption   string `json:"sale_option"`
-	Discount     int16  `json:"discount"`
+	RuleID       int64         `json:"rule_id"`
+	SaleOptionID int64         `json:"sale_option_id"`
+	SaleOption   string        `json:"sale_option"`
+	Discount     int16         `json:"discount"`
+	DealID       sql.NullInt64 `json:"deal_id"`
 }
 
 // Option discounts of a list's rules; options travel by name, as on the tills.
@@ -339,6 +363,7 @@ func (q *Queries) ListDiscountListRuleOptions(ctx context.Context, discountListI
 			&i.SaleOptionID,
 			&i.SaleOption,
 			&i.Discount,
+			&i.DealID,
 		); err != nil {
 			return nil, err
 		}
@@ -354,7 +379,7 @@ func (q *Queries) ListDiscountListRuleOptions(ctx context.Context, discountListI
 }
 
 const listDiscountListRules = `-- name: ListDiscountListRules :many
-SELECT r.id, r.discount_list_id, r.position, r.name, r.code_prefixes, r.except_code_prefixes, r.kinds, r.categories, r.sub_categories, r.origins, r.brands, r.discount, r.created_at, r.deal_id, r.is_enabled, r.group_id, r.max_price, r.deal_fallback_percent,
+SELECT r.id, r.discount_list_id, r.position, r.name, r.code_prefixes, r.except_code_prefixes, r.kinds, r.categories, r.sub_categories, r.origins, r.brands, r.discount, r.created_at, r.deal_id, r.is_enabled, r.group_id, r.max_price, r.deal_fallback_percent, r.ask_options, r.name_words, r.over_price,
        (SELECT COUNT(DISTINCT x.product_variant_id) FROM (
           SELECT product_variant_id FROM discount_list_items WHERE rule_id = r.id
           UNION ALL
@@ -384,6 +409,9 @@ type ListDiscountListRulesRow struct {
 	GroupID             int64         `json:"group_id"`
 	MaxPrice            sql.NullInt64 `json:"max_price"`
 	DealFallbackPercent sql.NullInt16 `json:"deal_fallback_percent"`
+	AskOptions          bool          `json:"ask_options"`
+	NameWords           []string      `json:"name_words"`
+	OverPrice           sql.NullInt64 `json:"over_price"`
 	Variants            int64         `json:"variants"`
 }
 
@@ -417,6 +445,9 @@ func (q *Queries) ListDiscountListRules(ctx context.Context, discountListID int6
 			&i.GroupID,
 			&i.MaxPrice,
 			&i.DealFallbackPercent,
+			&i.AskOptions,
+			pq.Array(&i.NameWords),
+			&i.OverPrice,
 			&i.Variants,
 		); err != nil {
 			return nil, err
@@ -440,8 +471,10 @@ SET position = $1, name = $2,
     sub_categories = $7::text[], origins = $8::text[],
     brands = $9::text[], discount = $10, deal_id = $11::bigint,
     group_id = $12, is_enabled = $13, max_price = $14::bigint,
-    deal_fallback_percent = $15::smallint
-WHERE id = $16 AND discount_list_id = $17
+    deal_fallback_percent = $15::smallint,
+    name_words = $16::text[], over_price = $17::bigint,
+    ask_options = $18
+WHERE id = $19 AND discount_list_id = $20
 `
 
 type UpdateDiscountListRuleParams struct {
@@ -460,6 +493,9 @@ type UpdateDiscountListRuleParams struct {
 	IsEnabled           bool          `json:"is_enabled"`
 	MaxPrice            sql.NullInt64 `json:"max_price"`
 	DealFallbackPercent sql.NullInt16 `json:"deal_fallback_percent"`
+	NameWords           []string      `json:"name_words"`
+	OverPrice           sql.NullInt64 `json:"over_price"`
+	AskOptions          bool          `json:"ask_options"`
 	ID                  int64         `json:"id"`
 	DiscountListID      int64         `json:"discount_list_id"`
 }
@@ -483,6 +519,9 @@ func (q *Queries) UpdateDiscountListRule(ctx context.Context, arg UpdateDiscount
 		arg.IsEnabled,
 		arg.MaxPrice,
 		arg.DealFallbackPercent,
+		pq.Array(arg.NameWords),
+		arg.OverPrice,
+		arg.AskOptions,
 		arg.ID,
 		arg.DiscountListID,
 	)

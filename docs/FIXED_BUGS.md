@@ -3,6 +3,37 @@
 One entry per bug fixed in kashi, newest first: what went wrong, why, and
 what changed. Add an entry in the same commit as the fix.
 
+## 2026-12-24: A sale pulled back onto a fresh till was refunded at the shelf price
+
+**Symptom:** after a till was set up again and pulled its history, returning an
+item sold on a deal or with an invoice discount credited its shelf price: a $30
+item sold at $10 came back as $30, and a free item as its full price.
+
+**Cause:** the history sent each line's price, percent and total, but not the
+deal, its amount or the invoice discount. The till works out a return from
+those, not from the total.
+
+**Fix:** the history carries all of them and what the line was sold as
+(`api/branch_history_sync.go`); the till stores them (kashi-pos
+`sync_branch_history.go`). Tests: `TestHistoryLinesCarryWhatCameOff`, kashi-pos
+`TestImportedSaleReturnsWhatWasPaid`.
+
+## 2026-12-24: A remote return or live cart change hit the wrong line of a product
+
+**Symptom:** one barcode sold twice on a sale at different discounts (a summer
+and a winter unit): returning the second from kashi made the till return the
+first, at its money. Changing one line from the live cart changed both.
+
+**Cause:** the return named a line by product and shelf price only, and a live
+cart change by barcode only.
+
+**Fix:** both also say what the line was sold as, and the return its percent
+(`ui/src/utils/remoteReturnPayload.js`, `ui/src/utils/liveCart.js`,
+`api/live_cart.go`; kashi-pos `commands.go`, `live_cart.go`). Needs the till
+version that reads them; an older one behaves as before. Tests:
+`remoteReturnPayload.test.js`, `liveCart.test.js`, `TestSetLiveCartOverride`,
+kashi-pos `TestRemoteReturnPicksTheStand`, `TestLiveCartOverrideNamesTheStand`.
+
 ## 2026-12-12: Door camera flipped to "No picture yet" between frames
 
 **Symptom:** At Centro the Door camera showed the shop, then kept switching to a dimmed picture with the red "No picture yet. Is the till at this branch on...?", even though the till was sending. The camera's landscape picture also sat small in a tall portrait box.

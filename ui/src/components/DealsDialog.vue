@@ -218,6 +218,7 @@
     { name: 'Buy 3 get 2 free', kind: 'buy_get', buy_qty: 3, get_qty: 2, percent: 100 },
     { name: '2nd item 50% off', kind: 'buy_get', buy_qty: 1, get_qty: 1, percent: 50 },
     { name: 'Every 3rd item 50% off', kind: 'buy_get', buy_qty: 2, get_qty: 1, percent: 50 },
+    { name: '$10 each', kind: 'bundle_price', buy_qty: 1, bundle_price: 1000 },
     { name: '3 for $50', kind: 'bundle_price', buy_qty: 3, bundle_price: 5000 },
     { name: 'Buy 3+, 20% off all', kind: 'volume_percent', buy_qty: 3, percent: 20 },
   ]

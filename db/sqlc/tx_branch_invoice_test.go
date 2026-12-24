@@ -125,7 +125,7 @@ func TestCreateBranchInvoiceTx_KeepsDealLines(t *testing.T) {
 		},
 		Items: []BranchInvoiceItemParams{
 			{Barcode: variant.Barcode, Quantity: 2, UnitPrice: 1000, LineTotal: 2000, Deal: "Buy 2 get 1"},
-			{Barcode: variant.Barcode, Quantity: 1, UnitPrice: 1000, LineTotal: 0, Deal: "Buy 2 get 1", DealDiscount: 1000},
+			{Barcode: variant.Barcode, Quantity: 1, UnitPrice: 1000, LineTotal: 0, Deal: "Buy 2 get 1", DealDiscount: 1000, SaleOption: "$10 stand"},
 		},
 	})
 	require.NoError(t, err)
@@ -135,4 +135,12 @@ func TestCreateBranchInvoiceTx_KeepsDealLines(t *testing.T) {
 	require.Equal(t, "Buy 2 get 1", items[1].Deal)
 	require.Equal(t, int64(1000), items[1].DealDiscount)
 	require.Equal(t, int64(0), items[1].LineTotal)
+	require.Equal(t, []string{"", "$10 stand"}, []string{items[0].SaleOption, items[1].SaleOption})
+
+	// What a till being set up again gets back.
+	history, err := testQueries.ListBranchInvoiceItemsForHistory(context.Background(), []int64{result.Invoice.ID})
+	require.NoError(t, err)
+	require.Len(t, history, 2)
+	require.Equal(t, "$10 stand", history[1].SaleOption)
+	require.Equal(t, int64(1000), history[1].DealDiscount)
 }

@@ -473,7 +473,7 @@ WITH rows AS (
   WHERE dli.discount_list_id = $4
   UNION ALL
   SELECT dloi.discount_list_id, dloi.product_variant_id, dloi.discount,
-         so.id, so.name, so.sort_order, dloi.rule_id, NULL::bigint
+         so.id, so.name, so.sort_order, dloi.rule_id, dloi.deal_id
   FROM discount_list_option_items dloi
   JOIN sale_options so ON so.id = dloi.sale_option_id
   WHERE dloi.discount_list_id = $4
@@ -538,7 +538,7 @@ type ListDiscountListItemsWithProductRow struct {
 // See ListPriceListItemsWithProduct: rows are variant-level, so the label needs
 // the barcode and color/size to be identifiable. Option rows (000199) are
 // listed alongside the plain ones; sale_option_id 0 / sale_option ” marks a
-// plain row. Only a plain row can name a deal (000201).
+// plain row.
 func (q *Queries) ListDiscountListItemsWithProduct(ctx context.Context, arg ListDiscountListItemsWithProductParams) ([]ListDiscountListItemsWithProductRow, error) {
 	rows, err := q.db.QueryContext(ctx, listDiscountListItemsWithProduct,
 		arg.Search,

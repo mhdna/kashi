@@ -58,13 +58,13 @@ WITH matched AS (
 )
 INSERT INTO discount_list_option_items (discount_list_id, product_variant_id, sale_option_id, discount)
 SELECT sqlc.arg(discount_list_id), variant_id, sqlc.arg(sale_option_id), sqlc.arg(discount) FROM matched
-ON CONFLICT (discount_list_id, product_variant_id, sale_option_id) DO UPDATE SET discount = EXCLUDED.discount, rule_id = NULL
+ON CONFLICT (discount_list_id, product_variant_id, sale_option_id) DO UPDATE SET discount = EXCLUDED.discount, rule_id = NULL, deal_id = NULL, asks = false
 RETURNING product_variant_id;
 
 -- name: UpsertDiscountListOptionItem :exec
 INSERT INTO discount_list_option_items (discount_list_id, product_variant_id, sale_option_id, discount)
 VALUES ($1, $2, $3, $4)
-ON CONFLICT (discount_list_id, product_variant_id, sale_option_id) DO UPDATE SET discount = EXCLUDED.discount, rule_id = NULL;
+ON CONFLICT (discount_list_id, product_variant_id, sale_option_id) DO UPDATE SET discount = EXCLUDED.discount, rule_id = NULL, deal_id = NULL, asks = false;
 
 -- name: DeleteDiscountListOptionItem :exec
 DELETE FROM discount_list_option_items
@@ -83,10 +83,12 @@ WHERE discount_list_id = sqlc.arg(discount_list_id)
 -- name: ListDiscountListOptionItemsForSync :many
 -- Options travel by name, like colors and attributes: a till has no copy of
 -- kashi's sale_options ids.
-SELECT pv.uid AS product_variant_uid, so.name AS sale_option, dloi.discount
+SELECT pv.uid AS product_variant_uid, so.name AS sale_option, dloi.discount,
+       deals.uid AS deal_uid, dloi.asks, so.sort_order
 FROM discount_list_option_items dloi
 JOIN product_variants pv ON pv.id = dloi.product_variant_id
 JOIN sale_options so ON so.id = dloi.sale_option_id
+LEFT JOIN deals ON deals.id = dloi.deal_id
 WHERE dloi.discount_list_id = $1
 ORDER BY pv.uid, so.name;
 

@@ -67,7 +67,7 @@ WITH matched AS (
 )
 INSERT INTO discount_list_option_items (discount_list_id, product_variant_id, sale_option_id, discount)
 SELECT $1, variant_id, $2, $3 FROM matched
-ON CONFLICT (discount_list_id, product_variant_id, sale_option_id) DO UPDATE SET discount = EXCLUDED.discount, rule_id = NULL
+ON CONFLICT (discount_list_id, product_variant_id, sale_option_id) DO UPDATE SET discount = EXCLUDED.discount, rule_id = NULL, deal_id = NULL, asks = false
 RETURNING product_variant_id
 `
 
@@ -208,18 +208,23 @@ func (q *Queries) GetSaleOption(ctx context.Context, id int64) (SaleOption, erro
 }
 
 const listDiscountListOptionItemsForSync = `-- name: ListDiscountListOptionItemsForSync :many
-SELECT pv.uid AS product_variant_uid, so.name AS sale_option, dloi.discount
+SELECT pv.uid AS product_variant_uid, so.name AS sale_option, dloi.discount,
+       deals.uid AS deal_uid, dloi.asks, so.sort_order
 FROM discount_list_option_items dloi
 JOIN product_variants pv ON pv.id = dloi.product_variant_id
 JOIN sale_options so ON so.id = dloi.sale_option_id
+LEFT JOIN deals ON deals.id = dloi.deal_id
 WHERE dloi.discount_list_id = $1
 ORDER BY pv.uid, so.name
 `
 
 type ListDiscountListOptionItemsForSyncRow struct {
-	ProductVariantUid uuid.UUID `json:"product_variant_uid"`
-	SaleOption        string    `json:"sale_option"`
-	Discount          int16     `json:"discount"`
+	ProductVariantUid uuid.UUID     `json:"product_variant_uid"`
+	SaleOption        string        `json:"sale_option"`
+	Discount          int16         `json:"discount"`
+	DealUid           uuid.NullUUID `json:"deal_uid"`
+	Asks              bool          `json:"asks"`
+	SortOrder         int32         `json:"sort_order"`
 }
 
 // Options travel by name, like colors and attributes: a till has no copy of
@@ -233,7 +238,14 @@ func (q *Queries) ListDiscountListOptionItemsForSync(ctx context.Context, discou
 	items := []ListDiscountListOptionItemsForSyncRow{}
 	for rows.Next() {
 		var i ListDiscountListOptionItemsForSyncRow
-		if err := rows.Scan(&i.ProductVariantUid, &i.SaleOption, &i.Discount); err != nil {
+		if err := rows.Scan(
+			&i.ProductVariantUid,
+			&i.SaleOption,
+			&i.Discount,
+			&i.DealUid,
+			&i.Asks,
+			&i.SortOrder,
+		); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -347,7 +359,7 @@ func (q *Queries) SetVariantPickForEntries(ctx context.Context, arg SetVariantPi
 const upsertDiscountListOptionItem = `-- name: UpsertDiscountListOptionItem :exec
 INSERT INTO discount_list_option_items (discount_list_id, product_variant_id, sale_option_id, discount)
 VALUES ($1, $2, $3, $4)
-ON CONFLICT (discount_list_id, product_variant_id, sale_option_id) DO UPDATE SET discount = EXCLUDED.discount, rule_id = NULL
+ON CONFLICT (discount_list_id, product_variant_id, sale_option_id) DO UPDATE SET discount = EXCLUDED.discount, rule_id = NULL, deal_id = NULL, asks = false
 `
 
 type UpsertDiscountListOptionItemParams struct {

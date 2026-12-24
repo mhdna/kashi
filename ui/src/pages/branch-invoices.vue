@@ -501,7 +501,9 @@
   import { canOpenForExchange } from '@/utils/exchangeOpening'
   import { countInvoiceFilters, emptyFilters, invoiceFilterParams, invoiceFilterSummary } from '@/utils/invoiceFilters'
   import { estimateCents, paymentStatus, toPayload, unpricedReplacements } from '@/utils/paymentEntry'
+  import { remoteReturnItems } from '@/utils/remoteReturnPayload'
   import { canEditRefund } from '@/utils/returnEdit'
+  import { soldLineName } from '@/utils/soldLine'
 
   const props = defineProps({
     branches: { type: Array, default: () => [] },
@@ -544,7 +546,7 @@
   // Lines carry the till's own product id, meaningless here; the name comes
   // from the variant kashi matched it to (blank when it never matched).
   function productName (item) {
-    return item?.product_name || `Unknown product (#${item?.branch_product_id})`
+    return soldLineName(item)
   }
 
   // Free: the deal took each unit's whole price. deal_discount is signed like
@@ -863,8 +865,6 @@
       // everything checked reproduces today's whole-invoice return.
       remoteReturnRows.value = invoiceItems.map(item => ({
         item,
-        branch_product_id: item.branch_product_id,
-        unit_price: item.unit_price,
         maxQuantity: item.quantity,
         quantity: item.quantity,
         selected: true,
@@ -880,15 +880,7 @@
     remoteReturnLoading.value = true
     remoteSendingPayments.value = withPayments
     try {
-      const items = remoteReturnRows.value
-        .filter(row => row.selected)
-        .map(row => ({
-          branch_product_id: row.branch_product_id,
-          // A product can sit on several lines of one sale (a deal's paid
-          // and free units, or two prices); the price tells the till which.
-          unit_price: row.unit_price,
-          quantity: Math.min(Math.max(1, Number(row.quantity) || 1), row.maxQuantity),
-        }))
+      const items = remoteReturnItems(remoteReturnRows.value)
       const replacementLines = remoteMode.value === 'exchange'
         ? replacements.value.map(row => ({ variant_id: row.variant.id, quantity: row.quantity }))
         : []

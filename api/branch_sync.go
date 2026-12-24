@@ -111,6 +111,8 @@ type branchInvoiceItemRequest struct {
 	// it took off the line. Empty from tills that predate deals.
 	Deal         string `json:"deal"`
 	DealDiscount int64  `json:"deal_discount"`
+	// What the line was sold as (000272): a season, or the stand it came from.
+	SaleOption string `json:"sale_option"`
 	// The line's share of the sale's invoice discount (000212); LineTotal
 	// already has it off. 0 from tills that predate it.
 	InvoiceDiscount int64 `json:"invoice_discount"`
@@ -292,6 +294,7 @@ func (server *Server) createBranchInvoice(ctx *gin.Context, kind string) {
 			Quantity:        item.Quantity,
 			Deal:            item.Deal,
 			DealDiscount:    item.DealDiscount,
+			SaleOption:      item.SaleOption,
 			InvoiceDiscount: item.InvoiceDiscount,
 		})
 	}

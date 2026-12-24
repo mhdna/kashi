@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { remoteReturnPayload } from './remoteReturnPayload'
+import { remoteReturnItems, remoteReturnPayload } from './remoteReturnPayload'
+import { soldLineName } from './soldLine'
 
 // The sale RS/CT/2026/00068 returned from: SA/CT/2026/02923.
 const sale = { id: 123_286, client_ref: '46a9e27e-1ad6-48c4-a798-3d95121e3c01' }
@@ -75,5 +76,44 @@ describe('remoteReturnPayload payments', () => {
   })
   it('a cancel never carries payments', () => {
     expect(remoteReturnPayload({ invoice: sale, cancel: true, payments })).not.toHaveProperty('payments')
+  })
+})
+
+describe('remoteReturnItems', () => {
+  const row = (over, item) => ({
+    selected: true,
+    quantity: 1,
+    maxQuantity: 2,
+    ...over,
+    item: { branch_product_id: 5, unit_price: 3000, discount: 0, sale_option: '', ...item },
+  })
+
+  it('tells apart lines sold at one shelf price', () => {
+    expect(remoteReturnItems([
+      row({}, { discount: 50, sale_option: '50% stand' }),
+      row({}, { sale_option: '$10 stand' }),
+    ])).toEqual([
+      { branch_product_id: 5, unit_price: 3000, discount: 50, sale_option: '50% stand', quantity: 1 },
+      { branch_product_id: 5, unit_price: 3000, discount: 0, sale_option: '$10 stand', quantity: 1 },
+    ])
+  })
+
+  it('names no stand on an older line, which has none to match', () => {
+    expect(remoteReturnItems([row()])[0]).not.toHaveProperty('sale_option')
+    expect(remoteReturnItems([row({}, { sale_option: undefined })])[0]).not.toHaveProperty('sale_option')
+  })
+
+  it('leaves out what is unticked and keeps quantities within the line', () => {
+    const quantities = [0, '', 1, 2, 9, 'x'].map(quantity => remoteReturnItems([row({ quantity })])[0].quantity)
+    expect(quantities).toEqual([1, 1, 1, 2, 2, 1])
+    expect(remoteReturnItems([row({ selected: false })])).toEqual([])
+  })
+})
+
+describe('soldLineName', () => {
+  it('says what the line was sold as', () => {
+    expect(soldLineName({ product_name: 'Lady Pants', sale_option: '$10 stand' })).toBe('Lady Pants ($10 stand)')
+    expect(soldLineName({ product_name: 'Lady Pants', sale_option: '' })).toBe('Lady Pants')
+    expect(soldLineName({ branch_product_id: 12 })).toBe('Unknown product (#12)')
   })
 })

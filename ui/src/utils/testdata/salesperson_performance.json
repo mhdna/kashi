@@ -28,7 +28,8 @@
           "unknown": false,
           "deal": "",
           "deal_discount": 0,
-          "invoice_discount": 0
+          "invoice_discount": 0,
+          "sale_option": ""
         },
         {
           "id": 102,
@@ -42,7 +43,8 @@
           "unknown": false,
           "deal": "",
           "deal_discount": 0,
-          "invoice_discount": 0
+          "invoice_discount": 0,
+          "sale_option": ""
         }
       ]
     },
@@ -68,7 +70,8 @@
           "unknown": false,
           "deal": "Buy 1 get 1",
           "deal_discount": 0,
-          "invoice_discount": 0
+          "invoice_discount": 0,
+          "sale_option": ""
         },
         {
           "id": 104,
@@ -82,7 +85,8 @@
           "unknown": false,
           "deal": "Buy 1 get 1",
           "deal_discount": 4500,
-          "invoice_discount": 0
+          "invoice_discount": 0,
+          "sale_option": ""
         }
       ]
     },
@@ -108,7 +112,8 @@
           "unknown": false,
           "deal": "",
           "deal_discount": 0,
-          "invoice_discount": 1000
+          "invoice_discount": 1000,
+          "sale_option": ""
         }
       ]
     },
@@ -134,7 +139,8 @@
           "unknown": false,
           "deal": "",
           "deal_discount": 0,
-          "invoice_discount": 0
+          "invoice_discount": 0,
+          "sale_option": ""
         }
       ]
     }
@@ -163,7 +169,8 @@
           "unknown": false,
           "deal": "",
           "deal_discount": 0,
-          "invoice_discount": 0
+          "invoice_discount": 0,
+          "sale_option": ""
         }
       ]
     },
@@ -190,7 +197,8 @@
           "unknown": false,
           "deal": "",
           "deal_discount": 0,
-          "invoice_discount": -500
+          "invoice_discount": -500,
+          "sale_option": ""
         },
         {
           "id": 203,
@@ -204,7 +212,8 @@
           "unknown": false,
           "deal": "",
           "deal_discount": 0,
-          "invoice_discount": 0
+          "invoice_discount": 0,
+          "sale_option": ""
         }
       ]
     }

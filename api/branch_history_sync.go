@@ -20,6 +20,12 @@ type syncBranchInvoiceHistoryItem struct {
 	LineTotal  int64  `json:"line_total"`
 	Discount   int16  `json:"discount"`
 	Quantity   int64  `json:"quantity"`
+	// What else came off the line, and what it was sold as: without them the
+	// till would refund an imported sale at the shelf price.
+	Deal            string `json:"deal,omitempty"`
+	DealDiscount    int64  `json:"deal_discount,omitempty"`
+	InvoiceDiscount int64  `json:"invoice_discount,omitempty"`
+	SaleOption      string `json:"sale_option,omitempty"`
 }
 
 // syncBranchInvoiceHistoryPayment is one settlement line. CouponCode is set
@@ -101,6 +107,11 @@ func (server *Server) branchInvoiceHistoryRows(ctx context.Context, branchID int
 			LineTotal:  it.LineTotal,
 			Discount:   it.Discount,
 			Quantity:   it.Quantity,
+
+			Deal:            it.Deal,
+			DealDiscount:    it.DealDiscount,
+			InvoiceDiscount: it.InvoiceDiscount,
+			SaleOption:      it.SaleOption,
 		})
 	}
 

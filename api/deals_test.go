@@ -46,10 +46,16 @@ func TestDealRequestParams(t *testing.T) {
 	require.Equal(t, int32(0), p.GetQty)
 	require.Equal(t, int16(0), p.Percent)
 
+	// A bundle of one is a fixed price (000271).
+	p, err = dealRequest{Name: "$10", Kind: dealBundlePrice, BuyQty: 1, BundlePrice: 1000}.params()
+	require.NoError(t, err)
+	require.Equal(t, int64(1000), p.BundlePrice)
+
 	for _, bad := range []dealRequest{
 		{Kind: dealBuyGet, BuyQty: 2, GetQty: 1, Percent: 100},
 		{Name: "x", Kind: dealBuyGet, BuyQty: 2, Percent: 100},
-		{Name: "x", Kind: dealBundlePrice, BuyQty: 1, BundlePrice: 100},
+		{Name: "x", Kind: dealBundlePrice, BundlePrice: 100},
+		{Name: "x", Kind: dealBundlePrice, BuyQty: 1},
 		{Name: "x", Kind: dealVolumePercent, BuyQty: 3},
 		{Name: "x", Kind: "spend", BuyQty: 3, Percent: 10},
 	} {

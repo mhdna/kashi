@@ -292,6 +292,28 @@
               multiple
               variant="outlined"
             />
+            <v-combobox
+              v-model="form.name_words"
+              chips
+              closable-chips
+              density="compact"
+              hide-details
+              :label="t('Name has the word')"
+              multiple
+              :placeholder="t('e.g. winter dress')"
+              variant="outlined"
+            />
+            <v-text-field
+              v-model="form.overPrice"
+              density="compact"
+              hide-details
+              :label="t('Price above')"
+              min="0"
+              prefix="$"
+              step="0.01"
+              type="number"
+              variant="outlined"
+            />
             <v-text-field
               v-model="form.maxPrice"
               density="compact"
@@ -363,37 +385,80 @@
               type="number"
               variant="outlined"
             />
-            <v-text-field
-              v-for="o in saleOptions"
-              :key="o.id"
-              v-model="form.options[o.id]"
+          </div>
+          <!-- What a line gets when it is sold as an option: a season the
+               product asks, or, with the switch on, the stand it came from. -->
+          <div v-if="form.dealId === 0" class="mt-4">
+            <v-switch
+              v-model="form.ask"
+              color="primary"
               density="compact"
-:hint="t('when the till sells it as this')"
-              :label="t('Sold as {name}', { name: o.name })"
-              max="100"
-              min="0"
-              persistent-hint
-:placeholder="t('same')"
-              style="max-width: 170px"
-              suffix="%"
-              type="number"
-              variant="outlined"
+              hide-details
+              :label="t('Ask the cashier which stand it is from')"
+            />
+            <p class="text-body-2 text-medium-emphasis mb-2">
+              {{ form.ask
+                ? t('The till shows these choices when one of these products is scanned. The discount above is for tills not updated yet.')
+                : t('These apply only to products that already ask at the till, like Summer or Winter.') }}
+            </p>
+            <div v-for="(row, i) in form.choices" :key="i" class="choice-row mb-2">
+              <v-combobox
+                v-model="row.option"
+                density="compact"
+                hide-details
+                :items="optionNames"
+                :label="form.ask ? t('Stand') : t('Sold as')"
+                variant="outlined"
+              />
+              <v-select
+                v-model="row.dealId"
+                density="compact"
+                hide-details
+                :items="choiceGives"
+                :label="t('Gives')"
+                variant="outlined"
+              />
+              <v-text-field
+                v-if="row.dealId === 0"
+                v-model="row.percent"
+                density="compact"
+                hide-details
+                :label="t('Discount')"
+                max="100"
+                min="0"
+                suffix="%"
+                type="number"
+                variant="outlined"
+              />
+              <span v-else />
+              <v-btn
+                density="comfortable"
+                icon="mdi-close"
+                size="small"
+                :title="t('Remove')"
+                variant="text"
+                @click="form.choices.splice(i, 1)"
+              />
+            </div>
+            <v-btn
+              prepend-icon="mdi-plus"
+              size="small"
+              :text="t('Add a choice')"
+              variant="text"
+              @click="form.choices.push({ option: '', dealId: 0, percent: '' })"
             />
           </div>
-          <v-alert
-            v-if="Object.values(form.options).some(v => v !== '' && v != null)"
-            class="mt-3"
-            density="compact"
-            type="info"
-            variant="tonal"
-          >
-            {{ t('Option discounts apply only to products that ask at the till (“Ask at the till”).') }}
-          </v-alert>
         </v-card-text>
         <v-card-actions>
           <v-spacer />
           <v-btn :text="t('Cancel')" variant="text" @click="ruleDialog = false" />
-          <v-btn color="primary" :text="t('Done')" variant="flat" @click="applyRule" />
+          <v-btn
+            color="primary"
+            :loading="applying"
+            :text="t('Done')"
+            variant="flat"
+            @click="applyRule"
+          />
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -406,6 +471,7 @@
   import { useNotify } from '@/composables/useNotify'
   import { API_BASE } from '@/config'
   import { t } from '@/i18n'
+  import { choiceRows, choicesPayload, choicesText, wholePercent as percent, typedCents } from '@/utils/discountRule'
 
   const props = defineProps({
     listId: { type: Number, required: true },
@@ -427,6 +493,7 @@
   const CONDITIONS = [
     { key: 'code_prefixes', label: 'Code', fmt: v => `${v}…` },
     { key: 'except_code_prefixes', label: 'Not', fmt: v => `${v}…` },
+    { key: 'name_words', label: 'Name', fmt: v => v },
     ...attributeFields.map(f => ({ key: f.key, label: f.label, fmt: v => v })),
   ]
 
@@ -486,7 +553,7 @@
   ])
 
   function hasConditions (rule) {
-    return rule.max_price > 0
+    return rule.max_price > 0 || rule.over_price > 0
       || CONDITIONS.some(c => c.key !== 'except_code_prefixes' && (rule[c.key] ?? []).length > 0)
   }
 
@@ -494,6 +561,7 @@
     const chips = CONDITIONS.flatMap(c => (rule[c.key] ?? []).length > 0
       ? [`${t(c.label)}: ${rule[c.key].map(v => c.fmt(v)).join(', ')}`]
       : [])
+    if (rule.over_price > 0) chips.push(t('Price: above ${amount}', { amount: rule.over_price / 100 }))
     if (rule.max_price > 0) chips.push(t('Price: up to ${amount}', { amount: rule.max_price / 100 }))
     return hasConditions(rule) ? chips : [t('Every product'), ...chips]
   }
@@ -503,9 +571,10 @@
       const name = props.deals.find(d => d.id === rule.deal_id)?.name ?? t('Deal')
       return rule.deal_fallback_percent != null ? `${name}, ${t('otherwise')} ${rule.deal_fallback_percent}%` : name
     }
-    const parts = (rule.options ?? []).map(o => `${o.sale_option} ${o.discount}%`)
+    const choices = choicesText(rule.options, id => props.deals.find(d => d.id === id)?.name ?? t('Deal'))
+    if (rule.ask_options) return t('Asks: {choices}', { choices })
     const plain = rule.discount > 0 ? `${rule.discount}%` : t('No discount')
-    return parts.length > 0 ? `${plain}, ${parts.join(', ')}` : plain
+    return choices ? `${plain}, ${choices}` : plain
   }
 
   const ruleCount = computed(() => groups.value.reduce((n, group) => n + group.rules.length, 0))
@@ -588,7 +657,27 @@
   const ruleDialog = ref(false)
   // Where the rule being edited is; rule -1 adds one to the group.
   const editing = reactive({ group: -1, rule: -1 })
-  const form = reactive({ name: '', discount: '0', options: {}, dealId: 0, dealFallback: '', allProducts: false, group: 0, maxPrice: '' })
+  const form = reactive({ name: '', discount: '0', choices: [], ask: false, dealId: 0, dealFallback: '', allProducts: false, group: 0, maxPrice: '', overPrice: '' })
+
+  // Options made here, until the page reads them again.
+  const madeOptions = ref([])
+  const allOptions = computed(() => [...props.saleOptions, ...madeOptions.value.filter(o => !props.saleOptions.some(p => p.id === o.id))])
+  const optionNames = computed(() => allOptions.value.map(o => o.name))
+  const choiceGives = computed(() => [{ title: t('A discount'), value: 0 }, ...props.deals.map(d => ({ title: d.name, value: d.id }))])
+
+  // A till knows an option by its name and shows them in this order, so the
+  // ones made here go after the seasons, first typed first.
+  async function createOption (name) {
+    const sort_order = Math.max(9, ...allOptions.value.map(o => o.sort_order ?? 0)) + 1
+    const res = await authFetch(`${API_BASE}/sale_options`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, sort_order }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(data.error || `Request failed with status ${res.status}`)
+    madeOptions.value = [...madeOptions.value, data.sale_option]
+  }
 
   // The deal's own fallback, shown in the empty "Otherwise" field.
   const dealFallbackPlaceholder = computed(() => {
@@ -605,6 +694,7 @@
     form.name = rule.name ?? ''
     for (const c of CONDITIONS) form[c.key] = [...(rule[c.key] ?? [])]
     form.maxPrice = rule.max_price > 0 ? String(rule.max_price / 100) : ''
+    form.overPrice = rule.over_price > 0 ? String(rule.over_price / 100) : ''
     form.discount = String(rule.discount ?? 0)
     // A saved rule giving nothing at all is shown as "No discount".
     const givesNothing = r >= 0 && !rule.deal_id && !rule.discount && (rule.options ?? []).length === 0
@@ -612,19 +702,14 @@
     form.dealFallback = rule.deal_fallback_percent != null ? String(rule.deal_fallback_percent) : ''
     // A saved rule with no conditions is an "every product" one.
     form.allProducts = r >= 0 && !hasConditions(rule)
-    form.options = Object.fromEntries(props.saleOptions.map(o => {
-      const found = (rule.options ?? []).find(x => x.sale_option_id === o.id)
-      return [o.id, found ? String(found.discount) : '']
-    }))
+    form.choices = choiceRows(rule)
+    form.ask = Boolean(rule.ask_options)
     ruleDialog.value = true
   }
 
-  function percent (value) {
-    const n = Number(value)
-    return Number.isInteger(n) && n >= 0 && n <= 100 ? n : null
-  }
+  const applying = ref(false)
 
-  function applyRule () {
+  async function applyRule () {
     const noDiscount = form.dealId === NO_DISCOUNT
     const dealId = noDiscount ? 0 : form.dealId
     const discount = dealId || noDiscount ? 0 : percent(form.discount)
@@ -632,17 +717,13 @@
       notify.error(t('Enter a discount from 0 to 100.'))
       return
     }
-    const options = []
-    // A deal replaces the discount, whatever the option, so it has no option discounts.
-    for (const o of dealId || noDiscount ? [] : props.saleOptions) {
-      const raw = form.options[o.id]
-      if (raw === '' || raw == null) continue
-      const d = percent(raw)
-      if (d === null) {
-        notify.error(t('Enter a {name} discount from 0 to 100, or leave it empty.', { name: o.name }))
-        return
-      }
-      options.push({ sale_option_id: o.id, sale_option: o.name, discount: d })
+    // A rule that is itself a deal, or an exclusion, has no choices.
+    const ask = !dealId && !noDiscount && form.ask
+    const choices = dealId || noDiscount ? [] : form.choices
+    let picked = choicesPayload(choices, allOptions.value, ask)
+    if (picked.error) {
+      notify.error(t(picked.error, picked.values))
+      return
     }
     let dealFallback = null
     if (dealId && String(form.dealFallback).trim() !== '') {
@@ -653,20 +734,35 @@
       }
     }
     const old = editing.rule >= 0 ? groups.value[editing.group].rules[editing.rule] : null
-    const rule = { id: old?.id ?? 0, name: form.name.trim(), discount, options, deal_id: dealId, deal_fallback_percent: dealFallback, enabled: old?.enabled ?? true, variants: 0 }
+    const rule = { id: old?.id ?? 0, name: form.name.trim(), discount, options: picked.options, ask_options: ask, deal_id: dealId, deal_fallback_percent: dealFallback, enabled: old?.enabled ?? true, variants: 0 }
     for (const c of CONDITIONS) {
       rule[c.key] = form.allProducts ? [] : form[c.key].map(v => String(v).trim()).filter(Boolean)
     }
-    const maxPrice = form.allProducts || String(form.maxPrice).trim() === '' ? 0 : Math.round(Number(form.maxPrice) * 100)
-    if (!Number.isFinite(maxPrice) || maxPrice < 0) {
+    const maxPrice = form.allProducts ? 0 : typedCents(form.maxPrice)
+    const overPrice = form.allProducts ? 0 : typedCents(form.overPrice)
+    if (maxPrice === null || overPrice === null) {
       notify.error(t('Enter the price limit in dollars, like 1.11, or leave it empty.'))
       return
     }
     rule.max_price = maxPrice
+    rule.over_price = overPrice
     rule.all_products = form.allProducts
     if (!form.allProducts && !hasConditions(rule)) {
       notify.error(t('Give the rule at least one condition: a code start, kind, category, origin, brand or price.'))
       return
+    }
+    if (picked.missing.length > 0) {
+      applying.value = true
+      try {
+        for (const name of picked.missing) await createOption(name)
+      } catch (error) {
+        notify.error(error.message)
+        return
+      } finally {
+        applying.value = false
+      }
+      picked = choicesPayload(choices, allOptions.value, ask)
+      rule.options = picked.options
     }
     // The first rule of a list with no groups makes one for it.
     if (groups.value.length === 0) groups.value = [{ name: 'Rules', enabled: true, rules: [] }]
@@ -714,6 +810,13 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+/* The deal's name can be long: it gets the room, the percent stays narrow. */
+.choice-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1.2fr 110px auto;
+  gap: 8px;
+  align-items: center;
 }
 .rules-table td {
   vertical-align: middle;

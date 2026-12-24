@@ -10,8 +10,10 @@ SELECT * FROM deals WHERE id = $1;
 -- Every deal, with how many list rows and rules put it on products, so the
 -- page can say where a deal is used before it is changed or deleted.
 SELECT d.*,
-       (SELECT COUNT(*) FROM discount_list_items i WHERE i.deal_id = d.id)::bigint AS variants,
-       (SELECT COUNT(*) FROM discount_list_rules r WHERE r.deal_id = d.id)::bigint AS rules
+       ((SELECT COUNT(*) FROM discount_list_items i WHERE i.deal_id = d.id)
+        + (SELECT COUNT(*) FROM discount_list_option_items i WHERE i.deal_id = d.id))::bigint AS variants,
+       ((SELECT COUNT(*) FROM discount_list_rules r WHERE r.deal_id = d.id)
+        + (SELECT COUNT(DISTINCT o.rule_id) FROM discount_list_rule_options o WHERE o.deal_id = d.id))::bigint AS rules
 FROM deals d
 ORDER BY d.name, d.id;
 
@@ -29,5 +31,6 @@ DELETE FROM deals WHERE id = $1;
 -- The deals a list's rows name: they travel with the list, so the till
 -- always has the terms of every deal it can price.
 SELECT d.* FROM deals d
-WHERE d.id IN (SELECT deal_id FROM discount_list_items WHERE discount_list_id = $1)
+WHERE d.id IN (SELECT i.deal_id FROM discount_list_items i WHERE i.discount_list_id = $1
+               UNION SELECT oi.deal_id FROM discount_list_option_items oi WHERE oi.discount_list_id = $1)
 ORDER BY d.id;

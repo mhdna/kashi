@@ -823,6 +823,7 @@ type BranchInvoiceItem struct {
 	Deal            string        `json:"deal"`
 	DealDiscount    int64         `json:"deal_discount"`
 	InvoiceDiscount int64         `json:"invoice_discount"`
+	SaleOption      string        `json:"sale_option"`
 }
 
 type BranchInvoicePayment struct {
@@ -1326,6 +1327,8 @@ type DiscountListOptionItem struct {
 	SaleOptionID     int64         `json:"sale_option_id"`
 	Discount         int16         `json:"discount"`
 	RuleID           sql.NullInt64 `json:"rule_id"`
+	DealID           sql.NullInt64 `json:"deal_id"`
+	Asks             bool          `json:"asks"`
 }
 
 type DiscountListRule struct {
@@ -1347,6 +1350,9 @@ type DiscountListRule struct {
 	GroupID             int64         `json:"group_id"`
 	MaxPrice            sql.NullInt64 `json:"max_price"`
 	DealFallbackPercent sql.NullInt16 `json:"deal_fallback_percent"`
+	AskOptions          bool          `json:"ask_options"`
+	NameWords           []string      `json:"name_words"`
+	OverPrice           sql.NullInt64 `json:"over_price"`
 }
 
 type DiscountListRuleGroup struct {
@@ -1359,9 +1365,10 @@ type DiscountListRuleGroup struct {
 }
 
 type DiscountListRuleOption struct {
-	RuleID       int64 `json:"rule_id"`
-	SaleOptionID int64 `json:"sale_option_id"`
-	Discount     int16 `json:"discount"`
+	RuleID       int64         `json:"rule_id"`
+	SaleOptionID int64         `json:"sale_option_id"`
+	Discount     int16         `json:"discount"`
+	DealID       sql.NullInt64 `json:"deal_id"`
 }
 
 type DiscountRuleFact struct {
@@ -1373,6 +1380,7 @@ type DiscountRuleFact struct {
 	SubCategory      string      `json:"sub_category"`
 	Origin           string      `json:"origin"`
 	Brand            string      `json:"brand"`
+	Name             string      `json:"name"`
 }
 
 type DiscountRulesDirty struct {

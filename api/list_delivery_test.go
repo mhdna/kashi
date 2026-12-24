@@ -74,6 +74,15 @@ func TestListFingerprintVector(t *testing.T) {
 	require.Equal(t, 3, discount.Rows)
 	require.Equal(t, "e26eb35c5243c924941d9c727c36f816bc8719c8f8f3c93f45cc09b96ebdf9f0", discount.Hash)
 
+	// Stands (000271): an option row with a deal, and rows the list asks.
+	stands := discountListFingerprint(nil, []db.ListDiscountListOptionItemsForSyncRow{
+		{ProductVariantUid: a, SaleOption: "50% stand", Discount: 50, Asks: true, SortOrder: 10},
+		{ProductVariantUid: a, SaleOption: "$10 stand", DealUid: deal, Asks: true, SortOrder: 11},
+		{ProductVariantUid: b, SaleOption: "Spring", DealUid: deal, SortOrder: 3},
+	})
+	require.Equal(t, 3, stands.Rows)
+	require.Equal(t, "2465b8116ad7bde57ae13bac9bd2622654ed17214d41771a5dd8129df2313181", stands.Hash)
+
 	price := priceListFingerprint([]db.ListPriceListItemsForSyncRow{{ProductVariantUid: b, Price: 1900}, {ProductVariantUid: a, Price: 500}})
 	require.Equal(t, 2, price.Rows)
 	require.Equal(t, "151e829b427adfbd99b1a5c9a150810ba7f380a8f69ba71a3946d69ddc1c16ed", price.Hash)

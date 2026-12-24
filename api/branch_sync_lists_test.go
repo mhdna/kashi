@@ -128,7 +128,7 @@ func TestBranchSyncChanges_DiscountLists_SendsItemsInline(t *testing.T) {
 	stubBranchAuth(store)
 	stubNoListRemovals(store)
 
-	variantUID, dealVariantUID, dealUID := uuid.New(), uuid.New(), uuid.New()
+	variantUID, dealVariantUID, dealUID, tenUID := uuid.New(), uuid.New(), uuid.New(), uuid.New()
 
 	store.EXPECT().
 		ListDiscountListsForBranchSync(gomock.Any(), gomock.Any()).
@@ -148,12 +148,14 @@ func TestBranchSyncChanges_DiscountLists_SendsItemsInline(t *testing.T) {
 		ListDealsForDiscountListSync(gomock.Any(), gomock.Eq(int64(3))).
 		Return([]db.Deal{
 			{ID: 4, Uid: dealUID, Name: "Buy 2 get 1", Kind: dealBuyGet, BuyQty: 2, GetQty: 1, Percent: 100},
+			{ID: 5, Uid: tenUID, Name: "$10", Kind: dealBundlePrice, BuyQty: 1, BundlePrice: 1000},
 		}, nil)
 
 	store.EXPECT().
 		ListDiscountListOptionItemsForSync(gomock.Any(), gomock.Eq(int64(3))).
 		Return([]db.ListDiscountListOptionItemsForSyncRow{
-			{ProductVariantUid: variantUID, SaleOption: "Summer", Discount: 50},
+			{ProductVariantUid: variantUID, SaleOption: "Summer", Discount: 50, SortOrder: 1},
+			{ProductVariantUid: dealVariantUID, SaleOption: "$10 stand", DealUid: uuid.NullUUID{UUID: tenUID, Valid: true}, Asks: true, SortOrder: 11},
 		}, nil)
 
 	server := newTestServer(t, store)
@@ -174,10 +176,12 @@ func TestBranchSyncChanges_DiscountLists_SendsItemsInline(t *testing.T) {
 	require.Equal(t, dealUID, *body.Items[0].Items[1].DealUID)
 	require.Equal(t, []syncDeal{
 		{UID: dealUID, Name: "Buy 2 get 1", Kind: dealBuyGet, BuyQty: 2, GetQty: 1, Percent: 100},
+		{UID: tenUID, Name: "$10", Kind: dealBundlePrice, BuyQty: 1, BundlePrice: 1000},
 	}, body.Items[0].Deals)
 	// Option rows ride beside the plain items, never among them.
 	require.Equal(t, []syncDiscountListOptionItem{
 		{ProductVariantUID: variantUID, SaleOption: "Summer", Discount: 50},
+		{ProductVariantUID: dealVariantUID, SaleOption: "$10 stand", DealUID: &tenUID, Asks: true, SortOrder: 11},
 	}, body.Items[0].OptionItems)
 }
 

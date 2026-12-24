@@ -63,8 +63,9 @@ func (req dealRequest) params() (db.CreateDealParams, error) {
 		p.GetQty, p.Percent, p.FallbackPercent = req.GetQty, req.Percent, req.FallbackPercent
 		p.FallbackOnlyWithoutSet = req.FallbackOnlyWithoutSet && req.FallbackPercent > 0
 	case dealBundlePrice:
-		if req.BuyQty < 2 {
-			return p, errors.New("a bundle is at least 2 units")
+		// A bundle of one is a fixed price: "$10 each" (000271).
+		if req.BuyQty < 1 {
+			return p, errors.New("a bundle is at least 1 unit")
 		}
 		if req.BundlePrice <= 0 {
 			return p, errors.New("give the bundle's price")

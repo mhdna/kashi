@@ -25,6 +25,8 @@ type BranchInvoiceItemParams struct {
 	// A deal line (000202): the deal's name and what it took off the line.
 	Deal         string `json:"deal"`
 	DealDiscount int64  `json:"deal_discount"`
+	// What the line was sold as (000272): a season, or the stand it came from.
+	SaleOption string `json:"sale_option"`
 	// The line's share of the sale's invoice discount (000212), cents;
 	// LineTotal already has it off.
 	InvoiceDiscount int64 `json:"invoice_discount"`
@@ -145,6 +147,7 @@ func (store *SQLStore) CreateBranchInvoiceTx(ctx context.Context, arg CreateBran
 				Unknown:         item.Unknown || item.Barcode == UnknownItemBarcode,
 				Deal:            item.Deal,
 				DealDiscount:    item.DealDiscount,
+				SaleOption:      item.SaleOption,
 			})
 			if err != nil {
 				return err

@@ -232,7 +232,7 @@ func (q *Queries) ListBranchInvoiceHistoryForSync(ctx context.Context, arg ListB
 
 const listBranchInvoiceItemsForHistory = `-- name: ListBranchInvoiceItemsForHistory :many
 SELECT
-  bii.id, bii.branch_invoice_id, bii.branch_product_id, bii.unit_price, bii.line_total, bii.discount, bii.quantity, bii.product_uid, bii.unknown, bii.deal, bii.deal_discount, bii.invoice_discount,
+  bii.id, bii.branch_invoice_id, bii.branch_product_id, bii.unit_price, bii.line_total, bii.discount, bii.quantity, bii.product_uid, bii.unknown, bii.deal, bii.deal_discount, bii.invoice_discount, bii.sale_option,
   pv.barcode AS resolved_barcode
 FROM branch_invoice_items bii
 LEFT JOIN product_variants pv ON pv.uid = bii.product_uid
@@ -253,6 +253,7 @@ type ListBranchInvoiceItemsForHistoryRow struct {
 	Deal            string         `json:"deal"`
 	DealDiscount    int64          `json:"deal_discount"`
 	InvoiceDiscount int64          `json:"invoice_discount"`
+	SaleOption      string         `json:"sale_option"`
 	ResolvedBarcode sql.NullString `json:"resolved_barcode"`
 }
 
@@ -285,6 +286,7 @@ func (q *Queries) ListBranchInvoiceItemsForHistory(ctx context.Context, branchIn
 			&i.Deal,
 			&i.DealDiscount,
 			&i.InvoiceDiscount,
+			&i.SaleOption,
 			&i.ResolvedBarcode,
 		); err != nil {
 			return nil, err

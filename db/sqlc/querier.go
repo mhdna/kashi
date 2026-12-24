@@ -1357,7 +1357,7 @@ type Querier interface {
 	// See ListPriceListItemsWithProduct: rows are variant-level, so the label needs
 	// the barcode and color/size to be identifiable. Option rows (000199) are
 	// listed alongside the plain ones; sale_option_id 0 / sale_option '' marks a
-	// plain row. Only a plain row can name a deal (000201).
+	// plain row.
 	ListDiscountListItemsWithProduct(ctx context.Context, arg ListDiscountListItemsWithProductParams) ([]ListDiscountListItemsWithProductRow, error)
 	// Options travel by name, like colors and attributes: a till has no copy of
 	// kashi's sale_options ids.
