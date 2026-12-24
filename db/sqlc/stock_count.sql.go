@@ -300,21 +300,21 @@ func (q *Queries) SetStockCountNote(ctx context.Context, arg SetStockCountNotePa
 
 const setStockCountStatus = `-- name: SetStockCountStatus :one
 UPDATE stock_counts
-SET status = $2,
-    posted_at = CASE WHEN $2 = 'posted' THEN now() ELSE posted_at END,
-    posted_by = CASE WHEN $2 = 'posted' THEN $3 ELSE posted_by END
-WHERE id = $1
+SET status = $1::stock_count_status,
+    posted_at = CASE WHEN $1::stock_count_status = 'posted' THEN now() ELSE posted_at END,
+    posted_by = CASE WHEN $1::stock_count_status = 'posted' THEN $2 ELSE posted_by END
+WHERE id = $3
 RETURNING id, inventory_id, code, status, note, counted_at, posted_at, created_by, posted_by, created_at
 `
 
 type SetStockCountStatusParams struct {
-	ID       int64            `json:"id"`
 	Status   StockCountStatus `json:"status"`
 	PostedBy sql.NullInt64    `json:"posted_by"`
+	ID       int64            `json:"id"`
 }
 
 func (q *Queries) SetStockCountStatus(ctx context.Context, arg SetStockCountStatusParams) (StockCount, error) {
-	row := q.db.QueryRowContext(ctx, setStockCountStatus, arg.ID, arg.Status, arg.PostedBy)
+	row := q.db.QueryRowContext(ctx, setStockCountStatus, arg.Status, arg.PostedBy, arg.ID)
 	var i StockCount
 	err := row.Scan(
 		&i.ID,

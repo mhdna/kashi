@@ -139,8 +139,13 @@ func (server *Server) listBranchTargets(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, envelope{"targets": responses})
 }
 
+// The id is bound on its own: binding it together with the body checked the
+// body's required fields before the body was read.
+type updateBranchTargetURI struct {
+	ID int64 `uri:"id" binding:"required,min=1"`
+}
+
 type updateBranchTargetRequest struct {
-	ID           int64     `uri:"id" binding:"required,min=1"`
 	DateFrom     time.Time `json:"date_from" binding:"required"`
 	DateTo       time.Time `json:"date_to" binding:"required"`
 	TargetAmount int64     `json:"target_amount" binding:"required,min=1"`
@@ -149,11 +154,12 @@ type updateBranchTargetRequest struct {
 }
 
 func (server *Server) updateBranchTarget(ctx *gin.Context) {
-	var req updateBranchTargetRequest
-	if err := ctx.ShouldBindUri(&req); err != nil {
+	var uri updateBranchTargetURI
+	if err := ctx.ShouldBindUri(&uri); err != nil {
 		server.writeError(ctx, http.StatusBadRequest, err)
 		return
 	}
+	var req updateBranchTargetRequest
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		server.writeError(ctx, http.StatusBadRequest, err)
 		return
@@ -165,7 +171,7 @@ func (server *Server) updateBranchTarget(ctx *gin.Context) {
 
 	color := req.Color
 	if color == "" {
-		existing, err := server.store.GetBranchTarget(ctx, req.ID)
+		existing, err := server.store.GetBranchTarget(ctx, uri.ID)
 		if err != nil {
 			if err == sql.ErrNoRows {
 				server.writeError(ctx, http.StatusNotFound, err)
@@ -178,7 +184,7 @@ func (server *Server) updateBranchTarget(ctx *gin.Context) {
 	}
 
 	target, err := server.store.UpdateBranchTarget(ctx, db.UpdateBranchTargetParams{
-		ID:           req.ID,
+		ID:           uri.ID,
 		DateFrom:     req.DateFrom,
 		DateTo:       req.DateTo,
 		TargetAmount: req.TargetAmount,

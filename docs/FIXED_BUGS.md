@@ -3,6 +3,22 @@
 One entry per bug fixed in kashi, newest first: what went wrong, why, and
 what changed. Add an entry in the same commit as the fix.
 
+## 2026-12-24: Changing a target, and applying or cancelling a stock count, never worked
+
+**Symptom:** saving a change to a branch target or a repeating target answered
+"Field validation for 'DateFrom' failed", whatever was typed. Applying or
+cancelling a stock count answered a server error and left the count a draft.
+Found while adding both to kashi-mobile.
+
+**Cause:** the target's id and body shared one struct, so reading the id from
+the address already demanded the body's fields. The stock count query used its
+status parameter as an enum and as text, which Postgres refuses.
+
+**Fix:** the id is bound on its own (`api/branch_target.go`,
+`api/branch_target_series.go`) and the query says the parameter's type
+(`db/query/stock_count.sql`). Tests: `api/branch_target_update_test.go`,
+`db/sqlc/tx_stock_count_test.go`.
+
 ## 2026-12-24: A sale pulled back onto a fresh till was refunded at the shelf price
 
 **Symptom:** after a till was set up again and pulled its history, returning an
