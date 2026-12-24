@@ -202,7 +202,7 @@ func TestDealKindChecks(t *testing.T) {
 	for _, bad := range []CreateDealParams{
 		{Name: "no reward", Kind: "buy_get", BuyQty: 2, GetQty: 0, Percent: 100},
 		{Name: "no percent", Kind: "buy_get", BuyQty: 2, GetQty: 1},
-		{Name: "bundle of one", Kind: "bundle_price", BuyQty: 1, BundlePrice: 500},
+		{Name: "bundle of none", Kind: "bundle_price", BuyQty: 0, BundlePrice: 500},
 		{Name: "bundle no price", Kind: "bundle_price", BuyQty: 3},
 		{Name: "volume no percent", Kind: "volume_percent", BuyQty: 3},
 		{Name: "unknown", Kind: "spend", BuyQty: 3, Percent: 10},

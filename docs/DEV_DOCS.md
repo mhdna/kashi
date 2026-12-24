@@ -252,6 +252,26 @@ Business settings (WhatsApp credentials, templates, webhook secret) live **in th
 
 Item codes match exactly or as a prefix written `ABC*`, any case.
 
+## Stands and fixed prices {icon=mdiTagMultiple}
+
+::: glance
+- A discount rule can make the till ==ask which stand a product came from== and price it by the answer.
+- A fixed price is a deal: `bundle_price` with `buy_qty` 1, "1 for $10".
+- The list asks, not the product: only branches on the list are asked, and only while it is on.
+:::
+
+Migration 000271, editor `DiscountListRules.vue`, logic `ui/src/utils/discountRule.js`.
+
+| Piece | Behaviour |
+|---|---|
+| `discount_list_rules.ask_options` | The till asks the rule's own options, in place of the product's (`product_sale_options`). |
+| `discount_list_rule_options.deal_id` | An option gives a percent or a deal, never both. |
+| `name_words` | Whole words or phrases in the product name; a plural s matches ("bra" is not "bracelet"). |
+| `over_price` / `max_price` | "Above $25" (exactly $25 is not above) / "up to $25", from the active price lists. |
+| Fixed price above the shelf price | The shelf price is charged. |
+| Sync | `option_items` carry `deal_uid`, `asks`, `sort_order`; the list fingerprint covers them. |
+| A till not updated yet | Doesn't ask, and gives the rule's plain percent. A fixed price does nothing on it, and its list shows as different on the delivery panel. |
+
 ## Unknown items {icon=mdiHelpBox}
 
 - A till sells a product with no code after a **phone photographs every unit**; the sale waits until each unit has a picture (or a manager's pass).
@@ -490,6 +510,7 @@ Add a Symptom / Cause / Fix entry to `docs/FIXED_BUGS.md` in the same commit.
 - 2026-10-23 | Product rules and Centro list | Attributes back-filled on production; discount list stored as rules (migration 000200).
 - 2026-10-29 | WhatsApp rating poll | Option to send purchase details inside the rating poll.
 - 2026-11-09 | Auto-fill rewritten | Rules read the real code convention (EF6LJE10 = outlet lady jeans, 2026, price 10), generated from a script (migration 000232).
+- 2026-12-24 | Stands and fixed prices | A rule can ask which stand a product is from; deals of one unit are fixed prices (migration 000271).
 - 2026-10-31 | Loading polish | No skeleton/loader flashes on fast loads; report fixes.
 :::
 

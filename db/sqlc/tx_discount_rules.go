@@ -1,14 +1,24 @@
 package db
 
-import "context"
+import (
+	"context"
+	"database/sql"
+)
 
 // DiscountListRuleInput is one rule as the list page sends it: the rule and
-// its option discounts (sale option id -> discount).
+// what each option gives (by sale option id).
 type DiscountListRuleInput struct {
 	// ID is the saved rule this is, 0 for a new one.
 	ID      int64
 	Rule    CreateDiscountListRuleParams
-	Options map[int64]int16
+	Options map[int64]DiscountListRuleOptionInput
+}
+
+// DiscountListRuleOptionInput is what a line gets when it is sold as an option:
+// a percent, or a deal in its place (000271).
+type DiscountListRuleOptionInput struct {
+	Discount int16
+	DealID   sql.NullInt64
 }
 
 // DiscountListRuleGroupInput is one named set of rules (000203), switched on
@@ -65,7 +75,7 @@ func (store *SQLStore) ReplaceDiscountListRuleGroupsTx(ctx context.Context, list
 				position++
 				// A nil condition reaches Postgres as NULL; it means "any".
 				for _, list := range []*[]string{&r.CodePrefixes, &r.ExceptCodePrefixes, &r.Kinds,
-					&r.Categories, &r.SubCategories, &r.Origins, &r.Brands} {
+					&r.Categories, &r.SubCategories, &r.Origins, &r.Brands, &r.NameWords} {
 					if *list == nil {
 						*list = []string{}
 					}
@@ -80,6 +90,7 @@ func (store *SQLStore) ReplaceDiscountListRuleGroupsTx(ctx context.Context, list
 						Discount: r.Discount, DealID: r.DealID, GroupID: r.GroupID, IsEnabled: r.IsEnabled,
 						DealFallbackPercent: r.DealFallbackPercent,
 						MaxPrice:            r.MaxPrice,
+						NameWords:           r.NameWords, OverPrice: r.OverPrice, AskOptions: r.AskOptions,
 					})
 					if err != nil {
 						return err
@@ -97,9 +108,9 @@ func (store *SQLStore) ReplaceDiscountListRuleGroupsTx(ctx context.Context, list
 				if err := q.DeleteDiscountListRuleOptions(ctx, ruleID); err != nil {
 					return err
 				}
-				for optionID, discount := range rule.Options {
+				for optionID, gives := range rule.Options {
 					if err := q.CreateDiscountListRuleOption(ctx, CreateDiscountListRuleOptionParams{
-						RuleID: ruleID, SaleOptionID: optionID, Discount: discount,
+						RuleID: ruleID, SaleOptionID: optionID, Discount: gives.Discount, DealID: gives.DealID,
 					}); err != nil {
 						return err
 					}

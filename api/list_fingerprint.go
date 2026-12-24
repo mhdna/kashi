@@ -22,7 +22,9 @@ import (
 //	price list:     "<variant uid>|<price>"
 //	discount list:  "<variant uid>|<discount>|<deal uid>|<deal fallback>" (a row
 //	                with no deal or fallback leaves those empty), then its option
-//	                rows as "o|<variant uid>|<sale option>|<discount>"
+//	                rows as "o|<variant uid>|<sale option>|<discount>", and for one with
+//	                a deal or that the list asks, "|<deal uid>|<sort order>" after it
+//	                (sort order empty when the list doesn't ask it)
 
 type listFingerprint struct {
 	Rows int
@@ -63,7 +65,18 @@ func discountListFingerprint(rows []db.ListDiscountListItemsForSyncRow, options 
 		lines = append(lines, fmt.Sprintf("%s|%d|%s|%s", r.ProductVariantUid, r.Discount, deal, fallback))
 	}
 	for _, o := range options {
-		lines = append(lines, fmt.Sprintf("o|%s|%s|%d", o.ProductVariantUid, o.SaleOption, o.Discount))
+		line := fmt.Sprintf("o|%s|%s|%d", o.ProductVariantUid, o.SaleOption, o.Discount)
+		if o.DealUid.Valid || o.Asks {
+			deal, asks := "", ""
+			if o.DealUid.Valid {
+				deal = o.DealUid.UUID.String()
+			}
+			if o.Asks {
+				asks = strconv.Itoa(int(o.SortOrder))
+			}
+			line += "|" + deal + "|" + asks
+		}
+		lines = append(lines, line)
 	}
 	return fingerprintLines(lines)
 }

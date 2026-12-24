@@ -93,8 +93,10 @@ func (q *Queries) GetDeal(ctx context.Context, id int64) (Deal, error) {
 
 const listDeals = `-- name: ListDeals :many
 SELECT d.id, d.uid, d.name, d.kind, d.buy_qty, d.get_qty, d.percent, d.bundle_price, d.created_at, d.updated_at, d.fallback_percent, d.fallback_only_without_set,
-       (SELECT COUNT(*) FROM discount_list_items i WHERE i.deal_id = d.id)::bigint AS variants,
-       (SELECT COUNT(*) FROM discount_list_rules r WHERE r.deal_id = d.id)::bigint AS rules
+       ((SELECT COUNT(*) FROM discount_list_items i WHERE i.deal_id = d.id)
+        + (SELECT COUNT(*) FROM discount_list_option_items i WHERE i.deal_id = d.id))::bigint AS variants,
+       ((SELECT COUNT(*) FROM discount_list_rules r WHERE r.deal_id = d.id)
+        + (SELECT COUNT(DISTINCT o.rule_id) FROM discount_list_rule_options o WHERE o.deal_id = d.id))::bigint AS rules
 FROM deals d
 ORDER BY d.name, d.id
 `
@@ -158,7 +160,8 @@ func (q *Queries) ListDeals(ctx context.Context) ([]ListDealsRow, error) {
 
 const listDealsForDiscountListSync = `-- name: ListDealsForDiscountListSync :many
 SELECT d.id, d.uid, d.name, d.kind, d.buy_qty, d.get_qty, d.percent, d.bundle_price, d.created_at, d.updated_at, d.fallback_percent, d.fallback_only_without_set FROM deals d
-WHERE d.id IN (SELECT deal_id FROM discount_list_items WHERE discount_list_id = $1)
+WHERE d.id IN (SELECT i.deal_id FROM discount_list_items i WHERE i.discount_list_id = $1
+               UNION SELECT oi.deal_id FROM discount_list_option_items oi WHERE oi.discount_list_id = $1)
 ORDER BY d.id
 `
 

@@ -58,7 +58,8 @@ function dealTerms (deal) {
       return `Buy ${deal.buy_qty}, get ${deal.get_qty} ${reward} (cheapest)${otherwise}`
     }
     case 'bundle_price': {
-      return `${deal.buy_qty} for $${formatMoney(deal.bundle_price)}`
+      const price = `$${formatMoney(deal.bundle_price)}`
+      return deal.buy_qty === 1 ? `${price} each, or the shelf price when that is lower` : `${deal.buy_qty} for ${price}`
     }
     case 'volume_percent': {
       return `Buy ${deal.buy_qty} or more, ${deal.percent}% off all`

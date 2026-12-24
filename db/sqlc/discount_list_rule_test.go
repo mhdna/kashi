@@ -53,7 +53,7 @@ func TestDiscountListRules(t *testing.T) {
 		{Rule: CreateDiscountListRuleParams{Name: "accessories", Categories: []string{"accessories"}, Kinds: []string{kind}}},
 		{
 			Rule:    CreateDiscountListRuleParams{Name: "turkey", Kinds: []string{kind}, Origins: []string{"TURKEY"}, Discount: 30},
-			Options: map[int64]int16{summer.ID: 50},
+			Options: map[int64]DiscountListRuleOptionInput{summer.ID: {Discount: 50}},
 		},
 	}))
 

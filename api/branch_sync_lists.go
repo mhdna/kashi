@@ -78,6 +78,11 @@ type syncDiscountListOptionItem struct {
 	ProductVariantUID uuid.UUID `json:"product_variant_uid"`
 	SaleOption        string    `json:"sale_option"`
 	Discount          int16     `json:"discount"`
+	// The deal the option gives in place of a percent (000271).
+	DealUID *uuid.UUID `json:"deal_uid,omitempty"`
+	// The list asks this option itself, in place of the product's own (000271).
+	Asks      bool  `json:"asks,omitempty"`
+	SortOrder int32 `json:"sort_order,omitempty"`
 }
 
 type syncDiscountList struct {
@@ -211,11 +216,18 @@ func (server *Server) discountListsForBranchSync(ctx *gin.Context, branchID int6
 				return nil, err
 			}
 			for _, r := range optionRows {
-				entry.OptionItems = append(entry.OptionItems, syncDiscountListOptionItem{
+				item := syncDiscountListOptionItem{
 					ProductVariantUID: r.ProductVariantUid,
 					SaleOption:        r.SaleOption,
 					Discount:          r.Discount,
-				})
+				}
+				if r.DealUid.Valid {
+					item.DealUID = &r.DealUid.UUID
+				}
+				if r.Asks {
+					item.Asks, item.SortOrder = true, r.SortOrder
+				}
+				entry.OptionItems = append(entry.OptionItems, item)
 			}
 		}
 		out = append(out, entry)

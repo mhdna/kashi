@@ -888,7 +888,8 @@
     if (!canEdit.value) return
     editItemTarget.value = item
     editItemValue.value = cfg.value.toInput(item[cfg.value.valueKey])
-    editItemDealId.value = item.deal_id ?? 0
+    // An option row is edited as a percent; its deal comes from a rule.
+    editItemDealId.value = item.sale_option_id ? 0 : item.deal_id ?? 0
     editItemDialog.value = true
   }
 

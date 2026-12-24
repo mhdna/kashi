@@ -24,6 +24,8 @@ type discountRuleOption struct {
 	SaleOptionID int64  `json:"sale_option_id"`
 	SaleOption   string `json:"sale_option"`
 	Discount     int16  `json:"discount"`
+	// The deal the option gives in place of a percent (000271), 0 for none.
+	DealID int64 `json:"deal_id"`
 }
 
 type discountRule struct {
@@ -36,9 +38,14 @@ type discountRule struct {
 	SubCategories      []string             `json:"sub_categories"`
 	Origins            []string             `json:"origins"`
 	Brands             []string             `json:"brands"`
-	MaxPrice           int64                `json:"max_price"` // only products selling for at most this many cents (000208); 0 for no limit
+	NameWords          []string             `json:"name_words"` // the product name has one of these words or phrases (000271)
+	OverPrice          int64                `json:"over_price"` // only products selling for more than this many cents (000271); 0 for no limit
+	MaxPrice           int64                `json:"max_price"`  // only products selling for at most this many cents (000208); 0 for no limit
 	Discount           int16                `json:"discount"`
 	Options            []discountRuleOption `json:"options"`
+	// The till asks these options for the rule's products, in place of the
+	// ones the products ask (000271): which stand it came from.
+	AskOptions bool `json:"ask_options"`
 	// The deal the rule puts its products on (000201), 0 for none.
 	DealID int64 `json:"deal_id"`
 	// What the rule's products get outside a set, in place of the deal's
@@ -72,7 +79,7 @@ func (server *Server) discountListRuleGroups(ctx *gin.Context, listID int64) ([]
 	}
 	byRule := map[int64][]discountRuleOption{}
 	for _, o := range options {
-		byRule[o.RuleID] = append(byRule[o.RuleID], discountRuleOption{o.SaleOptionID, o.SaleOption, o.Discount})
+		byRule[o.RuleID] = append(byRule[o.RuleID], discountRuleOption{o.SaleOptionID, o.SaleOption, o.Discount, o.DealID.Int64})
 	}
 	decided, err := server.store.CountDiscountListRuleDecided(ctx, listID)
 	if err != nil {
@@ -94,6 +101,7 @@ func (server *Server) discountListRuleGroups(ctx *gin.Context, listID int64) ([]
 			CodePrefixes: r.CodePrefixes, ExceptCodePrefixes: r.ExceptCodePrefixes,
 			Kinds: r.Kinds, Categories: r.Categories, SubCategories: r.SubCategories,
 			Origins: r.Origins, Brands: r.Brands, MaxPrice: r.MaxPrice.Int64,
+			NameWords: r.NameWords, OverPrice: r.OverPrice.Int64, AskOptions: r.AskOptions,
 			Discount: r.Discount, Options: byRule[r.ID], DealID: r.DealID.Int64,
 			Enabled: r.IsEnabled, Variants: r.Variants,
 		}
@@ -141,7 +149,9 @@ type discountRuleRequest struct {
 	SubCategories      []string `json:"sub_categories"`
 	Origins            []string `json:"origins"`
 	Brands             []string `json:"brands"`
-	MaxPrice           int64    `json:"max_price" binding:"min=0"` // cents; 0 for no limit
+	NameWords          []string `json:"name_words"`
+	OverPrice          int64    `json:"over_price" binding:"min=0"` // cents; 0 for no limit
+	MaxPrice           int64    `json:"max_price" binding:"min=0"`  // cents; 0 for no limit
 	Discount           int16    `json:"discount" binding:"min=0,max=100"`
 	DealID             int64    `json:"deal_id" binding:"min=0"`
 	// With a deal: what its products get outside a set, in place of the
@@ -154,7 +164,9 @@ type discountRuleRequest struct {
 	Options     []struct {
 		SaleOptionID int64 `json:"sale_option_id" binding:"required,min=1"`
 		Discount     int16 `json:"discount" binding:"min=0,max=100"`
+		DealID       int64 `json:"deal_id" binding:"min=0"`
 	} `json:"options" binding:"dive"`
+	AskOptions bool `json:"ask_options"`
 }
 
 type discountRuleGroupRequest struct {
@@ -235,17 +247,22 @@ func (server *Server) discountRuleInput(ctx *gin.Context, i int, r discountRuleR
 			SubCategories:      cleanEntries(r.SubCategories),
 			Origins:            cleanEntries(r.Origins),
 			Brands:             cleanEntries(r.Brands),
+			NameWords:          cleanEntries(r.NameWords),
+			AskOptions:         r.AskOptions,
 			Discount:           r.Discount,
 			IsEnabled:          r.Enabled,
 		},
-		Options: map[int64]int16{},
+		Options: map[int64]db.DiscountListRuleOptionInput{},
 	}
 	if r.MaxPrice > 0 {
 		in.Rule.MaxPrice = sql.NullInt64{Int64: r.MaxPrice, Valid: true}
 	}
+	if r.OverPrice > 0 {
+		in.Rule.OverPrice = sql.NullInt64{Int64: r.OverPrice, Valid: true}
+	}
 	p := in.Rule
 	// A price limit is a condition too: "everything up to $1.11" is a rule.
-	if len(p.CodePrefixes)+len(p.Kinds)+len(p.Categories)+len(p.SubCategories)+len(p.Origins)+len(p.Brands) == 0 && !p.MaxPrice.Valid && !r.AllProducts {
+	if len(p.CodePrefixes)+len(p.Kinds)+len(p.Categories)+len(p.SubCategories)+len(p.Origins)+len(p.Brands)+len(p.NameWords) == 0 && !p.MaxPrice.Valid && !p.OverPrice.Valid && !r.AllProducts {
 		// A rule with no condition would take every product in the shop.
 		server.writeError(ctx, http.StatusBadRequest, fmt.Errorf("rule %d (%q) has no condition", i, r.Name))
 		return in, errRuleAnswered
@@ -259,7 +276,20 @@ func (server *Server) discountRuleInput(ctx *gin.Context, i int, r discountRuleR
 			server.writeError(ctx, http.StatusBadRequest, errors.New("an option is given twice in one rule"))
 			return in, errRuleAnswered
 		}
-		in.Options[o.SaleOptionID] = o.Discount
+		if o.DealID != 0 && o.Discount != 0 {
+			server.writeError(ctx, http.StatusBadRequest, fmt.Errorf("rule %d (%q): an option gives a percent or a deal, not both", i, r.Name))
+			return in, errRuleAnswered
+		}
+		deal, err := server.dealParam(ctx, o.DealID)
+		if err != nil {
+			server.writeError(ctx, statusForLookup(err), err)
+			return in, errRuleAnswered
+		}
+		in.Options[o.SaleOptionID] = db.DiscountListRuleOptionInput{Discount: o.Discount, DealID: deal}
+	}
+	if r.AskOptions && len(r.Options) == 0 {
+		server.writeError(ctx, http.StatusBadRequest, fmt.Errorf("rule %d (%q) asks at the till but has no choices to ask", i, r.Name))
+		return in, errRuleAnswered
 	}
 	if r.DealID != 0 {
 		// As for a hand-set row (bindRowDeal): the deal replaces the
