@@ -36,10 +36,10 @@ WHERE id = $1 AND status = 'draft';
 
 -- name: SetStockCountStatus :one
 UPDATE stock_counts
-SET status = $2,
-    posted_at = CASE WHEN $2 = 'posted' THEN now() ELSE posted_at END,
-    posted_by = CASE WHEN $2 = 'posted' THEN sqlc.arg(posted_by) ELSE posted_by END
-WHERE id = $1
+SET status = sqlc.arg(status)::stock_count_status,
+    posted_at = CASE WHEN sqlc.arg(status)::stock_count_status = 'posted' THEN now() ELSE posted_at END,
+    posted_by = CASE WHEN sqlc.arg(status)::stock_count_status = 'posted' THEN sqlc.arg(posted_by) ELSE posted_by END
+WHERE id = sqlc.arg(id)
 RETURNING *;
 
 -- name: DeleteStockCountItems :exec

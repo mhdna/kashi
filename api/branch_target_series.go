@@ -130,8 +130,12 @@ func (server *Server) setBranchTargetSeriesActive(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, series)
 }
 
+// Bound apart from the body, see updateBranchTargetURI.
+type updateBranchTargetSeriesURI struct {
+	ID int64 `uri:"id" binding:"required,min=1"`
+}
+
 type updateBranchTargetSeriesRequest struct {
-	ID            int64 `uri:"id" binding:"required,min=1"`
 	TargetAmount  int64 `json:"target_amount" binding:"required,min=1"`
 	StartDay      int32 `json:"start_day" binding:"required,min=1,max=31"`
 	IntervalCount int32 `json:"interval_count" binding:"required,min=1"`
@@ -143,11 +147,12 @@ type updateBranchTargetSeriesRequest struct {
 // -- see the note on CreateGeneratedBranchTarget. There's no in-place
 // "edit progress" concept since periods are independent snapshots.
 func (server *Server) updateBranchTargetSeries(ctx *gin.Context) {
-	var req updateBranchTargetSeriesRequest
-	if err := ctx.ShouldBindUri(&req); err != nil {
+	var uri updateBranchTargetSeriesURI
+	if err := ctx.ShouldBindUri(&uri); err != nil {
 		server.writeError(ctx, http.StatusBadRequest, err)
 		return
 	}
+	var req updateBranchTargetSeriesRequest
 	if err := ctx.ShouldBindJSON(&req); err != nil {
 		server.writeError(ctx, http.StatusBadRequest, err)
 		return
@@ -159,7 +164,7 @@ func (server *Server) updateBranchTargetSeries(ctx *gin.Context) {
 
 	color := req.Color
 	if color == "" {
-		existing, err := server.store.GetBranchTargetSeries(ctx, req.ID)
+		existing, err := server.store.GetBranchTargetSeries(ctx, uri.ID)
 		if err != nil {
 			if err == sql.ErrNoRows {
 				server.writeError(ctx, http.StatusNotFound, err)
@@ -172,7 +177,7 @@ func (server *Server) updateBranchTargetSeries(ctx *gin.Context) {
 	}
 
 	series, err := server.store.UpdateBranchTargetSeries(ctx, db.UpdateBranchTargetSeriesParams{
-		ID:            req.ID,
+		ID:            uri.ID,
 		TargetAmount:  req.TargetAmount,
 		Color:         color,
 		StartDay:      req.StartDay,
