@@ -14,8 +14,10 @@ WHERE register_id = $1 AND status = 'pending'
 ORDER BY id;
 
 -- name: CompleteBranchCommand :one
+-- A finished command keeps no PIN or password (api/command_secrets.go).
 UPDATE branch_commands
-SET status = $2, result = $3, error = $4, completed_at = now()
+SET status = $2, result = $3, error = $4, completed_at = now(),
+    payload = without_command_secrets(payload)
 WHERE id = $1
 RETURNING *;
 
@@ -66,6 +68,7 @@ ORDER BY b.id;
 -- name: CancelBranchCommand :one
 -- Only a command no till has acked yet can be withdrawn.
 UPDATE branch_commands
-SET status = 'cancelled', error = 'Cancelled in kashi', completed_at = now()
+SET status = 'cancelled', error = 'Cancelled in kashi', completed_at = now(),
+    payload = without_command_secrets(payload)
 WHERE id = $1 AND status = 'pending'
 RETURNING *;

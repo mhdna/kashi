@@ -68,7 +68,8 @@ func (q *Queries) BranchCommandSummary(ctx context.Context) ([]BranchCommandSumm
 
 const cancelBranchCommand = `-- name: CancelBranchCommand :one
 UPDATE branch_commands
-SET status = 'cancelled', error = 'Cancelled in kashi', completed_at = now()
+SET status = 'cancelled', error = 'Cancelled in kashi', completed_at = now(),
+    payload = without_command_secrets(payload)
 WHERE id = $1 AND status = 'pending'
 RETURNING id, branch_id, type, payload, status, result, error, issued_by, created_at, completed_at, register_id
 `
@@ -95,7 +96,8 @@ func (q *Queries) CancelBranchCommand(ctx context.Context, id int64) (BranchComm
 
 const completeBranchCommand = `-- name: CompleteBranchCommand :one
 UPDATE branch_commands
-SET status = $2, result = $3, error = $4, completed_at = now()
+SET status = $2, result = $3, error = $4, completed_at = now(),
+    payload = without_command_secrets(payload)
 WHERE id = $1
 RETURNING id, branch_id, type, payload, status, result, error, issued_by, created_at, completed_at, register_id
 `
@@ -107,6 +109,7 @@ type CompleteBranchCommandParams struct {
 	Error  sql.NullString        `json:"error"`
 }
 
+// A finished command keeps no PIN or password (api/command_secrets.go).
 func (q *Queries) CompleteBranchCommand(ctx context.Context, arg CompleteBranchCommandParams) (BranchCommand, error) {
 	row := q.db.QueryRowContext(ctx, completeBranchCommand,
 		arg.ID,

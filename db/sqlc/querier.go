@@ -77,6 +77,8 @@ type Querier interface {
 	// those columns start out at their just-migrated-in defaults until this
 	// runs once.
 	BatchUpdateClientPhones(ctx context.Context, arg BatchUpdateClientPhonesParams) error
+	// Ends every sign-in of a user: none can renew its access token any more.
+	BlockUserSessions(ctx context.Context, username string) error
 	BranchAttendanceChangeRefsPresent(ctx context.Context, arg BranchAttendanceChangeRefsPresentParams) ([]string, error)
 	BranchAttendanceEventRefsPresent(ctx context.Context, arg BranchAttendanceEventRefsPresentParams) ([]string, error)
 	BranchClientLinksPresent(ctx context.Context, arg BranchClientLinksPresentParams) ([]int64, error)
@@ -166,6 +168,7 @@ type Querier interface {
 	// them. Branches hidden from reports are left out.
 	ClientSourceReport(ctx context.Context, arg ClientSourceReportParams) ([]ClientSourceReportRow, error)
 	CloseShift(ctx context.Context, id int64) error
+	// A finished command keeps no PIN or password (api/command_secrets.go).
 	CompleteBranchCommand(ctx context.Context, arg CompleteBranchCommandParams) (BranchCommand, error)
 	// The home page's "today" count next to the IT Management feed.
 	CountAdminActivitiesSince(ctx context.Context, since time.Time) (int64, error)
@@ -253,7 +256,8 @@ type Querier interface {
 	CountLowStockProducts(ctx context.Context, arg CountLowStockProductsParams) (int64, error)
 	CountOpenBranchSyncConflicts(ctx context.Context, branchID int64) (int64, error)
 	CountOpenSecurityAlerts(ctx context.Context) (int64, error)
-	// Admin users besides $1, so the last admin can't be deleted or demoted.
+	// Active admins besides $1, so the last admin can't be deleted, demoted or
+	// made inactive.
 	CountOtherAdmins(ctx context.Context, id int64) (int64, error)
 	CountOwnerRewardsSince(ctx context.Context, arg CountOwnerRewardsSinceParams) (int64, error)
 	CountPriceListItemsWithProduct(ctx context.Context, arg CountPriceListItemsWithProductParams) (int64, error)
@@ -836,7 +840,7 @@ type Querier interface {
 	GetUser(ctx context.Context, id int64) (User, error)
 	// One row per permission of the user's role, or a single row with NULL
 	// section for a role that has none (an admin, or a brand-new role). No rows
-	// at all means the user no longer exists.
+	// at all means the user no longer exists or was made inactive.
 	GetUserAccess(ctx context.Context, id int64) ([]GetUserAccessRow, error)
 	GetUserByUsername(ctx context.Context, username string) (User, error)
 	GetVariantDiscountFromList(ctx context.Context, arg GetVariantDiscountFromListParams) (DiscountListItem, error)

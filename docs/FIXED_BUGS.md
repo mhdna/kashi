@@ -3,6 +3,44 @@
 One entry per bug fixed in kashi, newest first: what went wrong, why, and
 what changed. Add an entry in the same commit as the fix.
 
+## 2026-12-25: Any signed-in user could read three keys
+
+**Symptom:** `GET /app_settings`, which every signed-in user may call, answered
+with the Resend, Google Places and WhatsApp bridge keys.
+
+**Cause:** `withoutSecrets` blanks a hand-kept list, and these came later.
+
+**Fix:** they are blanked (`api/app_settings.go`), and
+`TestWithoutSecretsBlanksEveryKey` walks the settings row, so the next key added
+fails the test until it is blanked. The three keys should be replaced.
+
+## 2026-12-25: Till PINs and passwords could be read in the command history
+
+**Symptom:** a PIN or password sent to a till stayed in `branch_commands` in
+plain text, and anyone who may view branches could read it.
+
+**Cause:** the command row kept its payload for ever and both lists returned it.
+
+**Fix:** the lists show the secret as empty at all times, and the database
+clears it when the command finishes or is cancelled (migration 273, which also
+clears old rows; `api/command_secrets.go`). The till still gets it. Such a
+command can't be retried: set the PIN or password again. Tests:
+`api/access_holes_test.go`, `db/sqlc/access_holes_test.go`.
+
+## 2026-12-25: Making a user inactive changed nothing
+
+**Symptom:** a user with Active off could still sign in and work. Deleting one
+who had sent a till command failed with a server error, and a new password left
+open sessions working.
+
+**Cause:** nothing on the server read the switch, and no code ended a session.
+
+**Fix:** an inactive user can't sign in, renew, call anything or keep the live
+connection. A new password, Active off or a delete ends the user's sessions. The
+last active admin can't be made inactive. A user with records can't be deleted,
+and the answer says to turn Active off. (`api/user.go`, `db/query/role.sql`,
+`db/query/sessions.sql`; same tests.)
+
 ## 2026-12-24: Changing a target, and applying or cancelling a stock count, never worked
 
 **Symptom:** saving a change to a branch target or a repeating target answered

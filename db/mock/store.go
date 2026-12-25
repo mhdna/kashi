@@ -422,6 +422,20 @@ func (mr *MockStoreMockRecorder) BatchUpdateClientPhones(arg0, arg1 interface{})
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "BatchUpdateClientPhones", reflect.TypeOf((*MockStore)(nil).BatchUpdateClientPhones), arg0, arg1)
 }
 
+// BlockUserSessions mocks base method.
+func (m *MockStore) BlockUserSessions(arg0 context.Context, arg1 string) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "BlockUserSessions", arg0, arg1)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// BlockUserSessions indicates an expected call of BlockUserSessions.
+func (mr *MockStoreMockRecorder) BlockUserSessions(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "BlockUserSessions", reflect.TypeOf((*MockStore)(nil).BlockUserSessions), arg0, arg1)
+}
+
 // BranchAttendanceChangeRefsPresent mocks base method.
 func (m *MockStore) BranchAttendanceChangeRefsPresent(arg0 context.Context, arg1 db.BranchAttendanceChangeRefsPresentParams) ([]string, error) {
 	m.ctrl.T.Helper()

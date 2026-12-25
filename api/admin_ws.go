@@ -65,6 +65,22 @@ func (h *adminHub) setAvatarColor(userID int64, color string) {
 	}
 }
 
+// closeUser drops every open tab of one user. Each connection's own read loop
+// then removes it from the hub.
+func (h *adminHub) closeUser(userID int64) {
+	h.mu.Lock()
+	var conns []*livehub.WsConn
+	for conn, u := range h.conns {
+		if u.ID == userID {
+			conns = append(conns, conn)
+		}
+	}
+	h.mu.Unlock()
+	for _, conn := range conns {
+		conn.Close()
+	}
+}
+
 func (h *adminHub) remove(conn *livehub.WsConn) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
@@ -182,6 +198,10 @@ var adminWSUpgrader = websocket.Upgrader{
 func (server *Server) adminWS(ctx *gin.Context) {
 	payload, err := server.tokenMaker.VerifyToken(ctx.Query("token"))
 	if err != nil || payload == nil {
+		ctx.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+	if _, err := server.loadUserAccess(ctx, payload.UserID); err != nil {
 		ctx.AbortWithStatus(http.StatusUnauthorized)
 		return
 	}

@@ -145,9 +145,9 @@ func (server *Server) createBranchCommand(ctx *gin.Context) {
 
 	var first any
 	if len(commands) > 0 {
-		first = commands[0]
+		first = publicCommand(commands[0])
 	}
-	server.writeJSON(ctx, http.StatusOK, envelope{"command": first, "commands": commands})
+	server.writeJSON(ctx, http.StatusOK, envelope{"command": first, "commands": publicCommands(commands)})
 }
 
 // resolveCommandTarget picks the register a command goes to and the payload
@@ -481,6 +481,9 @@ func (server *Server) listBranchCommands(ctx *gin.Context) {
 		return
 	}
 
+	for i := range commands {
+		commands[i].Payload = withoutCommandSecrets(commands[i].Payload)
+	}
 	server.writeJSON(ctx, http.StatusOK, envelope{"branch_commands": commands})
 }
 
@@ -600,6 +603,9 @@ func (server *Server) listAllBranchCommands(ctx *gin.Context) {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return
 	}
+	for i := range rows {
+		rows[i].Payload = withoutCommandSecrets(rows[i].Payload)
+	}
 	server.writeJSON(ctx, http.StatusOK, envelope{"commands": rows, "total": total})
 }
 
@@ -632,7 +638,7 @@ func (server *Server) cancelBranchCommand(ctx *gin.Context) {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return
 	}
-	server.writeJSON(ctx, http.StatusOK, envelope{"command": command})
+	server.writeJSON(ctx, http.StatusOK, envelope{"command": publicCommand(command)})
 }
 
 // retryBranchCommand queues a fresh copy of a failed or cancelled command
@@ -652,6 +658,10 @@ func (server *Server) retryBranchCommand(ctx *gin.Context) {
 		server.writeError(ctx, http.StatusConflict, errors.New("only a failed or cancelled command can be retried"))
 		return
 	}
+	if commandSecretsCleared(original.Payload) {
+		server.writeError(ctx, http.StatusConflict, errCommandSecretGone)
+		return
+	}
 	issuedBy := server.currentUserID(ctx)
 	if !issuedBy.Valid {
 		server.writeError(ctx, http.StatusInternalServerError, errors.New("cannot resolve the current user"))
@@ -662,7 +672,7 @@ func (server *Server) retryBranchCommand(ctx *gin.Context) {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return
 	}
-	server.writeJSON(ctx, http.StatusOK, envelope{"command": commands[0]})
+	server.writeJSON(ctx, http.StatusOK, envelope{"command": publicCommand(commands[0])})
 }
 
 // resolveMergeSalespersonTarget checks a merge_salesperson before it is

@@ -368,6 +368,7 @@ func TestDeleteUserAPI(t *testing.T) {
 					DeleteUser(gomock.Any(), gomock.Eq(user.ID)).
 					Times(1).
 					Return(nil)
+				store.EXPECT().BlockUserSessions(gomock.Any(), user.Username).Return(nil)
 			},
 			checkResponse: func(t *testing.T, recorder *httptest.ResponseRecorder) {
 				require.Equal(t, http.StatusOK, recorder.Code)

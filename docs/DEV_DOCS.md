@@ -163,6 +163,7 @@ Business settings (WhatsApp credentials, templates, webhook secret) live **in th
 - The API only knows **sections**; a role's section level is its highest page level. The per-page split is UI-enforced.
 - **One middleware** (`permissionMiddleware`) maps the matched route to a section via `routeRules`; GET = view, other methods = edit.
 - **Unlisted route = admin only.**
+- **Active off = locked out**: `GetUserAccess` answers no rows for an inactive user, so every request, renewal and live connection is refused. A new password, Active off or a delete also blocks the user's sessions (`signOutUser`).
 - Keep `meta.section` / `meta.page` in `ui/src/router/index.js` in step with `api/access.go`.
 :::
 
@@ -217,6 +218,7 @@ Business settings (WhatsApp credentials, templates, webhook secret) live **in th
 - `open_invoice_exchange` (invoice details **Open for exchange**) sends `until_date` (YYYY-MM-DD, the browser's day; **only today** or N days counting today, up to a year). The till stores it in `exchange_openings` and lets that sale past the exchange window until **23:59:59 of that day on its own clock**; a newer opening replaces the old one, and a date already gone when the till runs it fails.
 - `merge_salesperson` (Branches, **Staff**, "Staff only on the till") sends `{local_id, salesperson_id}` to the **one register** named in `register_id` (refused without it, or for another branch's till or salesperson). The tills list their own staff records (no kashi id) as `till_only_staff` in the settings report; the till moves that record's sales, shift closings and attendance to kashi's salesperson, deletes it, and reports its past sales' salesperson ids again.
 - A refund of a sale still owed **On Account** comes off that debt first (kashi-pos `on_account_returns.go`).
+- **PINs and passwords** (`commandSecretKeys` in `api/command_secrets.go`, same list in the SQL function `without_command_secrets`) reach the till but never a browser, and are cleared from the row once the command finishes. A new secret key goes in both.
 - Branch-wide `update_settings` is also written to `branch_settings` (kashi is the authority).
 :::
 

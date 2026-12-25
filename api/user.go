@@ -331,9 +331,10 @@ func (server *Server) updateUser(ctx *gin.Context) {
 		return
 	}
 
-	// Changing a user's role must leave someone who can still manage users and
+	// Changing a user's role, or making them inactive, must leave someone who can still manage users and
 	// roles.
-	if req.RoleID != current.RoleID {
+	deactivated := current.Activated && !req.Activated
+	if req.RoleID != current.RoleID || deactivated {
 		if err := server.ensureAnotherAdmin(ctx, current); err != nil {
 			server.writeAdminGuardError(ctx, err)
 			return
@@ -378,6 +379,13 @@ func (server *Server) updateUser(ctx *gin.Context) {
 		return
 	}
 
+	if deactivated || req.Password != "" {
+		if err := server.signOutUser(ctx, current); err != nil {
+			server.writeError(ctx, http.StatusInternalServerError, err)
+			return
+		}
+	}
+
 	avatarColor := current.AvatarColor
 	if req.AvatarColor != nil && *req.AvatarColor != current.AvatarColor {
 		avatarColor = *req.AvatarColor
@@ -399,6 +407,23 @@ func (server *Server) updateUser(ctx *gin.Context) {
 		PasswordChangedAt: current.PasswordChangedAt,
 		CreatedAt:         current.CreatedAt,
 	})
+}
+
+var (
+	errUserHasHistory = errors.New("this user has records in kashi and can't be deleted: turn Active off instead")
+	errUserInactive   = errors.New("this user is inactive")
+)
+
+// signOutUser ends a user's sessions everywhere: none can renew, and their open
+// tabs lose the live connection. An access token already handed out dies by
+// itself within minutes, or at once when the user is inactive or deleted
+// (GetUserAccess answers no rows).
+func (server *Server) signOutUser(ctx *gin.Context, user db.User) error {
+	if err := server.store.BlockUserSessions(ctx, user.Username); err != nil {
+		return err
+	}
+	server.adminHub.closeUser(user.ID)
+	return nil
 }
 
 var errLastAdmin = errors.New("there must be at least one admin user left")
@@ -458,6 +483,14 @@ func (server *Server) deleteUser(ctx *gin.Context) {
 
 	err = server.store.DeleteUser(ctx, req.ID)
 	if err != nil {
+		if pqErr, ok := err.(*pq.Error); ok && pqErr.Code.Name() == "foreign_key_violation" {
+			server.writeError(ctx, http.StatusConflict, errUserHasHistory)
+			return
+		}
+		server.writeError(ctx, http.StatusInternalServerError, err)
+		return
+	}
+	if err := server.signOutUser(ctx, target); err != nil {
 		server.writeError(ctx, http.StatusInternalServerError, err)
 		return
 	}
@@ -510,6 +543,11 @@ func (server *Server) loginUser(ctx *gin.Context) {
 	err = util.CheckPassword(req.Password, user.PasswordHash)
 	if err != nil {
 		server.writeError(ctx, http.StatusUnauthorized, err)
+		return
+	}
+	// Only after the password, so a stranger can't learn who is inactive.
+	if !user.Activated {
+		server.writeError(ctx, http.StatusUnauthorized, errUserInactive)
 		return
 	}
 	accessToken, accessPayload, err := server.tokenMaker.CreateToken(
@@ -615,6 +653,15 @@ func (server *Server) renewAccessToken(ctx *gin.Context) {
 	if err != nil {
 		if err == sql.ErrNoRows {
 			server.writeError(ctx, http.StatusUnauthorized, token.ErrInvalidToken)
+			return
+		}
+		server.writeError(ctx, http.StatusInternalServerError, err)
+		return
+	}
+
+	if _, err := server.loadUserAccess(ctx, userID); err != nil {
+		if errors.Is(err, errNoSuchUser) {
+			server.writeError(ctx, http.StatusUnauthorized, err)
 			return
 		}
 		server.writeError(ctx, http.StatusInternalServerError, err)
