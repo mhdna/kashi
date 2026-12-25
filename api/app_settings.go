@@ -10,13 +10,16 @@ import (
 	db "github.com/mhdna/kashi/db/sqlc"
 )
 
-// withoutSecrets blanks the WhatsApp access token, app secret and webhook
-// verify token. /app_settings is readable by every signed-in user; these are
-// only served by /whatsapp_settings, which needs System access.
+// withoutSecrets blanks every key and token. /app_settings is readable by every
+// signed-in user; the pages that set them have their own endpoints, which need
+// System access. TestWithoutSecretsBlanksEveryKey fails when a new one is missed.
 func withoutSecrets(settings db.AppSetting) db.AppSetting {
 	settings.WhatsappAccessToken = ""
 	settings.WhatsappAppSecret = ""
 	settings.WhatsappWebhookVerifyToken = ""
+	settings.WhatsappBridgeKey = ""
+	settings.EmailResendApiKey = ""
+	settings.GooglePlacesApiKey = ""
 	return settings
 }
 

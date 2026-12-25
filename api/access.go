@@ -510,7 +510,7 @@ type userAccess struct {
 	Pages    map[string]sectionLevel `json:"pages"`
 }
 
-var errNoSuchUser = errors.New("user no longer exists")
+var errNoSuchUser = errors.New("user no longer exists or is inactive")
 
 func (server *Server) loadUserAccess(ctx *gin.Context, userID int64) (userAccess, error) {
 	rows, err := server.store.GetUserAccess(ctx, userID)

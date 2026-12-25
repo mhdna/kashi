@@ -14,10 +14,11 @@ import (
 const countOtherAdmins = `-- name: CountOtherAdmins :one
 SELECT count(*) FROM users u
 JOIN roles r ON r.id = u.role_id
-WHERE r.is_admin AND u.id <> $1
+WHERE r.is_admin AND u.activated AND u.id <> $1
 `
 
-// Admin users besides $1, so the last admin can't be deleted or demoted.
+// Active admins besides $1, so the last admin can't be deleted, demoted or
+// made inactive.
 func (q *Queries) CountOtherAdmins(ctx context.Context, id int64) (int64, error) {
 	row := q.db.QueryRowContext(ctx, countOtherAdmins, id)
 	var count int64
@@ -84,7 +85,7 @@ SELECT r.id AS role_id, r.name AS role_name, r.is_admin,
 FROM users u
 JOIN roles r ON r.id = u.role_id
 LEFT JOIN role_permissions p ON p.role_id = r.id
-WHERE u.id = $1
+WHERE u.id = $1 AND u.activated
 `
 
 type GetUserAccessRow struct {
@@ -99,7 +100,7 @@ type GetUserAccessRow struct {
 
 // One row per permission of the user's role, or a single row with NULL
 // section for a role that has none (an admin, or a brand-new role). No rows
-// at all means the user no longer exists.
+// at all means the user no longer exists or was made inactive.
 func (q *Queries) GetUserAccess(ctx context.Context, id int64) ([]GetUserAccessRow, error) {
 	rows, err := q.db.QueryContext(ctx, getUserAccess, id)
 	if err != nil {
