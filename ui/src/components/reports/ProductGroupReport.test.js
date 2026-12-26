@@ -112,7 +112,7 @@ describe('ProductsReport over a product group', () => {
     // TT03: $25 sold, $9 cost.
     expect(rows.find(r => r[2] === 'TT03').slice(-3)).toEqual(['$9', '$16', '64.0%'])
     // TT02 has no known cost: no cost, profit or margin is made up.
-    expect(rows.find(r => r[2] === 'TT02').slice(-3, -1)).toEqual(['—', '—'])
+    expect(rows.find(r => r[2] === 'TT02').slice(-3, -1)).toEqual(['-', '-'])
   })
 
   it('shows a sale below cost as the money lost, not only a big negative margin', () => {

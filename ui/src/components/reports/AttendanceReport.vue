@@ -34,14 +34,13 @@
           <tbody>
             <tr v-for="p in people" :key="p.key">
               <td>{{ p.name }}</td>
-              <td v-for="d in gridDays" :key="d" class="rpt-cal-cell" :style="cellStyle(p, d)">{{ gridCell(p, d) }}</td>
-              <td class="rpt-right"><strong>{{ num1(p.worked / 60) }}</strong></td>
+              <td v-for="d in gridDays" :key="d" :class="['rpt-cal-cell', { 'rpt-cell--warn': p.byDay[d]?.incomplete }]">{{ gridCell(p, d) }}</td>
+              <td class="rpt-right">{{ num1(p.worked / 60) }}</td>
             </tr>
           </tbody>
         </table>
-        <p class="rpt-note rpt-cal-legend">
-          <span class="rpt-cal-swatch" style="background: #a9c7ee" /> <span class="rpt-cal-swatch" style="background: #2a6fc2" /> {{ t('hours worked, darker = longer') }}
-          <span class="rpt-cal-swatch" style="background: #fde7d4; margin-inline-start: 12px" /> {{ t('missing an IN or OUT punch') }}
+        <p v-if="people.some(p => p.incomplete > 0)" class="rpt-note">
+          <span class="rpt-key" /> {{ t('missing an IN or OUT punch') }}
         </p>
       </RptSection>
     </template>
@@ -61,52 +60,30 @@
     <!-- Every day of the period per employee, the days with no punches too,
          so it can go straight into a payroll file. Employees follow one
          another down the page (one is never split across two pages), and a
-         period longer than ten days is laid out in two columns, so a month
-         takes about a third of a page instead of a page each. -->
+         period longer than ten days has its days side by side in two
+         halves, so two employees' months fit on a page. -->
     <template v-if="has('detail')">
       <p v-if="showBranchColors" class="rpt-note">
         <span v-for="id in branchIdsInUse" :key="id" class="rpt-legend-item"><span class="rpt-swatch" :style="{ background: branchColor(id) }" />{{ ctx.branchNames[id] }}</span>
       </p>
-      <p v-if="splitDays && people.length > 0" class="rpt-note rpt-cal-legend">
-        <span class="rpt-cal-swatch" style="background: #fff3e6; border: 1px solid #f3d3ad" /> {{ t('missing an IN or OUT punch') }}
-        <span class="rpt-cal-swatch" style="margin-inline-start: 12px; border: 1px solid #dcdbd6" /> <span style="color: #a3a29d">{{ t('greyed: no punches') }}</span>
+      <p v-if="splitDays && people.some(p => p.incomplete > 0)" class="rpt-note">
+        <span class="rpt-key" /> {{ t('missing an IN or OUT punch') }}
       </p>
-      <section
-        v-for="(p, index) in people"
+      <AttendanceDays
+        v-for="p in people"
         :key="p.key"
-        class="rpt-section rpt-person-page"
-        :class="{ 'rpt-person-page--next': index > 0 }"
+        :branch="branchOf(p)"
+        :columns="splitDays ? splitColumns : detailColumns"
+        :figures="personFigures(p)"
+        :name="p.name"
+        :row-class="dayClass"
+        :rows="dayRows(p)"
+        :split="splitDays"
+        :swatch="r => branchColor(r.branchId)"
+        :total="dayTotal(p)"
       >
-        <h2 class="rpt-person-title">
-          {{ p.name }}
-          <button v-if="ctx.togglePerson" class="rpt-screen-only rpt-hide-btn rpt-hide-btn--part" type="button" @click="ctx.togglePerson(p.key, p.name)">{{ t('Hide') }}</button>
-        </h2>
-        <p v-if="branchOf(p)" class="rpt-note">{{ branchOf(p) }}</p>
-        <RptKpis :items="personKpis(p)" />
-        <div v-if="splitDays" class="rpt-split">
-          <RptTable
-            :columns="splitColumns"
-            compact
-            :row-class="dayClass"
-            :rows="dayRows(p).slice(0, splitAt)"
-          />
-          <RptTable
-            :columns="splitColumns"
-            compact
-            :row-class="dayClass"
-            :rows="dayRows(p).slice(splitAt)"
-            :total="dayTotal(p)"
-          />
-        </div>
-        <RptTable
-          v-else
-          :columns="detailColumns"
-          compact
-          :row-class="dayClass"
-          :rows="dayRows(p)"
-          :total="dayTotal(p)"
-        />
-      </section>
+        <button v-if="ctx.togglePerson" class="rpt-screen-only rpt-hide-btn rpt-hide-btn--part" type="button" @click="ctx.togglePerson(p.key, p.name)">{{ t('Hide') }}</button>
+      </AttendanceDays>
     </template>
   </template>
 </template>
@@ -115,10 +92,10 @@
   import { computed } from 'vue'
   import { isHighlighted } from '@/composables/useAttendanceAutoOut'
   import { formatClock, isSkippedPunch } from '@/utils/attendanceSessions'
+  import AttendanceDays from './AttendanceDays.vue'
   import { reportLang, t } from './reportI18n'
   import { csvSection, dayLabel, daysBetween, hours, int, num1 } from './reportKit'
   import { timesheetRows } from './reportRows'
-  import RptKpis from './RptKpis.vue'
   import RptSection from './RptSection.vue'
   import RptTable from './RptTable.vue'
 
@@ -156,7 +133,7 @@
     { key: 'name', title: t('Name on the device') },
     { key: 'user', title: t('Device number') },
     { key: 'branch', title: t('Branch') },
-    { key: 'punches', title: t('Punches'), type: 'int', strong: true },
+    { key: 'punches', title: t('Punches'), type: 'int' },
     { key: 'days', title: t('Days'), type: 'int' },
     { key: 'first', title: t('First'), type: 'date' },
     { key: 'last', title: t('Last'), type: 'date' },
@@ -187,7 +164,7 @@
         date: row.date,
         branchId: row.branchId,
         // Clock times stay left-to-right inside an Arabic line.
-        spans: row.sessions.map(s => `⁦${formatClock(s.in) || '?'}${isHighlighted(s.auto) && s.auto === 'in' ? '*' : ''}–${formatClock(s.out) || '?'}${isHighlighted(s.auto) && s.auto === 'out' ? '*' : ''}⁩`).join(reportLang() === 'ar' ? '، ' : ', '),
+        spans: row.sessions.map(s => `⁦${formatClock(s.in) || '?'}${isHighlighted(s.auto) && s.auto === 'in' ? '*' : ''}-${formatClock(s.out) || '?'}${isHighlighted(s.auto) && s.auto === 'out' ? '*' : ''}⁩`).join(reportLang() === 'ar' ? '، ' : ', '),
         breaks: row.breakTotal || null,
         // A day missing a punch with nothing countable shows no hours.
         worked: row.incomplete && row.worked < 1 ? null : row.worked,
@@ -217,7 +194,7 @@
     { key: 'name', title: t('Employee') },
     ...(props.ctx.multiBranch ? [{ key: 'branch', title: t('Branch') }] : []),
     { key: 'days', title: t('Days'), type: 'int' },
-    { key: 'worked', title: t('Hours'), type: 'hours', strong: true },
+    { key: 'worked', title: t('Hours'), type: 'hours' },
     { key: 'avg', title: t('Avg / day'), type: 'hours' },
     { key: 'avgIn', title: t('Avg in') },
     { key: 'avgOut', title: t('Avg out') },
@@ -229,22 +206,13 @@
 
   const gridDays = computed(() => daysBetween(props.ctx.from, props.ctx.to))
   const weekdayInitial = d => new Date(`${d}T00:00:00`).toLocaleDateString(reportLang() === 'ar' ? 'ar-LB' : 'en-GB', { weekday: 'narrow' })
-  // The month as a shaded calendar: darker = longer day, so absences and
-  // short days show at a glance. A day missing its IN or OUT is orange and
-  // shows "!" when it has no hours to count.
-  const RAMP = ['#eef4fc', '#cfe0f6', '#a9c7ee', '#7eaee7', '#4f8fdc', '#2a6fc2', '#1d5fae']
+  // The hours of each day as plain numbers; a day missing its IN or OUT is
+  // marked yellow and shows "!" when it has no hours to count.
   function gridCell (p, d) {
     const row = p.byDay[d]
     if (!row) {return ''}
     if (row.incomplete && row.worked < 1) {return '!'}
     return num1(row.worked / 60)
-  }
-  function cellStyle (p, d) {
-    const row = p.byDay[d]
-    if (!row) {return {}}
-    if (row.incomplete) {return { background: '#fde7d4', color: '#8a4b00' }}
-    const i = Math.min(RAMP.length - 1, Math.floor(row.worked / 60 / 10 * RAMP.length))
-    return { background: RAMP[i], color: i >= 4 ? '#fff' : '#1f1f1e' }
   }
 
 
@@ -257,28 +225,23 @@
 
   const noPunches = t('No punches')
   const detailColumns = [
-    { key: 'date', title: t('Date'), value: r => (r.isTotal ? t('Total') : dayLabel(r.date)), swatch: r => branchColor(r.branchId) },
-    { key: 'spans', title: t('In – out') },
+    { key: 'date', title: t('Date'), value: r => (r.isTotal ? t('Total') : dayLabel(r.date)) },
+    { key: 'spans', title: t('In and out') },
     { key: 'breaks', title: t('Breaks'), type: 'hours' },
-    { key: 'worked', title: t('Worked'), type: 'hours', bar: true, strong: true },
-    { key: 'flag', title: '', tag: true },
+    { key: 'worked', title: t('Worked'), type: 'hours' },
+    { key: 'flag', title: t('Note') },
   ]
-  // Over ten days the day table goes in two columns, the first half of the
-  // days on the left. Each half is narrow, so it drops the bars (each half
-  // would scale its own) and the "Missing punch" / "No punches" labels:
-  // the row colours say it (a legend sits above the employees), and with
-  // the labels the dates and times wrapped onto two lines, making an
-  // employee too tall to fit two on a page.
+  // Over ten days the days sit side by side in two halves, the first half
+  // on the left. The halves are narrow, so they drop the "Missing punch" /
+  // "No punches" notes: the yellow cells (a key sits above the employees)
+  // and the empty ones say it.
   const splitDays = computed(() => gridDays.value.length > 10)
-  const splitAt = computed(() => Math.ceil(gridDays.value.length / 2))
-  const splitColumns = detailColumns
-    .filter(c => !c.tag)
-    .map(c => (c.bar ? { ...c, bar: false } : c))
-  // Missing a punch: orange; no punches at all: greyed.
+  const splitColumns = detailColumns.filter(c => c.key !== 'flag')
+  // Missing a punch: yellow; an auto time to check: blue; no punches: grey text.
   function dayClass (r) {
     if (r.incomplete) {return 'rpt-row--warn'}
     if (r.auto) {return 'rpt-row--auto'}
-    return r.spans === '' && !r.isTotal ? 'rpt-row--off' : ''
+    return r.spans === '' ? 'rpt-row--off' : ''
   }
   const branchOf = p => props.ctx.branchNames[props.ctx.people.list.find(x => x.key === p.key)?.branchId] ?? p.branch
   // Every day of the period; a day without punches shows as such.
@@ -287,15 +250,14 @@
     return gridDays.value.map(d => byDate.get(d) ?? { date: d, spans: '', breaks: null, worked: null, flag: noPunches })
   }
   const dayTotal = p => ({ isTotal: true, date: '', spans: '', breaks: p.breaks, worked: p.worked })
-  function personKpis (p) {
+  // Under the days; the hours and breaks are already in the Total row.
+  function personFigures (p) {
     return [
       { label: t('Days worked'), value: int(p.days) },
-      { label: t('Hours worked'), value: hours(p.worked) },
       { label: t('Average day'), value: hours(p.avg) },
-      { label: t('Avg in'), value: p.avgIn || '—' },
-      { label: t('Avg out'), value: p.avgOut || '—' },
-      { label: t('Breaks'), value: hours(p.breaks) },
       { label: t('Days missing a punch'), value: int(p.incomplete) },
+      { label: t('Avg in'), value: p.avgIn || '-' },
+      { label: t('Avg out'), value: p.avgOut || '-' },
     ]
   }
 

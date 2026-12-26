@@ -185,7 +185,7 @@
   // Price ranges by each product's average selling price.
   const BANDS = [500, 1000, 2000, 3500, 5000]
   const priceBands = computed(() => {
-    const label = i => (i === 0 ? t('Under {a}', { a: money(BANDS[0]) }) : (i === BANDS.length ? t('{a} and up', { a: money(BANDS.at(-1)) }) : `${money(BANDS[i - 1])} – ${money(BANDS[i])}`))
+    const label = i => (i === 0 ? t('Under {a}', { a: money(BANDS[0]) }) : (i === BANDS.length ? t('{a} and up', { a: money(BANDS.at(-1)) }) : t('{a} to {b}', { a: money(BANDS[i - 1]), b: money(BANDS[i]) })))
     const bandOf = p => BANDS.findIndex(b => p.avg_price < b)
     const rows = groupRows(p => {
       const i = bandOf(p)
@@ -209,14 +209,14 @@
   ])
 
   const productColumns = [
-    { key: 'product_name', title: t('Product'), value: r => r.product_name || '—' },
+    { key: 'product_name', title: t('Product'), value: r => r.product_name || '-' },
     { key: 'product_code', title: t('Code') },
     { key: 'category', title: t('Category') },
     { key: 'quantity', title: t('Units'), type: 'int' },
     { key: 'invoices', title: t('Sales'), type: 'int' },
     { key: 'avg_price', title: t('Avg price'), type: 'money' },
-    { key: 'revenue', title: t('Net sales'), type: 'money', strong: true },
-    { key: 'share', title: t('Share'), type: 'pct', bar: true, value: r => ratio(r.revenue, revenue.value) },
+    { key: 'revenue', title: t('Net sales'), type: 'money' },
+    { key: 'share', title: t('Share'), type: 'pct', value: r => ratio(r.revenue, revenue.value) },
     // Cost and profit beside the margin, so a margin like -300% (a $2.50 sale
     // of a $10 item) reads as the loss it is. Blank without a known cost.
     { key: 'cost', title: t('Cost'), type: 'money', value: r => (r.costed_revenue > 0 ? r.cost : null) },
@@ -227,38 +227,38 @@
     { key: 'category', title: t('Category') },
     { key: 'products', title: t('Products'), type: 'int' },
     { key: 'quantity', title: t('Units'), type: 'int' },
-    { key: 'revenue', title: t('Net sales'), type: 'money', strong: true },
-    { key: 'share', title: t('Share'), type: 'pct', bar: true, value: r => ratio(r.revenue, revenue.value) },
+    { key: 'revenue', title: t('Net sales'), type: 'money' },
+    { key: 'share', title: t('Share'), type: 'pct', value: r => ratio(r.revenue, revenue.value) },
     { key: 'profit', title: t('Gross profit'), type: 'money' },
     { key: 'margin', title: t('Profit margin'), type: 'pct', value: r => r.margin ?? Number.NaN },
   ]
   const categoryTotal = computed(() => ({ category: t('Total'), products: products.value.length, quantity: units.value, revenue: revenue.value, profit: costed.value > 0 ? profit.value : null, margin: costed.value > 0 ? ratio(profit.value, costed.value) : null }))
   const profitColumns = [
-    { key: 'product_name', title: t('Product'), value: r => r.product_name || '—' },
+    { key: 'product_name', title: t('Product'), value: r => r.product_name || '-' },
     { key: 'product_code', title: t('Code') },
     { key: 'quantity', title: t('Units'), type: 'int' },
     { key: 'revenue', title: t('Net sales'), type: 'money' },
     { key: 'cost', title: t('Cost'), type: 'money' },
-    { key: 'profit', title: t('Gross profit'), type: 'money', strong: true },
-    { key: 'profit_share', title: t('Share of profit'), type: 'pct', bar: true, value: r => ratio(r.profit, profitMade.value) },
+    { key: 'profit', title: t('Gross profit'), type: 'money' },
+    { key: 'profit_share', title: t('Share of profit'), type: 'pct', value: r => ratio(r.profit, profitMade.value) },
     { key: 'margin', title: t('Profit margin'), type: 'pct' },
   ]
   const lowMarginColumns = [
-    { key: 'product_name', title: t('Product'), value: r => r.product_name || '—' },
+    { key: 'product_name', title: t('Product'), value: r => r.product_name || '-' },
     { key: 'product_code', title: t('Code') },
     { key: 'quantity', title: t('Units'), type: 'int' },
     { key: 'avg_price', title: t('Avg price'), type: 'money' },
     { key: 'avg_cost', title: t('Avg cost'), type: 'money' },
     { key: 'profit', title: t('Gross profit'), type: 'money' },
-    { key: 'margin', title: t('Profit margin'), type: 'pct', strong: true },
+    { key: 'margin', title: t('Profit margin'), type: 'pct' },
   ]
   function breakdownColumns (label) {
     return [
       { key: 'name', title: label },
       { key: 'products', title: t('Products'), type: 'int' },
       { key: 'quantity', title: t('Units'), type: 'int' },
-      { key: 'revenue', title: t('Net sales'), type: 'money', strong: true },
-      { key: 'share', title: t('Share'), type: 'pct', bar: true, value: r => ratio(r.revenue, revenue.value) },
+      { key: 'revenue', title: t('Net sales'), type: 'money' },
+      { key: 'share', title: t('Share'), type: 'pct', value: r => ratio(r.revenue, revenue.value) },
       { key: 'profit', title: t('Gross profit'), type: 'money' },
       { key: 'margin', title: t('Profit margin'), type: 'pct', value: r => r.margin ?? Number.NaN },
     ]
@@ -280,7 +280,7 @@
 
   defineExpose({
     csv: () => {
-      const attrColumns = [{ key: 'kind', title: t('Kind'), value: a => t(a.kind === 'size' ? 'Size' : 'Colour') }, { key: 'name', title: t('Name') }, { key: 'quantity', title: t('Units'), type: 'int' }, { key: 'revenue', title: t('Net sales'), type: 'money', strong: true }]
+      const attrColumns = [{ key: 'kind', title: t('Kind'), value: a => t(a.kind === 'size' ? 'Size' : 'Colour') }, { key: 'name', title: t('Name') }, { key: 'quantity', title: t('Units'), type: 'int' }, { key: 'revenue', title: t('Net sales'), type: 'money' }]
       return [
         has('categories') && csvSection(t('Categories'), categoryColumns, categories.value),
         has('bestsellers') && csvSection(t('Products'), productColumns, bestSellers.value),

@@ -91,8 +91,8 @@
       { label: t('Salespersons'), value: int(rows.value.length) },
       { label: t('Net sales'), value: money(total.value.net_total) },
       { label: t('Sales'), value: int(total.value.sales_count) },
-      { label: t('Top seller'), value: top?.name ?? '—', hint: top ? `${money(top.net_total)} · ${pct(top.share)}` : '' },
-      { label: t('Highest average sale'), value: bestAvg?.name ?? '—', hint: bestAvg ? money(bestAvg.avg) : '' },
+      { label: t('Top seller'), value: top?.name ?? '-', hint: top ? `${money(top.net_total)}, ${pct(top.share)}` : '' },
+      { label: t('Highest average sale'), value: bestAvg?.name ?? '-', hint: bestAvg ? money(bestAvg.avg) : '' },
     ]
   })
 
@@ -100,8 +100,8 @@
     { key: 'name', title: t('Salesperson') },
     ...(props.ctx.multiBranch ? [{ key: 'branch', title: t('Branch') }] : []),
     { key: 'sales_count', title: t('Sales'), type: 'int' },
-    { key: 'net_total', title: t('Net sales'), type: 'money', strong: true },
-    { key: 'share', title: t('Share'), type: 'pct', bar: true },
+    { key: 'net_total', title: t('Net sales'), type: 'money' },
+    { key: 'share', title: t('Share'), type: 'pct' },
     { key: 'avg', title: t('Avg sale'), type: 'money' },
     { key: 'items_sold', title: t('Items'), type: 'int' },
     { key: 'items_per_sale', title: t('Items/sale'), type: 'num1' },
@@ -110,7 +110,7 @@
     { key: 'discount_rate', title: t('Disc. %'), type: 'pct' },
     { key: 'clients_served', title: t('Customers'), type: 'int' },
     { key: 'biggest_sale', title: t('Biggest'), type: 'money' },
-    { key: 'worked', title: t('Hours'), type: 'hours', strong: true },
+    { key: 'worked', title: t('Hours'), type: 'hours' },
     { key: 'per_hour', title: t('$/hour'), type: 'money' },
   ]
   // Hours columns only once someone's attendance is known.

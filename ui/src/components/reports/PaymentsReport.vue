@@ -54,7 +54,7 @@
     { key: 'account_name', title: t('Method') },
     { key: 'invoices', title: t('Invoices'), type: 'int' },
     { key: 'amount', title: t('Amount'), type: 'money' },
-    { key: 'share', title: t('Share'), type: 'pct', bar: true, value: r => ratio(r.amount, paid.value) },
+    { key: 'share', title: t('Share'), type: 'pct', value: r => ratio(r.amount, paid.value) },
   ]
 
   const discountColumns = [

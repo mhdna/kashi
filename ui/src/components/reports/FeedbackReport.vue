@@ -39,13 +39,13 @@
           <h3 class="rpt-h3">{{ t('Latest Google reviews') }}</h3>
           <blockquote v-for="g in googleReviews" :key="g.review_name" class="rpt-quote">
             <div>{{ '★'.repeat(g.rating || 0) }} {{ g.body || t('(no text)') }}</div>
-            <div class="rpt-quote__meta">{{ g.author }} · {{ dateTime(nv(g.published_at)) }}</div>
+            <div class="rpt-quote__meta">{{ g.author }}, {{ dateTime(nv(g.published_at)) }}</div>
           </blockquote>
         </template>
       </RptSection>
     </template>
 
-    <RptSection v-if="has('unhappy') && low.length > 0" :note="t('Customers who gave the lowest answers -- worth a call.')" part="unhappy" :title="t('Unhappy customers')">
+    <RptSection v-if="has('unhappy') && low.length > 0" :note="t('Customers who gave the lowest answers, worth a call.')" part="unhappy" :title="t('Unhappy customers')">
       <RptTable :columns="lowColumns" compact :rows="low" />
     </RptSection>
 
@@ -58,8 +58,7 @@
       <blockquote v-for="reply in shownReplies.slice(0, 40)" :key="reply.id" class="rpt-quote">
         <div>{{ reply.body || `(${reply.kind})` }}</div>
         <div class="rpt-quote__meta">
-          {{ reply.client_name || reply.client_phone }}<template v-if="answerOf(reply)"> · {{ answerOf(reply) }}</template>
-          · {{ reply.branch_name }} · {{ dateTime(reply.received_at) }}
+          {{ reply.client_name || reply.client_phone }}<template v-if="answerOf(reply)">, {{ answerOf(reply) }}</template>, {{ reply.branch_name }}, {{ dateTime(reply.received_at) }}
           <button v-if="ctx.toggleReply" class="rpt-screen-only rpt-hide-btn" type="button" @click="ctx.toggleReply(reply.id)">{{ t('Hide') }}</button>
         </div>
       </blockquote>
@@ -71,7 +70,7 @@
         <blockquote v-for="reply in hiddenList" :key="reply.id" class="rpt-quote">
           <div>{{ reply.body || `(${reply.kind})` }}</div>
           <div class="rpt-quote__meta">
-            {{ reply.client_name || reply.client_phone }} · {{ dateTime(reply.received_at) }}
+            {{ reply.client_name || reply.client_phone }}, {{ dateTime(reply.received_at) }}
             <button v-if="ctx.toggleReply" class="rpt-hide-btn" type="button" @click="ctx.toggleReply(reply.id)">{{ t('Show') }}</button>
           </div>
         </blockquote>
@@ -156,7 +155,7 @@
     }
     for (const p of places.value.slice(0, 2)) {
       items.push({
-        label: `${t('Google')} · ${p.name || t('rating')}`,
+        label: `${t('Google')}, ${p.name || t('rating')}`,
         value: `${p.rating.toFixed(1)} ★`,
         hint: p.new_reviews === null
           ? t('{n} reviews', { n: int(p.review_count) })
@@ -169,7 +168,7 @@
   const answerColumns = [
     { key: 'answer', title: t('Answer') },
     { key: 'count', title: t('Customers'), type: 'int' },
-    { key: 'share', title: t('Share'), type: 'pct', bar: true },
+    { key: 'share', title: t('Share'), type: 'pct' },
   ]
   // Each day's answers stacked, best answer first in the legend.
   const dailyChart = computed(() => {
@@ -206,11 +205,11 @@
     { key: 'branches', title: t('Branches') },
     { key: 'rating', title: t('Rating'), type: 'num1' },
     { key: 'review_count', title: t('Reviews'), type: 'int' },
-    { key: 'new_reviews', title: t('New this period'), value: p => (p.new_reviews === null ? '—' : int(p.new_reviews)) },
+    { key: 'new_reviews', title: t('New this period'), value: p => (p.new_reviews === null ? '-' : int(p.new_reviews)) },
   ]
   const lowColumns = [
     { key: 'at', title: t('Date'), type: 'datetime' },
-    { key: 'client_name', title: t('Customer'), value: l => l.client_name || '—' },
+    { key: 'client_name', title: t('Customer'), value: l => l.client_name || '-' },
     { key: 'client_phone', title: t('Phone') },
     { key: 'branch_name', title: t('Branch') },
     { key: 'invoice_code', title: t('Invoice') },

@@ -66,7 +66,7 @@
   const compare = computed(() => compareRows(data.value.summary, data.value.previous.summary))
   const compareColumns = [
     { key: 'measure', title: t('Measure') },
-    { key: 'now', title: t('This period'), value: r => formatAs(r.type, r.now), right: true, strong: true },
+    { key: 'now', title: t('This period'), value: r => formatAs(r.type, r.now), right: true },
     { key: 'before', title: t('Before'), value: r => formatAs(r.type, r.before), right: true },
     { key: 'delta', title: t('Change'), value: r => r.deltaText, right: true, cellClass: r => (Math.abs(r.delta) < 0.005 || !Number.isFinite(r.delta) ? '' : ((r.delta > 0) === !r.lowerIsBetter ? 'rpt-up' : 'rpt-down')) },
   ]
@@ -81,7 +81,7 @@
     { key: 'day', title: t('Day'), type: 'date' },
     { key: 'sales_count', title: t('Sales'), type: 'int' },
     { key: 'quantity', title: t('Units'), type: 'int' },
-    { key: 'revenue', title: t('Net sales'), type: 'money', strong: true },
+    { key: 'revenue', title: t('Net sales'), type: 'money' },
   ]
 
   const revenue = computed(() => data.value.summary.revenue)
@@ -90,8 +90,8 @@
     { key: 'branch_name', title: t('Branch') },
     { key: 'sales_count', title: t('Sales'), type: 'int' },
     { key: 'quantity', title: t('Units'), type: 'int' },
-    { key: 'revenue', title: t('Net sales'), type: 'money', strong: true },
-    { key: 'share', title: t('Share'), type: 'pct', bar: true, value: r => ratio(r.revenue, revenue.value) },
+    { key: 'revenue', title: t('Net sales'), type: 'money' },
+    { key: 'share', title: t('Share'), type: 'pct', value: r => ratio(r.revenue, revenue.value) },
     { key: 'profit', title: t('Gross profit'), type: 'money' },
     { key: 'margin', title: t('Profit margin'), type: 'pct', value: r => r.margin ?? Number.NaN },
   ]
@@ -102,8 +102,8 @@
     ...(branches.value.length > 1 ? [{ key: 'branch', title: t('Branch') }] : []),
     { key: 'sales_count', title: t('Sales'), type: 'int' },
     { key: 'quantity', title: t('Units'), type: 'int' },
-    { key: 'revenue', title: t('Net sales'), type: 'money', strong: true },
-    { key: 'share', title: t('Share'), type: 'pct', bar: true, value: r => ratio(r.revenue, revenue.value) },
+    { key: 'revenue', title: t('Net sales'), type: 'money' },
+    { key: 'share', title: t('Share'), type: 'pct', value: r => ratio(r.revenue, revenue.value) },
   ])
 
   const clients = computed(() => clientRows(data.value))
@@ -112,7 +112,7 @@
     { key: 'phone', title: t('Phone') },
     { key: 'visits', title: t('Visits'), type: 'int' },
     { key: 'quantity', title: t('Units'), type: 'int' },
-    { key: 'revenue', title: t('Net sales'), type: 'money', strong: true },
+    { key: 'revenue', title: t('Net sales'), type: 'money' },
     { key: 'last_day', title: t('Last bought'), type: 'date' },
   ]
 
