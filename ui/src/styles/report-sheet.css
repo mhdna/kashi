@@ -1,174 +1,152 @@
 /* The Reports page's printable sheet (components/reports). The same rules
    style the on-screen preview and the print frame the PDF comes from
    (utils/reportExport.js imports this file raw), so what you see is what
-   prints. Paper colours on purpose: a report is white whatever the theme. */
+   prints. Paper colours on purpose: a report is white whatever the theme.
+
+   The look is a plain spreadsheet someone typed up: every cell has a border,
+   navy title, header and total rows, pale blue for the figures, yellow for
+   what needs a look. No rounded corners, shadows, cards or zebra rows. */
 
 .rpt-sheet {
+  --rpt-navy: #20365c;
+  --rpt-pale: #e8eff7;
+  --rpt-line: #c3c6d4;
+  --rpt-yellow: #fff2cc;
   box-sizing: border-box;
   margin: 0 auto;
   /* the print's 10mm page margins, so the preview wraps like the PDF */
   padding: 10mm;
   background: #fff;
-  color: #1f1f1e;
-  font-family: Roboto, 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  color: #000;
+  font-family: Arial, Helvetica, 'IBM Plex Sans Arabic', sans-serif;
   font-size: 11px;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 .rpt-sheet *, .rpt-sheet *::before, .rpt-sheet *::after { box-sizing: border-box; }
 
-.rpt-head {
+/* Title row (title | period), then a row of cells: branch, employees, when. */
+.rpt-head { margin-bottom: 14px; border: 1px solid var(--rpt-line); }
+.rpt-head > div:first-child {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 16px;
-  padding-bottom: 10px;
-  margin-bottom: 14px;
-  border-bottom: 2px solid #1f1f1e;
-}
-.rpt-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
-.rpt-subtitle { margin: 2px 0 0; color: #52514e; font-size: 12px; }
-.rpt-meta { text-align: end; color: #52514e; font-size: 10px; }
-.rpt-meta strong { color: #1f1f1e; }
-
-.rpt-section { margin: 0 0 18px; }
-.rpt-section--break { break-before: page; }
-.rpt-h2 {
-  margin: 0 0 6px;
-  padding-bottom: 3px;
-  border-bottom: 1px solid #e6e5e1;
-  font-size: 13px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  padding: 6px;
+  background: var(--rpt-navy);
+  color: #fff;
+  font-size: 14px;
   font-weight: 700;
-  break-after: avoid;
 }
-.rpt-h3 { margin: 0 0 4px; font-size: 11.5px; font-weight: 600; break-after: avoid; }
-.rpt-note { margin: 0 0 6px; color: #6d6c68; font-size: 10px; }
-.rpt-sheet--no-notes .rpt-subtitle { display: none; }
-.rpt-h2 + .rpt-note { break-after: avoid; }
-.rpt-empty { margin: 4px 0 8px; color: #6d6c68; font-style: italic; }
+.rpt-title, .rpt-subtitle { margin: 0; font-size: inherit; font-weight: inherit; }
+.rpt-head .rpt-subtitle { margin-inline-start: 7px; padding-inline-start: 7px; border-inline-start: 1px solid #fff; line-height: 1.1; }
+.rpt-meta { display: flex; }
+.rpt-meta > div { flex: 1 1 auto; padding: 3px 6px; }
+.rpt-meta > div + div { border-inline-start: 1px solid var(--rpt-line); }
+.rpt-meta strong { font-weight: 400; }
 
-.rpt-grid { display: grid; gap: 14px; align-items: start; margin-bottom: 10px; }
+.rpt-section { margin: 0 0 16px; }
+.rpt-section--break { break-before: page; }
+.rpt-h2 { margin: 0 0 4px; font-size: 12px; font-weight: 700; break-after: avoid; }
+.rpt-h3 { margin: 0 0 3px; font-size: 11px; font-weight: 700; break-after: avoid; }
+.rpt-note { margin: 0 0 5px; color: #444; font-size: 10px; font-weight: 400; }
+.rpt-sheet--no-notes .rpt-note.rpt-subtitle { display: none; }
+.rpt-h2 + .rpt-note { break-after: avoid; }
+.rpt-empty { margin: 0 0 8px; padding: 3px 6px; border: 1px solid var(--rpt-line); }
+
+.rpt-grid { display: grid; gap: 12px; align-items: start; margin-bottom: 8px; }
 .rpt-card { break-inside: avoid; min-width: 0; }
-.rpt-chart { width: 100%; break-inside: avoid; margin-bottom: 6px; }
+.rpt-chart { width: 100%; margin-bottom: 8px; padding: 6px; border: 1px solid var(--rpt-line); break-inside: avoid; }
 .rpt-chart img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
-.rpt-kpis {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 8px;
-  margin-bottom: 16px;
-  break-inside: avoid;
-}
-/* A plain card: thin border, no shading or coloured edge. */
-.rpt-kpi { padding: 7px 10px 8px; border: 1px solid #dcdbd6; border-radius: 6px; }
-.rpt-kpi__label { color: #52514e; font-size: 10.5px; line-height: 1.3; }
-.rpt-kpi__value { margin-top: 1px; font-size: 16px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; }
-.rpt-kpi__hint { color: #8a8984; font-size: 9.5px; }
+/* Headline figures: a small table of its own, as wide as it needs. */
+.rpt-kpis { position: relative; width: fit-content; min-width: 50%; margin-bottom: 16px; break-inside: avoid; }
+.rpt-kpis__table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rpt-kpis__table td { padding: 3px 6px; border: 1px solid var(--rpt-line); background: var(--rpt-pale); }
+.rpt-kpis__table .rpt-kpi__value { font-weight: 700; text-align: end; white-space: nowrap; }
+.rpt-kpis__table .rpt-kpi__hint { background: #fff; }
 
 .rpt-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
-.rpt-table th {
-  padding: 4px 6px 5px;
-  border-bottom: 1px solid #bdbcb7;
-  color: #6d6c68;
-  font-size: 9.5px;
-  font-weight: 600;
-  text-align: start;
-  white-space: nowrap;
-}
-.rpt-table td { padding: 4px 6px; border-bottom: 1px solid #f0efeb; vertical-align: top; }
-.rpt-table tbody tr:nth-child(even) td { background: #fbfbf9; }
-.rpt-table tfoot td { border-top: 1px solid #1f1f1e; border-bottom: none; background: #f4f3ef; font-weight: 700; }
-.rpt-table .rpt-strong { font-weight: 600; }
+.rpt-table th, .rpt-table td { padding: 3px 6px; border: 1px solid var(--rpt-line); }
+.rpt-table th { background: var(--rpt-navy); color: #fff; font-weight: 700; text-align: start; }
+.rpt-table td { vertical-align: top; }
+/* The total comes once, at the end, not at the foot of every printed page. */
+.rpt-table tfoot { display: table-row-group; }
+/* ... and never alone at the top of a page. */
+.rpt-table tfoot tr { break-before: avoid; }
+.rpt-table tfoot td { background: var(--rpt-navy); color: #fff; font-weight: 700; }
 .rpt-table .rpt-up { color: #17794a; }
 .rpt-table .rpt-down { color: #b3261e; }
-.rpt-bar-cell { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
-.rpt-bar { display: inline-block; height: 6px; border-radius: 3px; background: #7eaee7; }
 .rpt-table tr { break-inside: avoid; }
-.rpt-table--compact td, .rpt-table--compact th { padding: 2px 3px; font-size: 9px; }
+.rpt-table--compact th, .rpt-table--compact td { padding: 2px 4px; font-size: 10px; }
 .rpt-table .rpt-right { text-align: end; white-space: nowrap; }
-.rpt-table .rpt-num { width: 22px; color: #8a8984; text-align: end; }
+.rpt-table .rpt-nowrap { white-space: nowrap; }
+.rpt-table .rpt-num { width: 26px; text-align: end; }
 
-.rpt-person { break-inside: avoid; margin-bottom: 14px; }
-.rpt-tag { display: inline-block; padding: 0 6px; border-radius: 8px; background: #eef4fc; color: #1d5fae; font-size: 9.5px; }
-.rpt-tag--warn { background: #fdf1e3; color: #8a4b00; }
-.rpt-quote { margin: 0 0 6px; padding: 4px 10px; border-inline-start: 3px solid #e6e5e1; break-inside: avoid; }
-.rpt-quote__meta { color: #6d6c68; font-size: 9.5px; }
-.rpt-footer { margin-top: 18px; padding-top: 6px; border-top: 1px solid #e6e5e1; color: #8a8984; font-size: 9px; }
+.rpt-quote { position: relative; margin: 0 0 -1px; padding: 4px 6px; border: 1px solid var(--rpt-line); break-inside: avoid; }
+.rpt-quote__meta { color: #444; font-size: 10px; }
 
 /* Arabic sheets: Plex Arabic first, a little more line height for its
-   taller letters, and no all-caps tracking (Arabic has no case). */
-.rpt-sheet[dir="rtl"] { font-family: 'IBM Plex Sans Arabic', Roboto, Tahoma, sans-serif; line-height: 1.6; }
-.rpt-sheet[dir="rtl"] .rpt-table th { font-size: 10px; }
-.rpt-sheet[dir="rtl"] .rpt-title { letter-spacing: 0; }
+   taller letters. */
+.rpt-sheet[dir="rtl"] { font-family: 'IBM Plex Sans Arabic', Arial, Tahoma, sans-serif; line-height: 1.6; }
 /* Figures (amounts, percentages, hours) are laid out left-to-right so a
    minus sign or unit stays where it belongs; they line up on the left, the
    end of an Arabic row. Names take the direction of their own script, so
    "Omar H." keeps its full stop at the end. */
 .rpt-sheet[dir="rtl"] .rpt-table .rpt-right { direction: ltr; text-align: left; }
 .rpt-sheet[dir="rtl"] .rpt-table td:not(.rpt-right) { unicode-bidi: plaintext; text-align: right; }
-.rpt-sheet[dir="rtl"] .rpt-kpi__value { unicode-bidi: plaintext; text-align: right; }
-.rpt-sheet[dir="rtl"] .rpt-kpi__label { font-size: 11.5px; }
+.rpt-sheet[dir="rtl"] .rpt-kpi__value { unicode-bidi: plaintext; text-align: left; }
 
 /* Parts of one report: blocks flow on after each other (no forced new page,
    which left half-empty pages); a block title never ends a page alone. */
-.rpt-block + .rpt-block { margin-top: 22px; }
-.rpt-block-title { margin: 0 0 10px; font-size: 16px; font-weight: 700; break-after: avoid; }
+.rpt-block + .rpt-block { margin-top: 20px; }
+.rpt-block-title { margin: 0 0 8px; font-size: 14px; font-weight: 700; break-after: avoid; }
+
+/* Attendance: the month's hours per day. */
+.rpt-calendar .rpt-cal-cell, .rpt-calendar .rpt-cal-head { min-width: 18px; padding: 2px 1px; text-align: center; font-size: 8.5px; }
+
+/* Attendance: one employee's days (AttendanceDays.vue), never split across
+   two pages and short enough that two months fit on one. */
+.rpt-days { margin-bottom: 16px; break-inside: avoid; }
+.rpt-days .rpt-days__name { background: var(--rpt-pale); color: #000; font-size: 12px; }
+.rpt-days td { white-space: nowrap; }
+.rpt-days .rpt-days__gap { width: 10px; padding: 0; }
+.rpt-days tbody td { height: 1.8em; }
+.rpt-days .rpt-days__figures td { background: var(--rpt-pale); color: #000; font-weight: 400; }
+
+/* What needs a look: a day missing a punch, a product sold at a loss; an
+   automatic IN or OUT to check; a day without punches. */
+.rpt-table tbody .rpt-row--warn td, .rpt-table tbody td.rpt-row--warn, .rpt-table td.rpt-cell--warn { background: var(--rpt-yellow); }
+.rpt-table tbody td.rpt-row--auto { background: #ddebf7; }
+.rpt-table tbody td.rpt-row--off { color: #777; }
+/* The yellow cell in the line that explains it. */
+.rpt-key { display: inline-block; width: 22px; height: 10px; border: 1px solid var(--rpt-line); background: var(--rpt-yellow); vertical-align: -1px; }
+
+/* A branch's colour square before a day, and the line naming them. */
+.rpt-swatch { display: inline-block; width: 8px; height: 8px; margin-inline-end: 5px; }
+.rpt-legend-item { margin-inline-end: 14px; }
 
 /* On-screen tools inside the sheet (never printed: the print copy drops
    them). */
-.rpt-quote { position: relative; }
 .rpt-hide-btn {
   margin-inline-start: 8px;
   padding: 0 6px;
-  border: 1px solid #d9d8d4;
-  border-radius: 4px;
+  border: 1px solid var(--rpt-line);
   background: #fff;
-  color: #52514e;
+  color: #444;
   font: inherit;
-  font-size: 9.5px;
+  font-size: 10px;
+  font-weight: 400;
   cursor: pointer;
 }
-.rpt-hide-btn:hover { border-color: #1f1f1e; color: #1f1f1e; }
-.rpt-hidden-list { margin-top: 12px; padding: 8px 10px; border: 1px dashed #d9d8d4; border-radius: 4px; }
-.rpt-hidden-list .rpt-quote { opacity: 0.6; }
-
-/* Attendance month as a shaded calendar. */
-.rpt-calendar .rpt-cal-cell { min-width: 18px; padding: 3px 1px; text-align: center; font-size: 8.5px; border: 1px solid #fff; }
-.rpt-calendar tbody tr:nth-child(even) td.rpt-cal-cell:empty { background: #fbfbfa; }
-.rpt-cal-legend { margin-top: 6px; }
-.rpt-cal-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; }
-.rpt-calendar .rpt-cal-head { text-align: center; padding: 3px 1px; }
-.rpt-person-title { margin: 0 0 2px; font-size: 16px; font-weight: 700; }
-/* Employees follow one another; one is never split across two pages. Kept
-   short enough that two fit on a page: the seven figures in one slim row. */
-.rpt-person-page { break-inside: avoid; margin-bottom: 12px; }
-.rpt-person-page--next { padding-top: 10px; border-top: 1px solid #e6e5e1; }
-.rpt-person-page .rpt-kpis { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
-.rpt-person-page .rpt-kpi { padding: 4px 7px 5px; }
-.rpt-person-page .rpt-kpi__label { font-size: 9.5px; }
-.rpt-person-page .rpt-kpi__value { font-size: 13px; }
-/* A long period's days in two columns side by side. */
-.rpt-split { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
-.rpt-split .rpt-table { margin-bottom: 0; }
-.rpt-split .rpt-table td { white-space: nowrap; }
-.rpt-person-title .rpt-hide-btn--part { font-size: 11px; font-weight: 400; }
-.rpt-person-page:hover .rpt-person-title .rpt-hide-btn--part { opacity: 1; }
-.rpt-hidden-people { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 12px; }
-.rpt-hidden-person { font-size: 12px; color: #52514e; }
-/* Hide buttons beside section headings and over the figures strip. */
-.rpt-hide-btn--part { vertical-align: 2px; opacity: 0; transition: opacity 0.15s; }
+.rpt-hide-btn:hover, .rpt-hide-btn:focus-visible { border-color: #000; color: #000; }
+/* Hide buttons beside headings show when the block is hovered or focused. */
+.rpt-hide-btn--part { opacity: 0; }
+.rpt-hide-btn--part:focus-visible,
 .rpt-section:hover > .rpt-h2 .rpt-hide-btn--part,
 .rpt-card:hover > .rpt-h3 .rpt-hide-btn--part,
+.rpt-days:hover .rpt-hide-btn--part,
 .rpt-kpis:hover > .rpt-hide-btn--part { opacity: 1; }
-.rpt-kpis { position: relative; }
-.rpt-kpis__hide { position: absolute; top: 4px; inset-inline-end: 0; }
-/* Coloured rows: a day missing a punch, a day off. */
-.rpt-table tbody tr.rpt-row--auto td { background: #e6f0ff; }
-.rpt-table tbody tr.rpt-row--warn td { background: #fff3e6; }
-.rpt-table tr.rpt-row--warn .rpt-tag { background: #fde1c4; color: #8a4b00; }
-.rpt-table tr.rpt-row--warn .rpt-bar { background: #f0a35e; }
-.rpt-table tbody tr.rpt-row--off td { color: #a8a7a2; }
-.rpt-table tr.rpt-row--off .rpt-tag { background: #f1f0ec; color: #8a8984; }
-
-/* A branch's colour square before a day, and the legend naming them. */
-.rpt-swatch { display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 2px; vertical-align: baseline; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.rpt-legend-item { margin-inline-end: 14px; }
+.rpt-kpis__hide { position: absolute; top: 2px; inset-inline-start: 100%; }
+.rpt-hidden-list { margin-top: 12px; padding: 6px; border: 1px dashed var(--rpt-line); }
+.rpt-hidden-list .rpt-quote { opacity: 0.6; }
+.rpt-hidden-people { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 12px; }
+.rpt-hidden-person { font-size: 11px; }

@@ -94,9 +94,9 @@
     const busiestDay = byWeekday.value.toSorted((a, b) => b.money - a.money)[0]
     const quietDay = byWeekday.value.toSorted((a, b) => a.money - b.money)[0]
     const items = [
-      { label: t('Busiest hour'), value: busiestHour?.hour ?? '—', hint: busiestHour ? t('{n} sales a day', { n: num1(busiestHour.sales) }) : '' },
-      { label: t('Busiest weekday'), value: busiestDay?.weekday ?? '—' },
-      { label: t('Quietest weekday'), value: quietDay?.weekday ?? '—' },
+      { label: t('Busiest hour'), value: busiestHour?.hour ?? '-', hint: busiestHour ? t('{n} sales a day', { n: num1(busiestHour.sales) }) : '' },
+      { label: t('Busiest weekday'), value: busiestDay?.weekday ?? '-' },
+      { label: t('Quietest weekday'), value: quietDay?.weekday ?? '-' },
       { label: t('Sales per day'), value: num1(data.value.summary.sales_count / nDays.value) },
     ]
     if (visitors.value > 0) {

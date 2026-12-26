@@ -1281,7 +1281,7 @@
     if (start.getDate() === 1 && ymd(end) === ymd(lastOfMonth)) {
       return start.toLocaleDateString(dateLocale(), { month: 'long', year: 'numeric' })
     }
-    return from === to ? longDate(from) : `${longDate(from)} – ${longDate(to)}`
+    return from === to ? longDate(from) : rt('{a} to {b}', { a: longDate(from), b: longDate(to) })
   })
   const branchLabel = computed(() => (branchIds.value.length === 0
     ? sheetLang.value && rt('All branches')
@@ -1363,7 +1363,6 @@
 }
 .reports-preview .rpt-sheet {
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
-  border-radius: 2px;
 }
 .reports-loading {
   opacity: 0.55;

@@ -10,16 +10,8 @@
     <tbody>
       <tr v-for="(row, i) in shownRows" :key="i" :class="rowClass ? rowClass(row) : ''">
         <td v-if="numbered" class="rpt-num">{{ i + 1 }}</td>
-        <td v-for="col in columns" :key="col.key" :class="[alignClass(col), { 'rpt-strong': col.strong }, col.cellClass ? col.cellClass(row) : '']">
-          <!-- A share column gets a small bar, scaled to the column's largest. -->
-          <span v-if="col.bar" class="rpt-bar-cell">
-            <span class="rpt-bar" :style="{ width: barWidth(col, row) }" />{{ displayCell(col, row) }}
-          </span>
-          <span v-else-if="col.tag" :class="{ 'rpt-tag': displayCell(col, row) }">{{ displayCell(col, row) }}</span>
-          <template v-else>
-            <!-- { swatch: row => '#hex' } puts a small colour square before the value. -->
-            <span v-if="col.swatch && col.swatch(row)" class="rpt-swatch" :style="{ background: col.swatch(row) }" />{{ displayCell(col, row) }}
-          </template>
+        <td v-for="col in columns" :key="col.key" :class="[alignClass(col), col.cellClass ? col.cellClass(row) : '']">
+          {{ displayCell(col, row) }}
         </td>
       </tr>
     </tbody>
@@ -40,7 +32,7 @@
 <script setup>
   import { computed } from 'vue'
   import { t } from './reportI18n'
-  import { cellValue, displayCell } from './reportKit'
+  import { displayCell } from './reportKit'
 
   // A printed table. columns: [{ key, title, type?, value? }] (see
   // reportKit's column types); total: an optional footer row keyed like rows.
@@ -58,15 +50,13 @@
 
   const shownRows = computed(() => (props.limit > 0 ? props.rows.slice(0, props.limit) : props.rows))
 
-  // columns: { bar: true } draws a bar beside the value, { strong: true }
-  // sets the table's key figure in bold, { cellClass: row => '…' } colours
-  // a cell (e.g. 'rpt-up' / 'rpt-down').
-  const barMax = computed(() => Object.fromEntries(props.columns.filter(c => c.bar)
-    .map(c => [c.key, Math.max(0, ...props.rows.map(r => Number(cellValue(c, r)) || 0))])))
-  function barWidth (col, row) {
-    const max = barMax.value[col.key]
-    const value = Math.max(0, Number(cellValue(col, row)) || 0)
-    return max > 0 ? `${Math.round(value / max * 100) / 100 * 36}px` : '0px'
+  // columns: { cellClass: row => '…' } colours a cell's text (e.g.
+  // 'rpt-up' / 'rpt-down').
+  // Codes, phone numbers and dates stay on one line.
+  const NOWRAP = new Set(['product_code', 'phone', 'client_phone', 'invoice_code'])
+  function alignClass (col) {
+    const isDate = col.type === 'date' || col.type === 'datetime'
+    if (col.right || (col.type && col.type !== 'text' && !isDate)) {return 'rpt-right'}
+    return isDate || NOWRAP.has(col.key) ? 'rpt-nowrap' : ''
   }
-  const alignClass = col => (col.right || (col.type && col.type !== 'text' && col.type !== 'date' && col.type !== 'datetime') ? 'rpt-right' : '')
 </script>

@@ -150,7 +150,7 @@
   })
   const compareColumns = [
     { key: 'measure', title: t('Measure') },
-    { key: 'now', title: t('This period'), value: r => formatAs(r.type, r.show ? r.show(r.now) : r.now), right: true, strong: true },
+    { key: 'now', title: t('This period'), value: r => formatAs(r.type, r.show ? r.show(r.now) : r.now), right: true },
     { key: 'before', title: t('Before'), value: r => formatAs(r.type, r.show ? r.show(r.before) : r.before), right: true },
     { key: 'delta', title: t('Change'), value: r => r.deltaText, right: true, cellClass: r => (Math.abs(r.delta) < 0.005 || !Number.isFinite(r.delta) ? '' : ((r.delta > 0) === !r.lowerIsBetter ? 'rpt-up' : 'rpt-down')) },
   ]
@@ -181,7 +181,7 @@
   const dayColumns = [
     { key: 'day', title: t('Day'), type: 'date' },
     { key: 'sales_count', title: t('Sales'), type: 'int' },
-    { key: 'net_total', title: t('Net sales'), type: 'money', strong: true },
+    { key: 'net_total', title: t('Net sales'), type: 'money' },
   ]
   const sellingDays = computed(() => days.value.filter(d => d.sales_count > 0).toSorted((a, b) => b.net_total - a.net_total))
   const bestDays = computed(() => sellingDays.value.slice(0, 5))
@@ -191,8 +191,8 @@
   const branchColumns = [
     { key: 'branch_name', title: t('Branch') },
     { key: 'sales_count', title: t('Sales'), type: 'int' },
-    { key: 'net_total', title: t('Net sales'), type: 'money', strong: true },
-    { key: 'share', title: t('Share'), type: 'pct', bar: true, value: r => ratio(r.net_total, s.value.net_total) },
+    { key: 'net_total', title: t('Net sales'), type: 'money' },
+    { key: 'share', title: t('Share'), type: 'pct', value: r => ratio(r.net_total, s.value.net_total) },
   ]
   const branchTotal = computed(() => ({ branch_name: t('Total'), sales_count: s.value.sales_count, net_total: s.value.net_total, share: 1 }))
 
@@ -200,7 +200,7 @@
   const productColumns = [
     { key: 'product_name', title: t('Product'), value: r => r.product_name || r.product_code },
     { key: 'quantity', title: t('Units'), type: 'int' },
-    { key: 'revenue', title: t('Net sales'), type: 'money', strong: true },
+    { key: 'revenue', title: t('Net sales'), type: 'money' },
   ]
   const categoryChart = computed(() => donutOption({ items: categoryRows(data.value.products).map(c => ({ name: c.category, value: c.revenue / 100 })) }))
 
@@ -209,7 +209,7 @@
     { key: 'name', title: t('Salesperson') },
     ...(props.ctx.multiBranch ? [{ key: 'branch', title: t('Branch') }] : []),
     { key: 'sales_count', title: t('Sales'), type: 'int' },
-    { key: 'net_total', title: t('Net sales'), type: 'money', strong: true },
+    { key: 'net_total', title: t('Net sales'), type: 'money' },
   ]
   const paymentColumns = [
     { key: 'account_name', title: t('Method') },

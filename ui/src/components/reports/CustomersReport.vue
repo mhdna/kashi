@@ -90,7 +90,7 @@
     const s = data.value.summary
     return [
       { label: t('Customers served'), value: int(count.value) },
-      { label: t('New customers'), value: int(newCount.value), hint: t('{pct} · spent {amount}', { pct: pct(ratio(newCount.value, count.value)), amount: money(newSpent.value) }) },
+      { label: t('New customers'), value: int(newCount.value), hint: t('{pct}, spent {amount}', { pct: pct(ratio(newCount.value, count.value)), amount: money(newSpent.value) }) },
       { label: t('Returning customers'), value: int(count.value - newCount.value) },
       { label: t('Came back 2+ times'), value: int(repeat.value), hint: pct(ratio(repeat.value, count.value)) },
       { label: t('Spend per customer'), value: money(ratio(spent.value, count.value)) },
@@ -136,15 +136,15 @@
       perCustomer: ratio(r.spent, r.customers),
     }))
   }
-  const visitRows = computed(() => bucketRows([1, 2, 3, 4, 6, 10], c => c.visits, (a, b) => (b === undefined ? `${a}+` : (b - a === 1 ? `${a}` : `${a}–${b - 1}`))))
-  const spendRows = computed(() => bucketRows([0, 25, 50, 100, 200, 500, 1000], c => c.net_total / 100, (a, b) => (b === undefined ? `$${a}+` : `$${a}–${b}`)))
+  const visitRows = computed(() => bucketRows([1, 2, 3, 4, 6, 10], c => c.visits, (a, b) => (b === undefined ? `${a}+` : (b - a === 1 ? `${a}` : t('{a} to {b}', { a, b: b - 1 })))))
+  const spendRows = computed(() => bucketRows([0, 25, 50, 100, 200, 500, 1000], c => c.net_total / 100, (a, b) => (b === undefined ? `$${a}+` : t('{a} to {b}', { a: `$${a}`, b: `$${b}` }))))
   function groupColumns (title) {
     return [
       { key: 'group', title },
       { key: 'customers', title: t('Customers'), type: 'int' },
       { key: 'customerShare', title: t('% of customers'), type: 'pct' },
       { key: 'spent', title: t('Spent'), type: 'money' },
-      { key: 'spentShare', title: t('% of spend'), type: 'pct', bar: true },
+      { key: 'spentShare', title: t('% of spend'), type: 'pct' },
       { key: 'perCustomer', title: t('Per customer'), type: 'money' },
     ]
   }
@@ -169,7 +169,7 @@
     { key: 'group', title: t('Customers') },
     { key: 'size', title: t('How many'), type: 'int' },
     { key: 'spent', title: t('Spent'), type: 'money' },
-    { key: 'spentShare', title: t('% of customers\' spend'), type: 'pct', bar: true },
+    { key: 'spentShare', title: t('% of customers\' spend'), type: 'pct' },
     { key: 'salesShare', title: t('% of net sales'), type: 'pct' },
   ]
 
