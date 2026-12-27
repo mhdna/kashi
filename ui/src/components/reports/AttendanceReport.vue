@@ -39,9 +39,6 @@
             </tr>
           </tbody>
         </table>
-        <p v-if="people.some(p => p.incomplete > 0)" class="rpt-note">
-          <span class="rpt-key" /> {{ t('missing an IN or OUT punch') }}
-        </p>
       </RptSection>
     </template>
 
@@ -59,27 +56,16 @@
 
     <!-- Every day of the period per employee, the days with no punches too,
          so it can go straight into a payroll file. Employees follow one
-         another down the page (one is never split across two pages), and a
-         period longer than ten days has its days side by side in two
-         halves, so two employees' months fit on a page. -->
+         another down the page; one is never split across two pages. -->
     <template v-if="has('detail')">
-      <p v-if="showBranchColors" class="rpt-note">
-        <span v-for="id in branchIdsInUse" :key="id" class="rpt-legend-item"><span class="rpt-swatch" :style="{ background: branchColor(id) }" />{{ ctx.branchNames[id] }}</span>
-      </p>
-      <p v-if="splitDays && people.some(p => p.incomplete > 0)" class="rpt-note">
-        <span class="rpt-key" /> {{ t('missing an IN or OUT punch') }}
-      </p>
       <AttendanceDays
         v-for="p in people"
         :key="p.key"
-        :branch="branchOf(p)"
-        :columns="splitDays ? splitColumns : detailColumns"
+        :columns="detailColumns"
         :figures="personFigures(p)"
         :name="p.name"
         :row-class="dayClass"
         :rows="dayRows(p)"
-        :split="splitDays"
-        :swatch="r => branchColor(r.branchId)"
         :total="dayTotal(p)"
       >
         <button v-if="ctx.togglePerson" class="rpt-screen-only rpt-hide-btn rpt-hide-btn--part" type="button" @click="ctx.togglePerson(p.key, p.name)">{{ t('Hide') }}</button>
@@ -216,38 +202,27 @@
   }
 
 
-  // One colour per branch, so a day worked at another shop is easy to spot.
-  // Only drawn when the report covers more than one branch.
-  const BRANCH_COLORS = ['#4f7cd6', '#e0743f', '#3fa57a', '#c25a9a', '#b8a02e', '#7a62c9', '#2fa3b5', '#a0674b']
-  const branchIdsInUse = computed(() => [...new Set(rows.value.map(r => r.branchId))].toSorted((a, b) => a - b))
-  const showBranchColors = computed(() => branchIdsInUse.value.length > 1)
-  const branchColor = id => (showBranchColors.value && id !== undefined ? BRANCH_COLORS[branchIdsInUse.value.indexOf(id) % BRANCH_COLORS.length] : '')
-
-  const noPunches = t('No punches')
-  const detailColumns = [
+  const severalBranches = computed(() => new Set(rows.value.map(r => r.branchId)).size > 1)
+  const detailColumns = computed(() => [
     { key: 'date', title: t('Date'), value: r => (r.isTotal ? t('Total') : dayLabel(r.date)) },
+    // Only when the report covers more than one: a day can be worked at
+    // another shop.
+    ...(severalBranches.value ? [{ key: 'branchId', title: t('Branch'), value: r => props.ctx.branchNames[r.branchId] ?? '' }] : []),
     { key: 'spans', title: t('In and out') },
     { key: 'breaks', title: t('Breaks'), type: 'hours' },
     { key: 'worked', title: t('Worked'), type: 'hours' },
     { key: 'flag', title: t('Note') },
-  ]
-  // Over ten days the days sit side by side in two halves, the first half
-  // on the left. The halves are narrow, so they drop the "Missing punch" /
-  // "No punches" notes: the yellow cells (a key sits above the employees)
-  // and the empty ones say it.
-  const splitDays = computed(() => gridDays.value.length > 10)
-  const splitColumns = detailColumns.filter(c => c.key !== 'flag')
-  // Missing a punch: yellow; an auto time to check: blue; no punches: grey text.
+  ])
+  // Missing a punch: yellow; an auto time to check: blue.
   function dayClass (r) {
     if (r.incomplete) {return 'rpt-row--warn'}
     if (r.auto) {return 'rpt-row--auto'}
-    return r.spans === '' ? 'rpt-row--off' : ''
+    return ''
   }
-  const branchOf = p => props.ctx.branchNames[props.ctx.people.list.find(x => x.key === p.key)?.branchId] ?? p.branch
-  // Every day of the period; a day without punches shows as such.
+  // Every day of the period; a day without punches is an empty row.
   function dayRows (p) {
     const byDate = new Map(p.rows.map(r => [r.date, r]))
-    return gridDays.value.map(d => byDate.get(d) ?? { date: d, spans: '', breaks: null, worked: null, flag: noPunches })
+    return gridDays.value.map(d => byDate.get(d) ?? { date: d, spans: '', breaks: null, worked: null, flag: '' })
   }
   const dayTotal = p => ({ isTotal: true, date: '', spans: '', breaks: p.breaks, worked: p.worked })
   // Under the days; the hours and breaks are already in the Total row.
@@ -272,7 +247,7 @@
         has('hours') && csvSection(t('Hours per employee'), summaryColumns, people.value),
         has('grid') && csvSection(t('Hours per day'), gridColumns, people.value),
         has('unlinked') && csvSection(t('Punches nobody is linked to'), unlinkedColumns, unlinked.value),
-        has('detail') && csvSection(t('Every day'), [{ key: 'name', title: t('Employee') }, ...detailColumns],
+        has('detail') && csvSection(t('Every day'), [{ key: 'name', title: t('Employee') }, ...detailColumns.value],
                                     people.value.flatMap(p => p.rows.map(r => ({ ...r, name: p.name, spans: r.spans.replaceAll(/[⁦⁩]/g, '') })))),
       ].filter(Boolean)
     },

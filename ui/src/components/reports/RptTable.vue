@@ -4,7 +4,7 @@
     <thead>
       <tr>
         <th v-if="numbered" class="rpt-num">#</th>
-        <th v-for="col in columns" :key="col.key" :class="alignClass(col)">{{ col.title }}</th>
+        <th v-for="col in columns" :key="col.key">{{ col.title }}</th>
       </tr>
     </thead>
     <tbody>
@@ -25,7 +25,7 @@
     </tfoot>
   </table>
   <p v-if="rows.length > shownRows.length" class="rpt-note">
-    {{ t('Showing the first {n} of {total} rows; the CSV export has them all.', { n: shownRows.length, total: rows.length }) }}
+    {{ t('First {n} of {total}', { n: shownRows.length, total: rows.length }) }}
   </p>
 </template>
 

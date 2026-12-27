@@ -100,9 +100,9 @@
     ]
   })
 
-  const newTag = t('★ new')
+  const newTag = t('new')
   const topColumns = [
-    { key: 'name', title: t('Customer'), value: r => (r.is_new ? `${r.name}  ${newTag}` : r.name) },
+    { key: 'name', title: t('Customer'), value: r => (r.is_new ? `${r.name} (${newTag})` : r.name) },
     { key: 'phone', title: t('Phone') },
     { key: 'home_branch', title: t('Home branch') },
     { key: 'visits', title: t('Visits'), type: 'int' },

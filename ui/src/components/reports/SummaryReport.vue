@@ -143,7 +143,7 @@
       // Shares change by points, not by a percent of themselves; a figure
       // that flipped sign (exchanges that brought money in) has no percent.
       const delta = m.type === 'pct' ? now - before : (before && Math.sign(before) === Math.sign(now) ? (now - before) / Math.abs(before) : Number.NaN)
-      const sign = delta > 0.0005 ? '+' : (delta < -0.0005 ? '−' : '')
+      const sign = delta > 0.0005 ? '+' : (delta < -0.0005 ? '-' : '')
       const deltaText = m.type === 'pct' && Number.isFinite(delta) ? t('{n} pts', { n: `${sign}${num1(Math.abs(delta) * 100)}` }) : change(delta)
       return { ...m, now, before, delta, deltaText }
     })

@@ -354,14 +354,12 @@
             :style="{ width: `${pageWidth}px` }"
           >
             <header class="rpt-head">
-              <div>
-                <h1 class="rpt-title">{{ sheetTitle }}</h1>
-                <p class="rpt-subtitle">{{ periodLabel }}</p>
-              </div>
+              <h1 class="rpt-title">{{ sheetTitle }}</h1>
               <div class="rpt-meta">
-                <div><strong>{{ branchLabel }}</strong></div>
+                <div class="rpt-subtitle">{{ periodLabel }}</div>
+                <div>{{ branchLabel }}</div>
                 <div v-if="report.employees && employees.length > 0">{{ employeeLabel }}</div>
-                <div>{{ rt('Generated {at}', { at: generatedLabel }) }}</div>
+                <div>{{ generatedLabel }}</div>
                 <div v-if="showExcluded && excludedCount > 0 && (needsSales || needsGroup)">
                   {{ rt('Left out: {products} products, {clients} customers', { products: exclusions.products.length, clients: exclusions.clients.length }) }}
                 </div>
@@ -1358,7 +1356,7 @@
   filter: invert(0.9) hue-rotate(180deg);
 }
 .reports-preview .rpt-sheet {
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+  outline: 1px solid var(--sheet-line);
 }
 .reports-loading {
   opacity: 0.55;

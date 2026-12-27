@@ -90,14 +90,9 @@ function el (doc, tag, className, text) {
 export function performanceSheet ({ title, period, branch, generated, tables }, doc = document) {
   const sheet = el(doc, 'div', 'rpt-sheet')
   const head = el(doc, 'header', 'rpt-head')
-  const left = el(doc, 'div')
-  left.append(el(doc, 'h1', 'rpt-title', title), el(doc, 'p', 'rpt-subtitle', period))
   const meta = el(doc, 'div', 'rpt-meta')
-  const strong = el(doc, 'strong', '', branch)
-  const branchLine = el(doc, 'div')
-  branchLine.append(strong)
-  meta.append(branchLine, el(doc, 'div', '', `Generated ${generated}`))
-  head.append(left, meta)
+  meta.append(el(doc, 'div', 'rpt-subtitle', period), el(doc, 'div', '', branch), el(doc, 'div', '', generated))
+  head.append(el(doc, 'h1', 'rpt-title', title), meta)
   sheet.append(head)
 
   for (const table of tables) {

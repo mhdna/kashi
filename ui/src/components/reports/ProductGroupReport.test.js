@@ -119,7 +119,7 @@ describe('ProductsReport over a product group', () => {
     // The Lady Top case: one sold for $2.50 that cost $10.
     const products = [{ category: 'Tops', cost: 1000, costed_revenue: 250, invoices: 1, product_code: 'TTN6LT25', product_id: 9, product_name: 'Lady Top', quantity: 1, returned: 0, revenue: 250 }]
     const w = show(ProductsReport, ['bestsellers'], { data: { ...fixture, products } })
-    expect(rowsOf(section(w, 'Best sellers'))[0].slice(-3)).toEqual(['$10', '−$7.50', '-300.0%'])
+    expect(rowsOf(section(w, 'Best sellers'))[0].slice(-3)).toEqual(['$10', '-$7.50', '-300.0%'])
   })
 
   it('says profit margin in Arabic too', () => {
