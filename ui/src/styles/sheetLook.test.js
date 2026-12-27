@@ -84,6 +84,17 @@ describe('spreadsheet look', () => {
     expect(washed).toEqual([])
   })
 
+  it('dark theme: red text reads on the page and on a grey button', () => {
+    const lum = hex => [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16) / 255)
+      .map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+      .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0)
+    const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)
+    const red = /dark: true,[\s\S]*?error: '(#\w{6})'/.exec(read('plugins/vuetify.js'))[1]
+    const button = /\n\.v-theme--dark \{[\s\S]*?--sheet-button: (#\w{6})/.exec(look)[1]
+    expect(contrast(red, '#212121')).toBeGreaterThan(4.5)
+    expect(contrast(red, button)).toBeGreaterThan(4)
+  })
+
   it('separates with commas, not dots or long dashes', () => {
     // Two labels quote what an email really says; two lines read stored text.
     const allowed = /Sales Report — …|Main · CT1|split\(' · '\)|kept\.join|'·'/

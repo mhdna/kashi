@@ -51,7 +51,7 @@ export default createVuetify({
       dark: {
         dark: true,
         colors: {
-          error: '#B71C1C',
+          error: '#F2776D', // red is text here, so light enough to read
           primary: '#5B82C4', // the same navy, light enough to read on black
           'surface-light': '#2B3546',
         },
