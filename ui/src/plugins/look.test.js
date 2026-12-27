@@ -4,7 +4,7 @@ import { createPinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ToggleTheme from '@/components/Buttons/ToggleTheme.vue'
 import { vuetify } from '@/test/vuetify'
-import { currentLook, DEFAULT_LOOK, LOOK_COLORS, lookDefaults, LOOKS, setLook } from './look'
+import { currentLook, DEFAULT_LOOK, LOOK_COLORS, lookDefaults, lookLogo, LOOKS, setLook } from './look'
 
 globalThis.visualViewport ??= { width: 1024, height: 768, offsetTop: 0, offsetLeft: 0, scale: 1, addEventListener () {}, removeEventListener () {} }
 globalThis.ResizeObserver ??= class { observe () {} unobserve () {} disconnect () {} }
@@ -12,6 +12,7 @@ globalThis.ResizeObserver ??= class { observe () {} unobserve () {} disconnect (
 const html = readFileSync('index.html', 'utf8')
 const boot = /<script>\s*(\(function \(\) \{[\s\S]*?\}\)\(\))\s*<\/script>/.exec(html)[1]
 const names = LOOKS.map(l => l.value)
+document.head.innerHTML = '<link rel="icon" href="/app-icon.ico">'
 let reload
 let saved
 beforeEach(() => {
@@ -70,6 +71,23 @@ describe('the look', () => {
 })
 
 describe('every look is whole', () => {
+  it('has its own logo, a file that ships, and the tab shows the same one', () => {
+    expect(new Set(LOOKS.map(l => l.logo)).size).toBe(3)
+    for (const name of names) {
+      expect(readFileSync(`public${lookLogo(name)}`).length).toBeGreaterThan(300)
+      localStorage.setItem('look', name)
+      new Function(boot)()
+      expect(document.querySelector('link[rel=icon]').getAttribute('href')).toBe(lookLogo(name))
+      expect(lookLogo()).toBe(lookLogo(name))
+    }
+  })
+
+  it('the reported case: Navidrome puts nothing behind a chip, an icon or a quiet button', () => {
+    const css = readFileSync('src/styles/looks/navidrome.scss', 'utf8')
+    const rule = /((?:\.v-[\w-]+ > \.v-\w+__underlay,?\s*)+)\{\s*display: none/.exec(css.slice(css.indexOf('// ---- Buttons')))[1]
+    for (const part of ['btn', 'chip', 'avatar']) {expect(rule).toContain(`.v-${part}--variant-tonal > .v-${part}__underlay`)}
+  })
+
   const lum = hex => [1, 3, 5].map(i => Number.parseInt(hex.slice(i, i + 2), 16) / 255).map(c => (c <= 0.039_28 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0)
   const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)
 

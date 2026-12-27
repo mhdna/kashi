@@ -100,8 +100,10 @@ $shadow-4: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px rgba(0, 0, 0, 0.14), 0 1
   text-transform: uppercase;
 }
 
-// A quiet button is only its words; the main one is filled.
+// A quiet button, a chip or an icon has nothing behind it; the main button is
+// filled.
 .v-btn--variant-tonal > .v-btn__underlay,
+.v-avatar--variant-tonal > .v-avatar__underlay,
 .v-chip--variant-tonal > .v-chip__underlay {
   display: none;
 }

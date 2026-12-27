@@ -6,14 +6,19 @@
 // colours and defaults are here, its CSS in styles/looks/<look>.scss.
 export const DEFAULT_LOOK = 'navidrome'
 export const LOOKS = [
-  { value: 'navidrome', title: 'Navidrome' },
-  { value: 'retro', title: 'PHP retro' },
-  { value: 'classic', title: 'Original' },
+  { value: 'navidrome', title: 'Navidrome', logo: '/logos/navidrome.svg' },
+  { value: 'retro', title: 'PHP retro', logo: '/logos/retro.svg' },
+  { value: 'classic', title: 'Original', logo: '/logos/classic.png' },
 ]
 
 export function currentLook () {
   const look = document.documentElement.dataset.look
   return LOOKS.some(l => l.value === look) ? look : DEFAULT_LOOK
+}
+
+// Each look has its own logo; index.html makes the same one the tab's icon.
+export function lookLogo (look = currentLook()) {
+  return LOOKS.find(l => l.value === look).logo
 }
 
 // Colours, defaults and charts are read once at start, so a new look reloads.
