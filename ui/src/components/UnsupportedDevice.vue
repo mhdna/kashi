@@ -4,7 +4,7 @@
       <v-img
         :alt="t('Kashi Cloud')"
         class="unsupported-device__logo mx-auto"
-        :src="appLogo"
+        :src="lookLogo()"
       />
 
       <h1 class="text-h4 font-weight-bold mt-6">{{ t('Desktop only') }}</h1>
@@ -16,8 +16,8 @@
 </template>
 
 <script lang="ts" setup>
-  import appLogo from '@/assets/app-logo.svg'
   import { t } from '@/i18n'
+  import { lookLogo } from '@/plugins/look'
 </script>
 
 <style scoped>

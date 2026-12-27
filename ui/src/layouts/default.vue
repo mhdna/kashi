@@ -9,11 +9,13 @@
            and up get the full brand and page title (truncating if tight). -->
       <v-app-bar-title v-if="!xs">
         <div class="d-flex align-center text-truncate">
+          <!-- The original look has no logo here: its black K wouldn't show. -->
           <img
+            v-if="look !== 'classic'"
             alt=""
             class="me-2"
             height="26"
-            src="@/assets/app-logo.svg"
+            :src="lookLogo(look)"
             width="26"
           >
           <router-link class="title-link" to="/">Kashi Cloud</router-link>
@@ -122,7 +124,7 @@
   import SyncingBranchesCard from "@/components/SyncingBranchesCard.vue";
   // import NotificationMenu from '@/components/Menus/NotificationMenu.vue'
   import { locale, setLocale, t } from "@/i18n";
-  import { currentLook, LOOKS, setLook } from "@/plugins/look";
+  import { currentLook, lookLogo, LOOKS, setLook } from "@/plugins/look";
   import { useAppStore } from "@/stores/app";
   import { useAuthStore } from "@/stores/auth";
   import { useSettingsStore } from "@/stores/settings";

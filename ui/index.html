@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <link rel="icon" type="image/x-icon" href="/app-icon.ico">
+    <link rel="icon" href="/app-icon.ico">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +14,8 @@
         var look
         try { look = localStorage.getItem('look') } catch (e) {}
         document.documentElement.dataset.look = /^(navidrome|retro|classic)$/.test(look) ? look : 'navidrome'
+        look = document.documentElement.dataset.look
+        document.querySelector('link[rel=icon]').href = '/logos/' + look + (look === 'classic' ? '.png' : '.svg')
       })()
     </script>
     <!-- In the PHP retro look nothing moves, like an old PHP site: things appear, they

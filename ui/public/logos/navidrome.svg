@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A flat blue disc with grooves like a record and a K in the middle. The
+       white edge keeps it apart from the blue top bar. Our own drawing: the
+       colours are Navidrome's, the mark isn't. -->
+  <circle cx="32" cy="32" r="32" fill="#fff"/>
+  <circle cx="32" cy="32" r="29.5" fill="#1e63e9"/>
+  <g fill="none" stroke="#90caf9" stroke-width="2" stroke-linecap="round">
+    <path d="M32 7a25 25 0 0 1 25 25M32 57A25 25 0 0 1 7 32"/>
+    <path d="M32 12a20 20 0 0 1 20 20M32 52a20 20 0 0 1-20-20"/>
+  </g>
+  <path transform="translate(-1.8)" fill="#fff" d="M22 19h6v10.4L37.4 19H45L34.2 30.7 45.6 45H38l-7.9-10.1L28 37.2V45h-6z"/>
+</svg>
