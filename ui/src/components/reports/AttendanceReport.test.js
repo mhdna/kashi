@@ -176,6 +176,14 @@ describe('attendance by employee', () => {
   })
 })
 
+describe('branch legend', () => {
+  it('keeps each branch name with its own square in Arabic', () => {
+    // Inline items let two Latin names swap places against their squares.
+    const css = readFileSync(path.resolve('src/styles/report-sheet.css'), 'utf8')
+    expect(/\.rpt-legend-item \{([^}]*)\}/.exec(css)[1]).toContain('display: inline-block')
+  })
+})
+
 describe('month calendar', () => {
   it('shows plain hours, blank days off, and yellow only for a missing punch', () => {
     const w = show([

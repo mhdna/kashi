@@ -122,7 +122,9 @@
 
 /* A branch's colour square before a day, and the line naming them. */
 .rpt-swatch { display: inline-block; width: 8px; height: 8px; margin-inline-end: 5px; }
-.rpt-legend-item { margin-inline-end: 14px; }
+/* inline-block: in an Arabic sheet, two Latin branch names in a row otherwise
+   run left to right together and swap places against their squares. */
+.rpt-legend-item { display: inline-block; margin-inline-end: 14px; }
 
 /* On-screen tools inside the sheet (never printed: the print copy drops
    them). */

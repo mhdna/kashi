@@ -3,6 +3,17 @@
 One entry per bug fixed in kashi, newest first: what went wrong, why, and
 what changed. Add an entry in the same commit as the fix.
 
+## 2026-12-27: Branch colours swapped in the Arabic attendance report
+
+**Symptom:** in Arabic, the line naming the branch colours put Centro's square
+beside Hara and Hara's beside Centro.
+
+**Cause:** two Latin names in a row are laid out left to right as one run, so
+they changed places while the first square stayed on the right.
+
+**Fix:** each legend item is an inline-block, laid out on its own
+(`ui/src/styles/report-sheet.css`, `AttendanceReport.test.js`).
+
 ## 2026-12-25: Any signed-in user could read three keys
 
 **Symptom:** `GET /app_settings`, which every signed-in user may call, answered
