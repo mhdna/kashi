@@ -8,31 +8,39 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Belleza&display=swap">
     <title>GB ERP System</title>
-    <!-- Nothing in the app moves, like an old PHP site: things appear, they
+    <!-- The look (src/plugins/look.js), known before anything is drawn. -->
+    <script>
+      (function () {
+        var look
+        try { look = localStorage.getItem('look') } catch (e) {}
+        document.documentElement.dataset.look = /^(navidrome|retro|classic)$/.test(look) ? look : 'navidrome'
+      })()
+    </script>
+    <!-- In the PHP retro look nothing moves, like an old PHP site: things appear, they
          don't slide, fade or spin. It is here, not in a stylesheet, to be the
          first CSS layer: Vuetify's transitions are !important inside its own
          layers, and there the earliest layer wins. -->
     <style>
       @layer still {
-        *,
-        *::before,
-        *::after {
+        [data-look="retro"] *,
+        [data-look="retro"] *::before,
+        [data-look="retro"] *::after {
           animation: none !important;
           transition: none !important;
         }
 
         /* Text is spaced as the font has it, and initials and pictures sit
            on one pale grey, not a colour each. */
-        body *:not(.review-wrap *) {
+        [data-look="retro"] body *:not(.review-wrap *) {
           letter-spacing: normal !important;
         }
 
         /* An alert is black on white; its icon has the colour. */
-        .v-alert--variant-tonal .v-alert__content {
+        [data-look="retro"] .v-alert--variant-tonal .v-alert__content {
           color: rgb(var(--v-theme-on-surface)) !important;
         }
 
-        .v-avatar {
+        [data-look="retro"] .v-avatar {
           background: #e4e6ea !important;
           color: #222 !important;
         }

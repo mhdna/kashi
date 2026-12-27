@@ -14,7 +14,6 @@
           hide-details
           :label="t('Search colors')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <v-text-field
           v-else
@@ -25,7 +24,6 @@
           hide-details
           :label="t('Search sizes')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <v-btn
           v-if="canEdit && tab === 'colors'"
@@ -155,7 +153,6 @@
             density="compact"
             hide-details="auto"
             :label="t('Color name')"
-            variant="outlined"
           />
           <v-text-field
             v-model="colorForm.hex"
@@ -163,7 +160,6 @@
             density="compact"
             hide-details="auto"
             :label="t('Hex')"
-            variant="outlined"
           >
             <template #append-inner>
               <div class="swatch" :style="{ backgroundColor: isValidHex(colorForm.hex) ? colorForm.hex : 'transparent' }" />
@@ -196,7 +192,6 @@
             hide-details="auto"
             :items="sizeTypes"
             :label="t('Type')"
-            variant="outlined"
           />
           <v-text-field
             v-model="sizeForm.name"
@@ -204,7 +199,6 @@
             hide-details="auto"
             :label="t('Name')"
             :placeholder="t('XL / 42')"
-            variant="outlined"
           />
           <v-text-field
             v-model="sizeForm.order"
@@ -213,7 +207,6 @@
             hide-details="auto"
             :label="t('Order')"
             type="number"
-            variant="outlined"
           />
         </v-card-text>
         <v-card-actions>
@@ -254,7 +247,6 @@
             density="compact"
             hide-details="auto"
             :label="t('Name')"
-            variant="outlined"
           />
           <v-text-field
             v-model="editColorForm.hex"
@@ -262,7 +254,6 @@
             density="compact"
             hide-details="auto"
             :label="t('Hex')"
-            variant="outlined"
           >
             <template #append-inner>
               <div class="swatch" :style="{ backgroundColor: isValidHex(editColorForm.hex) ? editColorForm.hex : 'transparent' }" />
@@ -302,14 +293,12 @@
             hide-details="auto"
             :items="sizeTypes"
             :label="t('Type')"
-            variant="outlined"
           />
           <v-text-field
             v-model="editSizeForm.name"
             density="compact"
             hide-details="auto"
             :label="t('Name')"
-            variant="outlined"
           />
           <v-text-field
             v-model="editSizeForm.order"
@@ -318,7 +307,6 @@
             hide-details="auto"
             :label="t('Order')"
             type="number"
-            variant="outlined"
           />
         </v-card-text>
         <v-card-actions>
@@ -671,6 +659,7 @@
   overflow-y: auto;
 }
 .swatch {
+  border-radius: var(--look-radius);
   width: 18px;
   height: 18px;
   border: 1px solid rgba(128, 128, 128, 0.6);

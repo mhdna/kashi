@@ -40,7 +40,6 @@
           hide-details
           :items="entityTypes"
           :label="t('Entity')"
-          variant="outlined"
         />
         <v-select
           v-model="filters.action"
@@ -50,7 +49,6 @@
           hide-details
           :items="actions"
           :label="t('Action')"
-          variant="outlined"
         />
       </v-card-title>
       <v-divider />

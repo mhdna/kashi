@@ -4,7 +4,7 @@
     <p class="text-caption text-medium-emphasis mb-1">
       {{ t('The Google side of reviews: links to your Google review box in the message (instead of the poll), and each place\'s rating and latest reviews on the Reviews page. Off, the page shows only the poll.') }}
     </p>
-    <v-checkbox
+    <app-switch
       v-if="draft"
       v-model="draft.google_reviews_enabled"
       color="primary"
@@ -25,7 +25,6 @@
             :hint="t('Google place id, e.g. ChIJ…')"
             :label="t('Main Google place')"
             persistent-hint
-            variant="outlined"
           />
         </v-col>
         <v-col cols="12" md="6">
@@ -36,7 +35,6 @@
             :label="t('Link address')"
             persistent-hint
             placeholder="https://grandbz.com/review"
-            variant="outlined"
           />
         </v-col>
         <v-col cols="12" md="6">
@@ -46,7 +44,6 @@
             hide-details
             :label="t('Card title')"
             placeholder="Grand Bazaar Feedback"
-            variant="outlined"
           />
         </v-col>
         <v-col cols="12" md="6">
@@ -55,7 +52,6 @@
             density="compact"
             hide-details
             :label="t('Card line (optional)')"
-            variant="outlined"
           />
         </v-col>
         <v-col cols="12" md="6">
@@ -68,7 +64,6 @@
             :label="t('Places API key')"
             persistent-hint
             :type="showKey ? 'text' : 'password'"
-            variant="outlined"
             @click:append-inner="showKey = !showKey"
           />
         </v-col>
@@ -88,7 +83,6 @@
             hide-details
             :label="b.branch_name"
             :placeholder="t('Uses the main place')"
-            variant="outlined"
           />
         </v-col>
       </v-row>

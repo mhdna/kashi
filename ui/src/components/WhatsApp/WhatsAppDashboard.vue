@@ -195,7 +195,6 @@
             prefix="$"
             step="0.0001"
             type="number"
-            variant="outlined"
           />
         </v-card-text>
         <v-card-actions>
@@ -487,6 +486,7 @@
 
 <style scoped>
 .card {
+  border-radius: var(--look-radius);
   padding: 12px 14px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   height: 100%;

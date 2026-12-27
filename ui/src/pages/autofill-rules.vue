@@ -49,7 +49,6 @@
             :hint="layoutParts.length > 0 ? t('Parts: {parts}', { parts: layoutParts.join(', ') }) : ''"
             :label="t('Layout')"
             persistent-hint
-            variant="outlined"
           />
         </v-sheet>
 
@@ -64,7 +63,6 @@
                 hide-details
                 :label="t('Code')"
                 placeholder="L6KBSWT25"
-                variant="outlined"
               />
             </v-col>
             <v-col cols="12" sm="8">
@@ -74,7 +72,6 @@
                 hide-details
                 :label="t('Name')"
                 :placeholder="t('Kids boy sweatshirt')"
-                variant="outlined"
               />
             </v-col>
           </v-row>
@@ -118,7 +115,6 @@
           hide-details
           :label="t('Find rules')"
           :placeholder="t('e.g. jeans, JE or origin')"
-          variant="outlined"
         />
 
         <div class="afr-table-wrap">

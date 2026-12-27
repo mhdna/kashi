@@ -21,7 +21,6 @@
           hide-details
           :items="PRESETS"
           style="max-width: 170px"
-          variant="outlined"
         />
         <template v-if="preset === 'custom'">
           <DateRangePicker v-model:from="customFrom" v-model:to="customTo" />
@@ -32,7 +31,6 @@
           hide-details
           :items="branchOptions"
           style="min-width: 170px; max-width: 240px"
-          variant="outlined"
         />
         <v-btn icon="mdi-refresh" :title="t('Refresh')" variant="text" @click="refreshKey++" />
       </div>

@@ -177,7 +177,6 @@
           :placeholder="t('IP, city, network, user…')"
           prepend-inner-icon="mdi-magnify"
           style="max-width: 280px"
-          variant="outlined"
         />
       </div>
       <v-data-table-server
@@ -260,7 +259,7 @@
       <!-- Settings -->
       <v-card class="section" variant="flat">
         <div class="section__title mb-3">{{ t('Protection') }}</div>
-        <v-checkbox
+        <app-switch
           v-model="draft.country_filter_enabled"
           color="primary"
           density="compact"
@@ -284,7 +283,6 @@
           :items="COUNTRY_CODES"
           :label="t('Allowed countries')"
           multiple
-          variant="outlined"
         />
         <v-combobox
           v-model="draft.always_allowed"
@@ -297,7 +295,6 @@
           :label="t('Always allow these IPs or ranges')"
           multiple
           :placeholder="t('e.g. 198.51.100.7 or 198.51.100.0/24')"
-          variant="outlined"
         />
         <div class="text-caption text-medium-emphasis mb-3">
           {{ t('For someone who must get in from abroad. Type an address and press Enter.') }}
@@ -306,7 +303,7 @@
           </a>
         </div>
         <v-divider class="mb-3" />
-        <v-checkbox
+        <app-switch
           v-model="draft.auto_ban_enabled"
           color="primary"
           density="compact"
@@ -323,7 +320,6 @@
             :label="t('Failed sign-ins (15 min)')"
             min="3"
             type="number"
-            variant="outlined"
           />
           <v-text-field
             v-model.number="draft.auto_ban_minutes"
@@ -333,7 +329,6 @@
             :label="t('Ban for (minutes)')"
             min="1"
             type="number"
-            variant="outlined"
           />
         </div>
         <div v-if="canEdit" class="d-flex">
@@ -387,7 +382,6 @@
             density="compact"
             hide-details
             :label="t('IP address')"
-            variant="outlined"
           />
           <v-text-field
             v-model="banForm.reason"
@@ -395,7 +389,6 @@
             density="compact"
             hide-details
             :label="t('Reason (optional)')"
-            variant="outlined"
           />
           <v-select
             v-model="banForm.minutes"
@@ -403,7 +396,6 @@
             hide-details
             :items="banLengths"
             :label="t('For')"
-            variant="outlined"
           />
         </v-card-text>
         <v-card-actions>
@@ -729,6 +721,7 @@
 }
 
 .alert-item {
+  border-radius: var(--look-radius);
   border-left: 4px solid var(--alert-severity);
   margin-bottom: 4px;
   padding-inline: 8px 4px !important;
@@ -743,6 +736,7 @@
 }
 
 .country-row {
+  border-radius: var(--look-radius);
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto;
   align-items: center;
@@ -762,12 +756,14 @@
 }
 
 .country-row__bar {
+  border-radius: var(--look-radius);
   height: 8px;
   background: rgba(var(--v-theme-on-surface), 0.06);
   overflow: hidden;
 }
 
 .country-row__bar > span {
+  border-radius: var(--look-radius);
   display: block;
   height: 100%;
   background: rgb(var(--v-theme-primary));

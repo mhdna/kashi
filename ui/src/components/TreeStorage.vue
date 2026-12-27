@@ -23,7 +23,6 @@
               hide-details
               :placeholder="t('Search')"
               prepend-inner-icon="mdi-magnify"
-              variant="outlined"
             />
             <v-btn
               v-if="canDelete"
@@ -515,6 +514,7 @@
 }
 
 .image-select {
+  border-radius: var(--look-radius);
   background: rgba(var(--v-theme-surface), 0.85);
   left: 6px;
   position: absolute;

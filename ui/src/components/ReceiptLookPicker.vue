@@ -117,6 +117,7 @@
   margin-bottom: 4px;
 }
 .rlp-preview {
+  border-radius: var(--look-radius);
   display: flex;
   justify-content: center;
   padding: 12px;

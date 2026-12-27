@@ -94,6 +94,7 @@
 }
 
 .server-down__card {
+  border-radius: var(--look-radius);
   max-width: 420px;
   width: 100%;
   padding: 0 14px 16px;

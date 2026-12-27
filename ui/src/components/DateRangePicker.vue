@@ -55,7 +55,6 @@
                   v-model="startText"
                   density="compact"
                   hide-details
-                  variant="outlined"
                   @blur="commitStart"
                   @keydown.enter="commitStart"
                 />
@@ -64,7 +63,6 @@
                   v-model="endText"
                   density="compact"
                   hide-details
-                  variant="outlined"
                   @blur="commitEnd"
                   @keydown.enter="commitEnd"
                 />

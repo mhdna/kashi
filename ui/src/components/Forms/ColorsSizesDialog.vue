@@ -24,6 +24,7 @@
               <v-row align="center">
                 <v-col cols="6">
                   <v-text-field
+                    variant="filled"
                     v-model="colorName.value.value"
                     density="compact"
                     :error-messages="colorName.errorMessage.value"
@@ -32,6 +33,7 @@
                 </v-col>
                 <v-col cols="6">
                   <v-text-field
+                    variant="filled"
                     v-model="colorHex.value.value"
                     density="compact"
                     :error-messages="colorHex.errorMessage.value"
@@ -71,6 +73,7 @@
               <v-row>
                 <v-col cols="4">
                   <v-text-field
+                    variant="filled"
                     v-model="sizeName.value.value"
                     density="compact"
                     :error-messages="sizeName.errorMessage.value"
@@ -80,6 +83,7 @@
                 </v-col>
                 <v-col cols="4">
                   <v-text-field
+                    variant="filled"
                     v-model="sizeType.value.value"
                     density="compact"
                     :error-messages="sizeType.errorMessage.value"
@@ -89,6 +93,7 @@
                 </v-col>
                 <v-col cols="4">
                   <v-text-field
+                    variant="filled"
                     v-model="sizeOrder.value.value"
                     density="compact"
                     :error-messages="sizeOrder.errorMessage.value"

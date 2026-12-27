@@ -1,5 +1,6 @@
 <template>
   <v-date-input
+    variant="filled"
     first-day-of-week="1"
     hide-actions
     show-adjacent-months
@@ -15,7 +16,7 @@
 
 <script setup>
   // A single day as a 'YYYY-MM-DD' string (or ''), on Vuetify's v-date-input,
-  // so callers that used <v-text-field type="date"> keep their string refs.
+  // so callers that used <v-text-field variant="filled" type="date"> keep their string refs.
   // `min` / `max` take 'YYYY-MM-DD' strings too.
   import { computed } from 'vue'
   import { ymd } from '@/utils/dates'

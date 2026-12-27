@@ -5,24 +5,28 @@
       <v-card-text>
         <form @submit.prevent="submit">
           <v-text-field
+            variant="filled"
             v-model="name.value.value"
             density="compact"
             :error-messages="name.errorMessage.value"
             :label="t('Name')"
           />
           <v-text-field
+            variant="filled"
             v-model="phone.value.value"
             density="compact"
             :error-messages="phone.errorMessage.value"
             :label="t('Phone')"
           />
           <v-text-field
+            variant="filled"
             v-model="country.value.value"
             density="compact"
             :error-messages="country.errorMessage.value"
             :label="t('Country')"
           />
           <v-text-field
+            variant="filled"
             v-model="address.value.value"
             density="compact"
             :error-messages="address.errorMessage.value"
@@ -31,6 +35,7 @@
           <v-row>
             <v-col cols="6">
               <v-text-field
+                variant="filled"
                 v-model.number="latitude.value.value"
                 density="compact"
                 :error-messages="latitude.errorMessage.value"
@@ -40,6 +45,7 @@
             </v-col>
             <v-col cols="6">
               <v-text-field
+                variant="filled"
                 v-model.number="longitude.value.value"
                 density="compact"
                 :error-messages="longitude.errorMessage.value"
@@ -73,7 +79,6 @@
           hide-details
           :label="t('Search suppliers')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <v-btn
           v-if="canEdit"

@@ -47,7 +47,6 @@
             hide-details
             :items="branchItems"
             :label="t('Branch')"
-            variant="outlined"
           />
         </v-col>
         <v-col cols="12" md="3" sm="8">
@@ -57,7 +56,6 @@
             hide-details
             :label="t('Client phone')"
             placeholder="+961 70 123 456"
-            variant="outlined"
           />
         </v-col>
         <v-col cols="12" md="2" sm="4">
@@ -69,7 +67,6 @@
             min="0"
             prefix="$"
             type="number"
-            variant="outlined"
           />
         </v-col>
         <v-col cols="12" md="3" sm="8">
@@ -81,7 +78,6 @@
             hide-details
             :label="t('Item codes sold')"
             multiple
-            variant="outlined"
           />
         </v-col>
         <v-col cols="12" md="2" sm="12">
@@ -94,7 +90,6 @@
             :items="categoryNames"
             :label="t('Categories')"
             multiple
-            variant="outlined"
           />
         </v-col>
       </v-row>
@@ -138,7 +133,7 @@
     >
       <div class="d-flex align-center flex-wrap ga-2 pa-3 pb-1">
         <span class="wr-num text-medium-emphasis">{{ i + 1 }}</span>
-        <v-checkbox
+        <app-switch
           v-model="rule.enabled"
           color="primary"
           density="compact"
@@ -213,7 +208,6 @@
               min="0"
               prefix="$"
               type="number"
-              variant="outlined"
             />
           </v-col>
           <v-col cols="6" md="2">
@@ -227,7 +221,6 @@
               min="0"
               prefix="$"
               type="number"
-              variant="outlined"
             />
           </v-col>
           <v-col cols="12" md="3">
@@ -241,7 +234,6 @@
               :items="branchItems.filter(b => b.value)"
               :label="t('At branches')"
               multiple
-              variant="outlined"
             />
           </v-col>
           <v-col cols="12" md="5">
@@ -260,7 +252,6 @@
               multiple
               no-filter
               :placeholder="t('Search a name or type a number')"
-              variant="outlined"
               @update:search="searchClients"
             />
           </v-col>
@@ -275,7 +266,6 @@
               :label="t('Includes item code')"
               multiple
               persistent-hint
-              variant="outlined"
             />
           </v-col>
           <v-col cols="12" md="4">
@@ -289,7 +279,6 @@
               :items="categoryNames"
               :label="t('Includes an item in category')"
               multiple
-              variant="outlined"
             />
           </v-col>
           <v-col cols="12" md="4">
@@ -302,7 +291,6 @@
               min="0"
               persistent-hint
               type="number"
-              variant="outlined"
             />
           </v-col>
         </v-row>
@@ -320,7 +308,6 @@
                 hide-details
                 :label="t('Template name')"
                 :placeholder="defaultTemplate || t('from Settings')"
-                variant="outlined"
               />
             </v-col>
             <v-col cols="6" md="2">
@@ -331,7 +318,6 @@
                 hide-details
                 :label="t('Language')"
                 :placeholder="settings?.whatsapp_template_lang || 'en_US'"
-                variant="outlined"
               />
             </v-col>
             <v-col cols="6" md="6">
@@ -343,7 +329,6 @@
                 hide-details="auto"
                 :label="t('Body params')"
                 :placeholder="settings?.whatsapp_template_params || 'name,invoice,total'"
-                variant="outlined"
               />
             </v-col>
           </v-row>
@@ -689,6 +674,7 @@
   max-width: 900px;
 }
 .wr-rule {
+  border-radius: var(--look-radius);
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .wr-rule--hit {
@@ -711,6 +697,7 @@
   font-weight: 600;
 }
 .wr-default {
+  border-radius: var(--look-radius);
   border: 1px dashed rgba(var(--v-border-color), var(--v-border-opacity));
 }
 </style>

@@ -1,7 +1,7 @@
 <template>
   <!-- The branch's "please pay" card (utils/paymentReminder.js). -->
   <div class="pr-settings">
-    <v-checkbox
+    <app-switch
       v-model="form.enabled"
       color="error"
       data-test="pr-enabled"
@@ -53,7 +53,6 @@
           :disabled="!canEdit"
           hide-details
           :label="t('Badge')"
-          variant="outlined"
         />
         <v-text-field
           v-model="form.title"
@@ -63,7 +62,6 @@
           :disabled="!canEdit"
           hide-details
           :label="t('Title')"
-          variant="outlined"
         />
         <v-text-field
           v-model="form.subtitle"
@@ -73,7 +71,6 @@
           :disabled="!canEdit"
           hide-details
           :label="t('Second line')"
-          variant="outlined"
         />
         <v-text-field
           v-model.number="form.amount_due"
@@ -87,7 +84,6 @@
           persistent-hint
           step="0.01"
           type="number"
-          variant="outlined"
         />
         <v-text-field
           v-model="form.unpaid_since"
@@ -100,7 +96,6 @@
           :label="t('Unpaid since')"
           persistent-hint
           type="date"
-          variant="outlined"
         />
         <v-textarea
           v-model="form.message"
@@ -112,7 +107,6 @@
           hide-details
           :label="t('Message in red')"
           rows="2"
-          variant="outlined"
         />
         <div class="d-flex ga-3">
           <v-text-field
@@ -123,7 +117,6 @@
             :label="t('Seconds before it can be closed')"
             persistent-hint
             type="number"
-            variant="outlined"
           />
           <v-text-field
             v-model.number="form.print_delay_seconds"
@@ -133,7 +126,6 @@
             :label="t('Seconds to hold each receipt')"
             persistent-hint
             type="number"
-            variant="outlined"
           />
         </div>
         <v-text-field
@@ -147,7 +139,6 @@
           :label="t('Till stops working on')"
           persistent-hint
           type="date"
-          variant="outlined"
         />
       </div>
 

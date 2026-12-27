@@ -169,9 +169,8 @@
                 hide-details
                 :items="numberOptions"
                 :label="b.branch_name"
-                variant="outlined"
               />
-              <v-checkbox
+              <app-switch
                 class="flex-grow-0"
                 color="primary"
                 density="compact"
@@ -219,12 +218,11 @@
                   :label="t('WhatsApp channel link')"
                   persistent-hint
                   placeholder="https://whatsapp.com/channel/…"
-                  variant="outlined"
                 />
               </v-col>
               <template v-if="pollMode">
                 <v-col class="d-flex align-center" cols="12" md="6">
-                  <v-checkbox
+                  <app-switch
                     v-model="draft.whatsapp_message_logo"
                     color="primary"
                     density="compact"
@@ -235,7 +233,7 @@
                 </v-col>
                 <!-- The purchase details inside the poll: one message, not two. -->
                 <v-col cols="12" md="6">
-                  <v-checkbox
+                  <app-switch
                     v-model="draft.whatsapp_poll_combined"
                     color="primary"
                     density="compact"
@@ -256,7 +254,6 @@
                     persistent-hint
                     :placeholder="defaultCombinedMessage"
                     rows="3"
-                    variant="outlined"
                   />
                 </v-col>
                 <v-col cols="12" md="6">
@@ -268,7 +265,6 @@
                     :label="t('Poll question')"
                     persistent-hint
                     :placeholder="defaultPollQuestion"
-                    variant="outlined"
                   />
                 </v-col>
                 <v-col cols="12" md="6">
@@ -282,7 +278,6 @@
                     persistent-hint
                     :placeholder="defaultPollOptions"
                     rows="3"
-                    variant="outlined"
                   />
                 </v-col>
               </template>
@@ -298,7 +293,7 @@
               {{ t('Filled in per sale:') }} <code v-for="p in placeholders" :key="p" class="me-1">{{ placeholder(p) }}</code>.
               {{ t('A line whose placeholder has nothing to fill is left out. *bold* works as in WhatsApp.') }}
             </p>
-            <v-checkbox
+            <app-switch
               v-model="draft.whatsapp_delete_for_me"
               class="mb-1"
               color="primary"
@@ -307,7 +302,7 @@
               hide-details
               :label="t('Delete sent messages from the number\'s own chat (the client keeps them; votes still reach kashi)')"
             />
-            <v-checkbox
+            <app-switch
               v-if="pollMode"
               v-model="draft.whatsapp_delete_poll_for_me"
               class="mb-1"
@@ -318,7 +313,7 @@
               :label="t('Also delete the rating poll (turn off if votes stop arriving)')"
             />
             <!-- New clients: the channel; returning ones: their receipt. -->
-            <v-checkbox
+            <app-switch
               v-model="draft.whatsapp_channel_first"
               class="mb-1"
               color="primary"
@@ -335,7 +330,7 @@
               </v-btn-toggle>
             </div>
             <!-- The till sends a new client's first message once it has their number. -->
-            <v-checkbox
+            <app-switch
               v-if="draft.whatsapp_channel_first"
               v-model="draft.whatsapp_welcome_early"
               class="mb-1"
@@ -354,7 +349,6 @@
                 hide-details
                 :items="fieldsBranchOptions"
                 style="max-width: 240px"
-                variant="outlined"
               />
               <template v-if="fieldsBranchRow">
                 <span v-if="fieldsBranchRow.hidden_fields" class="text-caption">
@@ -369,7 +363,7 @@
                  that isn't made of these parts is edited as one. -->
             <template v-if="!showAsText">
               <div v-for="part in visibleParts" :key="part.key" class="d-flex align-center ga-2 mb-2">
-                <v-checkbox
+                <app-switch
                   v-if="SWITCHED_FIELDS.has(part.field)"
                   class="flex-grow-0"
                   color="primary"
@@ -391,7 +385,6 @@
                   persistent-hint
                   :placeholder="part.hint"
                   :suffix="PART_SUFFIX[part.key]"
-                  variant="outlined"
                   @update:model-value="setPart(part.key, $event)"
                 />
               </div>
@@ -416,7 +409,6 @@
                 hide-details
                 :placeholder="pollMode ? defaultMessage : defaultLinkMessage"
                 rows="8"
-                variant="outlined"
               />
               <a v-if="messageParts" class="text-caption text-primary cursor-pointer" @click="textMode = false">{{ t('Edit by parts') }}</a>
             </template>
@@ -467,7 +459,7 @@
                 <tr v-for="r in audienceRows" :key="r.label">
                   <td>{{ r.label }}</td>
                   <td v-for="k in r.keys" :key="k" class="text-center">
-                    <v-checkbox
+                    <app-switch
                       v-model="draft[k]"
                       class="d-inline-flex"
                       color="primary"
@@ -493,7 +485,6 @@
                   persistent-hint
                   :suffix="t('minutes')"
                   type="number"
-                  variant="outlined"
                 />
               </v-col>
               <v-col v-if="pollMode" cols="12" md="6">
@@ -507,7 +498,6 @@
                   persistent-hint
                   :suffix="t('hours')"
                   type="number"
-                  variant="outlined"
                 />
               </v-col>
             </v-row>
@@ -533,7 +523,6 @@
                   persistent-hint
                   :placeholder="defaultFollowups[f.key]"
                   rows="4"
-                  variant="outlined"
                 />
               </v-col>
             </v-row>
@@ -557,7 +546,6 @@
                 :label="t('Phone')"
                 placeholder="+961 70 123456"
                 style="max-width: 220px"
-                variant="outlined"
               />
               <v-select
                 v-model="testBranch"
@@ -566,7 +554,6 @@
                 :items="testBranchOptions"
                 :label="t('As if sold at')"
                 style="max-width: 240px"
-                variant="outlined"
               />
               <v-btn
                 color="primary"
@@ -601,7 +588,6 @@
                   hide-details
                   :label="t('Address')"
                   placeholder="http://127.0.0.1:8099"
-                  variant="outlined"
                 />
               </v-col>
               <v-col cols="12" md="6">
@@ -614,7 +600,6 @@
                   hide-details
                   :label="t('API key')"
                   :type="showKey ? 'text' : 'password'"
-                  variant="outlined"
                   @click:append-inner="showKey = !showKey"
                 />
               </v-col>
@@ -646,7 +631,6 @@
             :hint="t('What you call it, e.g. Centro or Main')"
             :label="t('Name')"
             persistent-hint
-            variant="outlined"
             @keyup.enter="add"
           />
           <v-alert
@@ -1117,6 +1101,7 @@
 
 <style scoped>
 .card {
+  border-radius: var(--look-radius);
   padding: 12px 14px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   height: 100%;
@@ -1133,6 +1118,7 @@
   font-weight: 600;
 }
 .bubble {
+  border-radius: var(--look-radius);
   background: #dcf8c6;
   color: #111;
   padding: 8px 10px;
@@ -1160,6 +1146,7 @@
   flex: none;
 }
 .bubble__banner {
+  border-radius: var(--look-radius);
   display: block;
   width: calc(100% + 12px);
   margin: -5px -6px 8px;

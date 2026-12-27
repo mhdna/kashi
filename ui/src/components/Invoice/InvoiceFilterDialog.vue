@@ -13,7 +13,6 @@
               hide-details
               :items="productFieldOptions()"
               :label="t('Search in')"
-              variant="outlined"
             />
           </v-col>
           <v-col cols="12" sm="6">
@@ -24,7 +23,6 @@
               hide-details
               :items="productMatchOptions()"
               :label="t('Match')"
-              variant="outlined"
             />
           </v-col>
           <v-col cols="12">
@@ -57,7 +55,6 @@
               :label="t('Branch')"
               persistent-placeholder
               :placeholder="t('All branches')"
-              variant="outlined"
             />
           </v-col>
           <v-col cols="12" sm="6">
@@ -73,7 +70,6 @@
               :label="t('Register')"
               persistent-placeholder
               :placeholder="t('All registers')"
-              variant="outlined"
             />
           </v-col>
           <v-col cols="12" sm="6">
@@ -87,7 +83,6 @@
               :label="t('Type')"
               persistent-placeholder
               :placeholder="t('All types')"
-              variant="outlined"
             />
           </v-col>
           <v-col cols="12" sm="6">
@@ -101,7 +96,6 @@
               :label="t('Status')"
               persistent-placeholder
               :placeholder="t('Any status')"
-              variant="outlined"
             />
           </v-col>
           <v-col cols="12">
@@ -140,7 +134,6 @@
               :label="t('From')"
               :max="draft.dateTo || undefined"
               type="date"
-              variant="outlined"
             />
           </v-col>
           <v-col cols="6">
@@ -152,7 +145,6 @@
               :label="t('To')"
               :min="draft.dateFrom || undefined"
               type="date"
-              variant="outlined"
             />
           </v-col>
           <v-col cols="6">
@@ -163,7 +155,6 @@
               hide-details
               inputmode="decimal"
               :label="t('Total from')"
-              variant="outlined"
               @keydown.enter="apply"
             />
           </v-col>
@@ -175,7 +166,6 @@
               hide-details
               inputmode="decimal"
               :label="t('Total to')"
-              variant="outlined"
               @keydown.enter="apply"
             />
           </v-col>

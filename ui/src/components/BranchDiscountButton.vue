@@ -22,7 +22,6 @@
           density="compact"
           :items="branchItems"
           :label="t('Branch')"
-          variant="outlined"
         />
         <v-text-field
           v-model="entry"
@@ -33,7 +32,6 @@
           :label="t('Product code or barcode')"
           :loading="looking"
           persistent-hint
-          variant="outlined"
           @blur="lookUp"
           @keyup.enter="lookUp"
         />
@@ -81,7 +79,6 @@
             style="max-width: 160px"
             suffix="%"
             type="number"
-            variant="outlined"
             @keyup.enter="save"
           />
         </template>

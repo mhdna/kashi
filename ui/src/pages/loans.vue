@@ -13,7 +13,6 @@
           hide-details
           :label="t('Search loans')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <v-select
           v-model="statusFilter"
@@ -23,7 +22,6 @@
           :items="STATUS_OPTIONS"
           :placeholder="t('Any status')"
           style="max-width: 160px"
-          variant="outlined"
         />
         <v-btn-toggle
           v-model="tab"
@@ -69,7 +67,6 @@
               :items="branches"
               :placeholder="t('All branches')"
               style="max-width: 260px"
-              variant="outlined"
             />
           </div>
 
@@ -215,7 +212,6 @@
                           persistent-hint
                           style="max-width: 180px"
                           type="number"
-                          variant="outlined"
                         />
                         <CurrencySelect
                           v-model="payFormFor(item.id).currencyCode"
@@ -227,7 +223,6 @@
                           hide-details
                           :label="t('Note')"
                           style="max-width: 220px"
-                          variant="outlined"
                         />
                         <v-btn
                           color="primary"
@@ -255,12 +250,14 @@
         <v-card-text>
           <form @submit.prevent="submit">
             <v-text-field
+              variant="filled"
               v-model="form.description"
               density="compact"
               :error-messages="formErrors.description"
               :label="t('Description')"
             />
             <v-select
+              variant="filled"
               v-model="form.categoryId"
               density="compact"
               :error-messages="formErrors.categoryId"
@@ -270,6 +267,7 @@
               :label="t('Category')"
             />
             <v-text-field
+              variant="filled"
               v-model.number="form.amount"
               density="compact"
               :error-messages="formErrors.amount"

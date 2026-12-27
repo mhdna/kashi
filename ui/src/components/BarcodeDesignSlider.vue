@@ -23,7 +23,6 @@
       :model-value="modelValue"
       :step="step"
       type="number"
-      variant="outlined"
       @update:model-value="onNumber"
     />
   </div>

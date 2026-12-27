@@ -15,7 +15,7 @@
         <v-form class="referral-rules mb-6" @submit.prevent="save">
           <div class="text-subtitle-2 mb-1">{{ t('Branches where referrals are on') }}</div>
           <div class="referral-branches mb-4" data-test="branches">
-            <v-checkbox
+            <app-switch
               v-for="b in branches"
               :key="b.id"
               v-model="form.branchIds"
@@ -36,7 +36,6 @@
               hide-details
               :items="rewardToOptions()"
               :label="t('Who gets the reward')"
-              variant="outlined"
             />
             <v-text-field
               v-if="rewardsFriend(form.rewardTo)"
@@ -47,7 +46,6 @@
               :label="t('New customer\'s reward')"
               persistent-hint
               suffix="%"
-              variant="outlined"
             />
             <v-text-field
               v-if="rewardsOwner(form.rewardTo)"
@@ -58,7 +56,6 @@
               :label="t('Reward for the client who shared it')"
               persistent-hint
               suffix="%"
-              variant="outlined"
             />
             <v-text-field
               v-model="form.maxRewardDollars"
@@ -67,7 +64,6 @@
               :label="t('Most the reward takes off')"
               persistent-hint
               prefix="$"
-              variant="outlined"
             />
             <v-text-field
               v-model="form.minFriendSpendDollars"
@@ -76,7 +72,6 @@
               :label="t('Minimum purchase')"
               persistent-hint
               prefix="$"
-              variant="outlined"
             />
             <v-text-field
               v-model="form.unlockAfterDays"
@@ -84,7 +79,6 @@
               :hint="t('0 for right away')"
               :label="t('Days before it can be used')"
               persistent-hint
-              variant="outlined"
             />
             <v-text-field
               v-model="form.expiresAfterDays"
@@ -92,7 +86,6 @@
               :hint="t('0 for no end')"
               :label="t('Days it lasts')"
               persistent-hint
-              variant="outlined"
             />
             <v-text-field
               v-model="form.maxRewardsPerMonth"
@@ -100,7 +93,6 @@
               :hint="t('For one owner, 0 for no limit')"
               :label="t('Rewards a month')"
               persistent-hint
-              variant="outlined"
             />
           </div>
           <v-checkbox

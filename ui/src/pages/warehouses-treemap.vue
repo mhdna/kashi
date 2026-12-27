@@ -35,7 +35,6 @@
         :items="options"
         :label="t('Location')"
         max-width="260"
-        variant="outlined"
       />
 
       <v-spacer />

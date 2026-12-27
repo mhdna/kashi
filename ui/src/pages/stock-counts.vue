@@ -12,6 +12,7 @@
         <v-row>
           <v-col cols="6" md="3">
             <v-select
+              variant="filled"
               v-model="inventoryId"
               density="compact"
               :disabled="!isDraft"
@@ -25,6 +26,7 @@
           </v-col>
           <v-col cols="6" md="6">
             <v-text-field
+              variant="filled"
               v-model="note"
               density="compact"
               :disabled="!isDraft"
@@ -34,6 +36,7 @@
           </v-col>
           <v-col v-if="isDraft" cols="12" md="3">
             <v-autocomplete
+              variant="filled"
               v-model="addVariantId"
               density="compact"
               hide-details
@@ -73,6 +76,7 @@
           </template>
           <template #item.counted_quantity="{ item }">
             <v-text-field
+              variant="filled"
               v-if="isDraft"
               v-model.number="item.countedQuantity"
               density="compact"
@@ -142,7 +146,6 @@
           :item-value="i => i.id"
           :items="inventories"
           :label="t('Inventory')"
-          variant="outlined"
         />
         <v-btn
           v-if="canEdit"

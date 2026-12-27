@@ -61,7 +61,6 @@
                 hide-details
                 :items="FONTS"
                 :label="t('Font')"
-                variant="outlined"
               />
               <div>
                 <div class="text-caption text-medium-emphasis mb-1">{{ t('Alignment') }}</div>
@@ -91,7 +90,7 @@
           <v-expansion-panels class="bd-panels" :model-value="['price', 'name']" multiple variant="accordion">
             <v-expansion-panel v-for="el in TEXT_ELEMENTS" :key="el.key" :value="el.key">
               <v-expansion-panel-title>
-                <v-checkbox
+                <app-switch
                   v-model="design[el.key].enabled"
                   color="primary"
                   density="compact"
@@ -121,7 +120,6 @@
                     hide-details
                     :items="ALIGN_OPTIONS"
                     :label="t('Alignment')"
-                    variant="outlined"
                   />
                   <template v-if="el.key === 'price'">
                     <div class="bd-row">
@@ -131,7 +129,6 @@
                         hide-details
                         :label="t('Before the price')"
                         maxlength="8"
-                        variant="outlined"
                       />
                       <v-text-field
                         v-model="design.price.suffix"
@@ -139,7 +136,6 @@
                         hide-details
                         :label="t('After the price')"
                         maxlength="8"
-                        variant="outlined"
                       />
                     </div>
                     <v-checkbox v-model="design.price.rule" density="compact" hide-details :label="t('Line under the price')" />
@@ -167,7 +163,7 @@
 
             <v-expansion-panel value="barcode">
               <v-expansion-panel-title>
-                <v-checkbox
+                <app-switch
                   v-model="design.barcode.enabled"
                   color="primary"
                   density="compact"
@@ -194,7 +190,6 @@
                     hide-details
                     :items="ALIGN_OPTIONS"
                     :label="t('Alignment')"
-                    variant="outlined"
                   />
                   <v-checkbox v-model="design.digits.enabled" density="compact" hide-details :label="t('Show the number under the bars')" />
                   <template v-if="design.digits.enabled">
@@ -412,6 +407,7 @@
   gap: 12px;
 }
 .bd-theme {
+  border-radius: var(--look-radius);
   text-align: left;
   padding: 8px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

@@ -1,6 +1,6 @@
 <template>
   <v-main>
-    <v-app-bar class="app-topbar" color="#20365C" density="compact" flat>
+    <v-app-bar class="app-topbar" color="topbar" density="compact" flat>
       <template #prepend>
         <v-btn icon="mdi-menu" variant="text" @click.stop="toggleDrawer" />
       </template>
@@ -9,7 +9,13 @@
            and up get the full brand and page title (truncating if tight). -->
       <v-app-bar-title v-if="!xs">
         <div class="d-flex align-center text-truncate">
-          <img alt="" class="me-2" height="26" src="@/assets/app-logo.svg" width="26">
+          <img
+            alt=""
+            class="me-2"
+            height="26"
+            src="@/assets/app-logo.svg"
+            width="26"
+          >
           <router-link class="title-link" to="/">Kashi Cloud</router-link>
           <span v-if="pageTitle" class="ms-2">
             - <router-link class="title-link" :to="route.path">{{ pageTitle }}</router-link>
@@ -49,6 +55,15 @@
               :prepend-icon="option.icon"
               :title="option.title"
               @click="appStore.setThemePreference(option.value)"
+            />
+            <v-list-subheader>{{ t('Look') }}</v-list-subheader>
+            <v-list-item
+              v-for="option in LOOKS"
+              :key="option.value"
+              :active="look === option.value"
+              prepend-icon="mdi-palette-outline"
+              :title="t(option.title)"
+              @click="setLook(option.value)"
             />
             <v-list-item
               prepend-icon="mdi-translate"
@@ -107,12 +122,14 @@
   import SyncingBranchesCard from "@/components/SyncingBranchesCard.vue";
   // import NotificationMenu from '@/components/Menus/NotificationMenu.vue'
   import { locale, setLocale, t } from "@/i18n";
+  import { currentLook, LOOKS, setLook } from "@/plugins/look";
   import { useAppStore } from "@/stores/app";
   import { useAuthStore } from "@/stores/auth";
   import { useSettingsStore } from "@/stores/settings";
 
   const auth = useAuthStore();
   const appStore = useAppStore();
+  const look = currentLook();
 
   // Same choices as ToggleTheme, for the phone overflow menu.
   const themeOptions = computed(() => [

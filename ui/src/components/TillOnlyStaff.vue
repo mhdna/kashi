@@ -26,7 +26,6 @@
               item-value="id"
               :items="people"
               :placeholder="t('Pick a person')"
-              variant="outlined"
             />
           </td>
           <td class="text-end">

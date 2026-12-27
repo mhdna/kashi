@@ -86,7 +86,6 @@
               :items="ENTITY_FILTERS"
               :placeholder="t('Any kind')"
               style="max-width: 180px"
-              variant="outlined"
             />
             <v-text-field
               v-model="search"
@@ -96,7 +95,6 @@
               :placeholder="t('Search ref, name, phone')"
               prepend-inner-icon="mdi-magnify"
               style="max-width: 240px"
-              variant="outlined"
             />
           </div>
 
@@ -204,7 +202,6 @@
               class="mt-2"
               density="compact"
               :label="t('Name')"
-              variant="outlined"
             />
           </div>
 
@@ -223,7 +220,6 @@
               density="compact"
               :items="clientOptions"
               :label="t('Existing client')"
-              variant="outlined"
             />
             <v-text-field
               v-else
@@ -231,7 +227,6 @@
               class="mt-2"
               density="compact"
               :label="t('Phone')"
-              variant="outlined"
             />
           </div>
 
@@ -542,6 +537,7 @@
   gap: 12px;
 }
 .bk-stat {
+  border-radius: var(--look-radius);
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 12px 14px;
 }

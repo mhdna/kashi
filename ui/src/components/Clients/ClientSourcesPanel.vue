@@ -26,7 +26,6 @@
                   density="compact"
                   :error-messages="editError ? t(editError) : ''"
                   hide-details="auto"
-                  variant="outlined"
                   @keydown.enter.prevent="saveEdit(row)"
                   @keydown.esc="editingId = 0"
                 />
@@ -115,7 +114,6 @@
           :error-messages="addError ? t(addError) : ''"
           hide-details="auto"
           :label="t('New option')"
-          variant="outlined"
         />
         <v-btn
           color="primary"

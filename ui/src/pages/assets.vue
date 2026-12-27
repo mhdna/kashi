@@ -13,7 +13,6 @@
           hide-details
           :label="t('Search assets')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <v-btn
           v-if="canEdit"
@@ -88,7 +87,6 @@
             density="compact"
             hide-details="auto"
             :label="t('Name')"
-            variant="outlined"
           />
           <v-text-field
             v-model="form.code"
@@ -96,7 +94,6 @@
             density="compact"
             hide-details="auto"
             :label="t('Code')"
-            variant="outlined"
           />
           <v-select
             v-model="form.categoryId"
@@ -107,7 +104,6 @@
             item-value="id"
             :items="activeCategories"
             :label="t('Category')"
-            variant="outlined"
           >
             <template #item="{ props: itemProps, item }">
               <v-list-item v-bind="itemProps">

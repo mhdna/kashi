@@ -121,7 +121,6 @@
           :label="t('Product codes start with')"
           persistent-hint
           placeholder="TT, TX"
-          variant="outlined"
           @blur="applyCodes"
           @click:clear="clearCodes"
           @keydown.enter="applyCodes"
@@ -134,7 +133,6 @@
           item-value="value"
           :items="periodItems"
           :label="t('Period')"
-          variant="outlined"
         />
         <div v-if="period === 'custom'" class="d-flex flex-column ga-2">
           <DateField
@@ -158,7 +156,6 @@
           hide-details
           :items="HIGHLIGHT_OPTIONS"
           :label="t('Highlight auto in / out (*)')"
-          variant="outlined"
         />
         <div class="d-flex ga-2">
           <v-text-field
@@ -168,7 +165,6 @@
             hide-details
             :label="t('Auto in at')"
             type="time"
-            variant="outlined"
           />
           <v-text-field
             v-model="autoOutTime"
@@ -177,7 +173,6 @@
             hide-details
             :label="t('Auto out at')"
             type="time"
-            variant="outlined"
           />
         </div>
         <v-select
@@ -191,7 +186,6 @@
           multiple
           persistent-placeholder
           :placeholder="t('All branches')"
-          variant="outlined"
         />
         <v-autocomplete
           v-if="report.employees"
@@ -207,7 +201,6 @@
           multiple
           persistent-placeholder
           :placeholder="t('Everyone')"
-          variant="outlined"
         />
         <div v-if="needsTopN || usesPart('bestsellers')" class="d-flex ga-2">
           <v-select
@@ -217,7 +210,6 @@
             hide-details
             :items="[10, 20, 25, 50, 100]"
             :label="t('List length')"
-            variant="outlined"
           />
           <v-select
             v-if="usesPart('bestsellers')"
@@ -226,7 +218,6 @@
             hide-details
             :items="[{ title: t('Net sales'), value: 'revenue' }, { title: t('Units'), value: 'units' }]"
             :label="t('Best sellers by')"
-            variant="outlined"
           />
         </div>
 
@@ -402,7 +393,6 @@
             :placeholder="t('Search a customer by name or phone')"
             prepend-inner-icon="mdi-account-search"
             return-object
-            variant="outlined"
             @update:model-value="addExclusion('clients', $event)"
           />
           <div class="d-flex flex-wrap ga-1 mt-2 mb-4">
@@ -430,7 +420,6 @@
             :placeholder="t('Search a product by name or code')"
             prepend-inner-icon="mdi-package-variant"
             return-object
-            variant="outlined"
             @update:model-value="addExclusion('products', $event)"
           />
           <div class="d-flex flex-wrap ga-1 mt-2">
@@ -445,7 +434,7 @@
             <span v-if="exclusions.products.length === 0" class="text-caption text-medium-emphasis">{{ t('None') }}</span>
           </div>
 
-          <v-checkbox
+          <app-switch
             v-model="showExcluded"
             class="mt-2"
             color="primary"
@@ -1355,6 +1344,7 @@
   filter: invert(0.9) hue-rotate(180deg);
 }
 .reports-preview .rpt-sheet {
+  border-radius: var(--look-radius);
   outline: 1px solid var(--sheet-line);
 }
 .reports-loading {

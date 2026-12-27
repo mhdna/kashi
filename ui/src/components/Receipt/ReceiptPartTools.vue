@@ -75,7 +75,6 @@
         :items="catalog.date_formats"
         :label="t('Date')"
         :model-value="design.date_format || ''"
-        variant="outlined"
         @update:model-value="v => update({ ...design, date_format: v || '' })"
       />
     </div>
@@ -196,7 +195,6 @@
         :items="lineStyleOptions"
         :label="t('Line above')"
         :model-value="d.above || null"
-        variant="outlined"
         @update:model-value="v => update(setDecor(design, group, { above: v || '' }))"
       />
       <v-select
@@ -208,7 +206,6 @@
         :items="belowOptions"
         :label="t('Line under')"
         :model-value="d.below || null"
-        variant="outlined"
         @update:model-value="v => update(setDecor(design, group, { below: v || '' }))"
       />
       <v-select
@@ -220,7 +217,6 @@
         :items="lineStyleOptions"
         :label="t('Box')"
         :model-value="d.box || null"
-        variant="outlined"
         @update:model-value="v => update(setDecor(design, group, { box: v || '' }))"
       />
       <v-checkbox-btn
@@ -283,6 +279,7 @@
 
 <style scoped>
 .rtools {
+  border-radius: var(--look-radius);
   padding: 8px 10px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   background: rgb(var(--v-theme-surface));

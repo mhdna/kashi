@@ -1,0 +1,43 @@
+// Kashi as it was before December 2026: Vuetify's own Material look, a grey bar
+// and the rail of sections.
+.nav-rail .nav-rail-btn.nav-rail-btn { // twice: over the component's own rule
+  width: 76px;
+  border-radius: 8px;
+
+  &:hover {
+    background: rgba(var(--v-theme-on-surface), 0.06);
+  }
+
+  // The open section: its icon in the primary colour with a bar beside it.
+  &.nav-rail-btn--open {
+    color: rgb(var(--v-theme-primary));
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: -4px;
+      top: 8px;
+      bottom: 8px;
+      width: 3px;
+      border-radius: 2px;
+      background: rgb(var(--v-theme-primary));
+    }
+  }
+}
+
+.nav-rail {
+  gap: 4px;
+  padding: 8px 0;
+}
+
+.nav-pages .nav-pages-title {
+  padding: 14px 16px 4px;
+  color: rgba(var(--v-theme-on-surface), 0.6);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.app-topbar {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}

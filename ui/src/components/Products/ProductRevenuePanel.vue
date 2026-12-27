@@ -76,7 +76,6 @@
                 hide-details
                 prepend-inner-icon="mdi-magnify"
                 style="max-width: 260px"
-                variant="outlined"
               />
             </div>
             <v-data-table
@@ -315,6 +314,7 @@
   flex: 0 0 auto;
 }
 .chart-card {
+  border-radius: var(--look-radius);
   padding: 12px 14px 4px;
   margin-bottom: 8px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

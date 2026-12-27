@@ -191,7 +191,6 @@
           :loading="searching"
           no-filter
           style="max-width: 460px"
-          variant="outlined"
           @update:search="onSearch"
         />
         <v-btn

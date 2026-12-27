@@ -59,7 +59,6 @@
             density="compact"
             :error-messages="name.errorMessage.value"
             :label="t('Name')"
-            variant="outlined"
           />
           <v-text-field
             v-model="code.value.value"
@@ -68,9 +67,8 @@
             :hint="t('Short code used in invoice numbers, e.g. RT, WS')"
             :label="t('Code')"
             persistent-hint
-            variant="outlined"
           />
-          <v-checkbox
+          <app-switch
             v-model="isActive.value.value"
             color="primary"
             density="compact"

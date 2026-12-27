@@ -13,7 +13,6 @@
           :label="t('Search the guide')"
           prepend-inner-icon="mdi-magnify"
           style="max-width: 280px"
-          variant="outlined"
         />
       </v-card-title>
       <v-divider />

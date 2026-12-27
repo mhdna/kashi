@@ -123,6 +123,7 @@
 }
 
 .activity-toast {
+  border-radius: var(--look-radius);
   width: 360px;
   max-width: calc(100vw - 32px);
   padding: 10px 10px 10px 14px;

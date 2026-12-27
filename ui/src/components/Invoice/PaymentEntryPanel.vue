@@ -46,7 +46,6 @@
         hide-details
         inputmode="decimal"
         :placeholder="typedPlaceholder"
-        variant="outlined"
       >
         <template #prepend-inner>
           <span v-if="sign" class="text-h6">{{ sign === '-' ? '-' : '+' }}</span>

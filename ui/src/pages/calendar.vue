@@ -26,7 +26,6 @@
         :placeholder="t('Search events')"
         prepend-inner-icon="mdi-magnify"
         return-object
-        variant="outlined"
         width="280"
         @update:model-value="goToEvent"
       />
@@ -68,7 +67,6 @@
         :placeholder="t('Search events')"
         prepend-inner-icon="mdi-magnify"
         return-object
-        variant="outlined"
         @update:model-value="goToEvent"
       />
     </div>
@@ -136,7 +134,6 @@
                   density="compact"
                   hide-details
                   :label="t('Name')"
-                  variant="outlined"
                 />
               </v-col>
               <v-col cols="12" sm="6">
@@ -149,7 +146,6 @@
                   hide-details
                   :items="colorOptions"
                   :label="t('Colour')"
-                  variant="outlined"
                 >
                   <template #prepend-inner>
                     <v-icon :color="form.color" icon="mdi-square" size="14" />
@@ -163,7 +159,6 @@
                   hide-details
                   :items="CALENDAR_ICONS"
                   :label="t('Icon')"
-                  variant="outlined"
                 >
                   <template #prepend-inner>
                     <v-icon :icon="form.icon || 'mdi-calendar-star'" size="16" />
@@ -230,7 +225,6 @@
             :items="businessTypeItems"
             :label="t('Type of business')"
             :model-value="settingsStore.businessType"
-            variant="outlined"
             @update:model-value="changeBusinessType"
           >
             <template #prepend-inner>
@@ -263,7 +257,7 @@
                   <v-icon :color="ev.color" :icon="ev.icon" />
                 </template>
                 <template #append>
-                  <v-checkbox
+                  <app-switch
                     color="primary"
                     density="compact"
                     :disabled="!canEditSettings"

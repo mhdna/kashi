@@ -22,7 +22,6 @@
         :items="locationOptions"
         :label="t('Branch / Location')"
         style="min-width: 220px; max-width: 300px"
-        variant="outlined"
       />
       <v-btn icon="mdi-refresh" :loading="loading" variant="text" @click="load" />
     </div>
@@ -97,7 +96,6 @@
                 hide-details
                 prepend-inner-icon="mdi-magnify"
                 style="max-width: 240px"
-                variant="outlined"
               />
             </div>
             <v-data-table
@@ -165,7 +163,6 @@
                 hide-details
                 prepend-inner-icon="mdi-magnify"
                 style="max-width: 240px"
-                variant="outlined"
               />
             </div>
             <ServerSideTable
@@ -225,7 +222,6 @@
                 hide-details
                 prepend-inner-icon="mdi-magnify"
                 style="max-width: 240px"
-                variant="outlined"
               />
             </div>
             <ServerSideTable
@@ -267,7 +263,6 @@
                 :items="reasonOptions"
                 :label="t('Reason')"
                 style="max-width: 170px"
-                variant="outlined"
               />
               <DateRangePicker v-model:from="movementFromDate" v-model:to="movementToDate" clearable />
             </div>
@@ -525,6 +520,7 @@
   flex: 0 0 auto;
 }
 .chart-card {
+  border-radius: var(--look-radius);
   padding: 12px 14px 4px;
   margin-bottom: 8px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

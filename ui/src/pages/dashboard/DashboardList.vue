@@ -229,6 +229,7 @@
   }
 
   .dash-row {
+    border-radius: var(--look-radius);
     transition: background-color 0.12s ease;
   }
 

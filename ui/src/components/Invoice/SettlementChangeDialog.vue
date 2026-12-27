@@ -17,7 +17,7 @@
             :due-cents="invoice?.grand_total ?? 0"
             :methods="methods"
           />
-          <v-textarea v-model="reason" class="mt-4" :label="t('Reason (optional)')" rows="2" />
+          <v-textarea variant="filled" v-model="reason" class="mt-4" :label="t('Reason (optional)')" rows="2" />
         </template>
         <PreparingState
           v-else-if="phase === 'waiting'"

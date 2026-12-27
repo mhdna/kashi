@@ -15,6 +15,17 @@
         :title="t(option.title)"
         @click="appStore.setThemePreference(option.value)"
       />
+      <v-divider class="my-1" />
+      <v-list-subheader>{{ t('Look') }}</v-list-subheader>
+      <v-list-item
+        v-for="option in LOOKS"
+        :key="option.value"
+        :active="look === option.value"
+        :data-test="`look-${option.value}`"
+        prepend-icon="mdi-palette-outline"
+        :title="t(option.title)"
+        @click="setLook(option.value)"
+      />
     </v-list>
   </v-menu>
 </template>
@@ -23,8 +34,10 @@
   import { computed } from 'vue'
   import { useAppStore } from '@/stores/app'
   import { t } from '@/i18n'
+  import { currentLook, LOOKS, setLook } from '@/plugins/look'
 
   const appStore = useAppStore()
+  const look = currentLook()
 
   const options = [
     { value: 'system', title: 'System', icon: 'mdi-theme-light-dark' },

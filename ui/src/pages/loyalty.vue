@@ -195,7 +195,6 @@
                 hide-details
                 :placeholder="t('Search clients')"
                 prepend-inner-icon="mdi-magnify"
-                variant="outlined"
               />
             </div>
             <v-data-table
@@ -551,6 +550,7 @@
 }
 
 .chart-card {
+  border-radius: var(--look-radius);
   padding: 12px 14px 4px;
   margin-bottom: 8px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

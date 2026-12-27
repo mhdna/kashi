@@ -47,7 +47,7 @@ async function openDialog (component, props = {}) {
 }
 
 function splitSwitch () {
-  return [...document.querySelectorAll('.v-checkbox')].find(el => el.textContent.includes('One file per register'))
+  return [...document.querySelectorAll('.v-switch, .v-checkbox')].find(el => el.textContent.includes('One file per register'))
 }
 
 describe('send dialog', () => {

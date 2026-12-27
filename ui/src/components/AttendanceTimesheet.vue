@@ -10,7 +10,6 @@
         hide-details
         :items="personOptions"
         :label="t('Salesperson')"
-        variant="outlined"
       />
       <v-text-field
         v-model="autoInTime"
@@ -20,7 +19,6 @@
         hide-details
         :label="t('Auto in at')"
         type="time"
-        variant="outlined"
       />
       <v-text-field
         v-model="autoOutTime"
@@ -30,7 +28,6 @@
         hide-details
         :label="t('Auto out at')"
         type="time"
-        variant="outlined"
       />
       <v-select
         v-model="highlightAuto"
@@ -39,7 +36,6 @@
         hide-details
         :items="HIGHLIGHT_OPTIONS"
         :label="t('Highlight')"
-        variant="outlined"
       />
       <v-btn
         :loading="savingAuto"
@@ -421,6 +417,7 @@
   flex: 0 1 260px;
 }
 .auto-hl {
+  border-radius: var(--look-radius);
   background: var(--sheet-yellow);
   padding: 0 4px;
 }
@@ -468,6 +465,7 @@
   border-left: thin dashed rgba(var(--v-border-color), var(--v-border-opacity));
 }
 .timeline-span {
+  border-radius: var(--look-radius);
   position: absolute;
   top: 3px;
   height: 16px;
@@ -487,6 +485,7 @@
   );
 }
 .timeline-orphan {
+  border-radius: var(--look-radius);
   position: absolute;
   top: 0;
   width: 4px;

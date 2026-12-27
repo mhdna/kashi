@@ -23,7 +23,6 @@
               density="compact"
               :error-messages="errors.code"
               :label="t('Code')"
-              variant="outlined"
             />
           </v-col>
           <v-col cols="12" sm="6">
@@ -32,7 +31,6 @@
               density="compact"
               :error-messages="errors.name"
               :label="t('Name')"
-              variant="outlined"
             />
           </v-col>
         </v-row>
@@ -43,10 +41,9 @@
           density="compact"
           :label="t('Description')"
           rows="2"
-          variant="outlined"
         />
 
-        <v-checkbox
+        <app-switch
           v-model="form.is_active"
           color="primary"
           density="compact"
@@ -64,7 +61,6 @@
               hide-details="auto"
               :items="optionsFor(field.attrName)"
               :label="t(field.label)"
-              variant="outlined"
             />
           </v-col>
         </v-row>

@@ -36,7 +36,6 @@
           :item-value="i => i.id"
           :items="inventories"
           :label="t('Inventory')"
-          variant="outlined"
         />
         <v-select
           v-model="filters.reason"
@@ -46,7 +45,6 @@
           hide-details
           :items="reasons"
           :label="t('Reason')"
-          variant="outlined"
         />
         <v-select
           v-model="filters.referenceType"
@@ -56,7 +54,6 @@
           hide-details
           :items="referenceTypes"
           :label="t('Document')"
-          variant="outlined"
         />
       </v-card-title>
       <v-divider />

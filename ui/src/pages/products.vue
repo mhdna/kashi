@@ -31,7 +31,6 @@
           hide-details
           :label="t('Search products')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <v-badge
           color="primary"
@@ -113,7 +112,7 @@
               <v-btn value="inactive">{{ t('Inactive') }}</v-btn>
             </v-btn-toggle>
 
-            <v-checkbox
+            <app-switch
               v-model="hasVariants"
               class="mb-2"
               color="primary"
@@ -122,7 +121,7 @@
               :label="t('Has variants')"
             />
 
-            <v-checkbox
+            <app-switch
               v-model="fromPhoto"
               class="mb-2"
               color="primary"
@@ -154,7 +153,6 @@
                   :items="valuesByType[t.name] || []"
                   :label="labelize(t.name)"
                   multiple
-                  variant="outlined"
                 />
               </div>
             </template>

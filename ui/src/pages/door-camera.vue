@@ -15,7 +15,6 @@
           item-value="id"
           :items="branches"
           :label="t('Branch')"
-          variant="outlined"
         />
       </v-card-title>
       <v-divider />
@@ -125,6 +124,7 @@
 <style scoped>
 .door-branch { max-width: 220px; }
 .door-frame {
+  border-radius: var(--look-radius);
   width: 100%;
   max-width: 960px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

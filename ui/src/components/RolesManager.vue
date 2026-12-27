@@ -67,6 +67,7 @@
         </v-card-title>
         <v-card-text class="pb-0">
           <v-text-field
+            variant="filled"
             v-model="form.name"
             density="compact"
             :label="t('Role name')"
@@ -119,7 +120,7 @@
                   <div class="text-body-1 font-weight-medium">{{ s.label }}</div>
                   <div class="text-caption text-medium-emphasis">{{ s.description }}</div>
                 </div>
-                <v-checkbox
+                <app-switch
                   v-model="form.sections[s.key]"
                   color="primary"
                   density="compact"

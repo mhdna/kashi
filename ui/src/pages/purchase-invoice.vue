@@ -5,6 +5,7 @@
       <v-card-text>
         <form @submit.prevent="submit">
           <v-select
+            variant="filled"
             v-model="supplierId.value.value"
             density="compact"
             :error-messages="supplierId.errorMessage.value"
@@ -14,6 +15,7 @@
             :label="t('Supplier')"
           />
           <v-select
+            variant="filled"
             v-model="inventoryId.value.value"
             density="compact"
             :error-messages="inventoryId.errorMessage.value"
@@ -53,6 +55,7 @@
         <v-row v-if="canEdit && itemsTarget?.status !== 'received'" align="center">
           <v-col cols="12" sm="5">
             <v-autocomplete
+              variant="filled"
               v-model="itemVariantId"
               density="compact"
               hide-details
@@ -68,6 +71,7 @@
           </v-col>
           <v-col cols="4" sm="2">
             <v-text-field
+              variant="filled"
               v-model.number="itemQuantity"
               density="compact"
               hide-details
@@ -77,6 +81,7 @@
           </v-col>
           <v-col cols="5" sm="3">
             <v-text-field
+              variant="filled"
               v-model.number="itemUnitPrice"
               density="compact"
               hide-details
@@ -143,7 +148,6 @@
           hide-details
           :label="t('Search purchase invoices')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <v-btn
           v-if="canEdit"

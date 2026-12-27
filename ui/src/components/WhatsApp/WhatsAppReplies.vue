@@ -15,7 +15,6 @@
         :placeholder="t('Client, phone, text, invoice…')"
         prepend-inner-icon="mdi-magnify"
         style="max-width: 300px"
-        variant="outlined"
       />
     </div>
 

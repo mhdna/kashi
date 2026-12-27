@@ -14,7 +14,6 @@
             :items="sortOptions"
             :label="t('Sort by')"
             style="width: 180px"
-            variant="outlined"
           />
           <v-select
             v-model="pyramidCount"
@@ -23,7 +22,6 @@
             :items="[15, 50, 100]"
             :label="t('Show top')"
             style="width: 110px"
-            variant="outlined"
           />
           <v-icon-btn icon="mdi-cog-outline" :title="t('Edit tiers')" variant="text" @click="tiersDialog = true" />
         </div>
@@ -79,7 +77,6 @@
           :label="t('Search name or phone')"
           prepend-inner-icon="mdi-magnify"
           style="max-width: 280px"
-          variant="outlined"
         />
       </v-card-title>
 
@@ -272,6 +269,7 @@
           <div v-for="tier in tiers" :key="tier.id" class="d-flex align-center ga-3 mb-3">
             <input v-model="tier.color" class="tier-color-input" type="color">
             <v-text-field
+              variant="filled"
               v-model="tier.label"
               density="compact"
               hide-details
@@ -279,6 +277,7 @@
               style="max-width: 160px"
             />
             <v-text-field
+              variant="filled"
               v-model.number="tier.minAmount"
               density="compact"
               hide-details

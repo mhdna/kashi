@@ -11,7 +11,6 @@
         hide-details
         :items="RANGE_OPTIONS"
         style="max-width: 170px"
-        variant="outlined"
       />
       <v-select
         v-model="selectedCategory"
@@ -21,7 +20,6 @@
         :items="categoryOptions"
         :label="t('Category')"
         style="min-width: 160px; max-width: 200px"
-        variant="outlined"
       />
       <v-select
         v-model="selectedSubcategory"
@@ -31,7 +29,6 @@
         :items="subcategoryOptions"
         :label="t('Sub-category')"
         style="min-width: 160px; max-width: 200px"
-        variant="outlined"
       />
       <v-select
         v-model="selectedBrand"
@@ -41,7 +38,6 @@
         :items="brandOptions"
         :label="t('Brand')"
         style="min-width: 160px; max-width: 200px"
-        variant="outlined"
       />
       <v-select
         v-if="tab === 'pos'"
@@ -52,7 +48,6 @@
         :items="branchOptions"
         :label="t('Branch')"
         style="min-width: 160px; max-width: 200px"
-        variant="outlined"
       />
     </div>
 
@@ -276,6 +271,7 @@
 
 <style scoped>
 .chart-card {
+  border-radius: var(--look-radius);
   padding: 12px 14px 4px;
   margin-bottom: 8px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

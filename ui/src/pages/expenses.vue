@@ -6,12 +6,14 @@
       <v-card-text>
         <form @submit.prevent="submitExpense">
           <v-text-field
+            variant="filled"
             v-model="description.value.value"
             density="compact"
             :error-messages="description.errorMessage.value"
             :label="t('Description')"
           />
           <v-select
+            variant="filled"
             v-model="categoryId.value.value"
             clearable
             density="compact"
@@ -28,6 +30,7 @@
           <v-row density="compact">
             <v-col cols="7">
               <v-text-field
+                variant="filled"
                 v-model.number="amount.value.value"
                 density="compact"
                 :error-messages="amount.errorMessage.value"
@@ -73,12 +76,14 @@
       <v-card-text>
         <form @submit.prevent="submitRecurring">
           <v-text-field
+            variant="filled"
             v-model="rDescription.value.value"
             density="compact"
             :error-messages="rDescription.errorMessage.value"
             :label="t('Description')"
           />
           <v-select
+            variant="filled"
             v-model="rCategoryId.value.value"
             clearable
             density="compact"
@@ -91,6 +96,7 @@
           <v-row density="compact">
             <v-col cols="7">
               <v-text-field
+                variant="filled"
                 v-model.number="rAmount.value.value"
                 density="compact"
                 :error-messages="rAmount.errorMessage.value"
@@ -108,6 +114,7 @@
           <v-row density="compact">
             <v-col cols="6">
               <v-text-field
+                variant="filled"
                 v-model.number="rIntervalCount.value.value"
                 density="compact"
                 :error-messages="rIntervalCount.errorMessage.value"
@@ -117,6 +124,7 @@
             </v-col>
             <v-col cols="6">
               <v-select
+                variant="filled"
                 v-model="rIntervalUnit.value.value"
                 density="compact"
                 :error-messages="rIntervalUnit.errorMessage.value"
@@ -149,6 +157,7 @@
       <v-card-text>
         <form @submit.prevent="submitBranchExpense">
           <v-select
+            variant="filled"
             v-model="bxForm.branchId"
             density="compact"
             :error-messages="bxErrors.branchId"
@@ -158,12 +167,14 @@
             :label="t('Branch')"
           />
           <v-text-field
+            variant="filled"
             v-model="bxForm.description"
             density="compact"
             :error-messages="bxErrors.description"
             :label="t('Description')"
           />
           <v-select
+            variant="filled"
             v-model="bxForm.categoryId"
             clearable
             density="compact"
@@ -179,6 +190,7 @@
           <v-row density="compact">
             <v-col cols="7">
               <v-text-field
+                variant="filled"
                 v-model.number="bxForm.amount"
                 density="compact"
                 :error-messages="bxErrors.amount"
@@ -222,7 +234,6 @@
           hide-details
           :label="t('Search expenses')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <!-- Same switcher as the Loans page. -->
         <v-btn-toggle
@@ -349,7 +360,7 @@
                     {{ new Date(item.next_due_at).toLocaleDateString() }}
                   </template>
                   <template #item.active="{ item }">
-                    <v-checkbox
+                    <app-switch
                       color="primary"
                       density="compact"
                       :disabled="!canEdit"
@@ -375,7 +386,6 @@
                   :items="branches"
                   :placeholder="t('All branches')"
                   style="max-width: 260px"
-                  variant="outlined"
                   @update:model-value="reloadBranchExpenses"
                 />
               </div>

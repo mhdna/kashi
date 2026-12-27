@@ -14,7 +14,6 @@
           hide-details
           :label="t('Search cashbox or #id')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <v-select
           v-if="tab === 'central'"
@@ -25,7 +24,6 @@
           :items="STATUS_OPTIONS"
           :placeholder="t('Any status')"
           style="max-width: 150px"
-          variant="outlined"
         />
         <v-select
           v-if="tab === 'central'"
@@ -38,7 +36,6 @@
           :items="cashboxes"
           :placeholder="t('Any cashbox')"
           style="max-width: 220px"
-          variant="outlined"
         />
         <v-btn-toggle
           v-model="tab"
@@ -217,6 +214,7 @@
         <v-card-text>
           <form @submit.prevent="submit">
             <v-select
+              variant="filled"
               v-model="cashboxId.value.value"
               density="compact"
               :error-messages="cashboxId.errorMessage.value"

@@ -1,8 +1,9 @@
 <template>
-  <!-- Shown while something loads: a plain line of text, no picture and no
-       motion. `small` is just the dots, for a row, a header or a button. -->
+  <!-- Shown while something loads: a line of text, under a spinner unless the
+       look is PHP retro, where nothing moves. `small` is just the dots, for a row, a header or a button. -->
   <span v-if="small" :aria-label="text" class="preparing-dots" role="status">...</span>
   <div v-else aria-live="polite" class="preparing" role="status" :style="{ minHeight }">
+    <v-progress-circular v-if="look !== 'retro'" class="mb-2" color="primary" indeterminate />
     <div>{{ text }}</div>
     <div v-if="subtitle" class="text-caption text-medium-emphasis">{{ subtitle }}</div>
   </div>
@@ -11,6 +12,9 @@
 <script setup>
   import { computed } from 'vue'
   import { t } from '@/i18n'
+  import { currentLook } from '@/plugins/look'
+
+  const look = currentLook()
 
   const props = defineProps({
     title: { type: String, default: '' },

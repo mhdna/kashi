@@ -6,7 +6,7 @@
         <v-icon icon="mdi-monitor" />
         <span data-test="live-title">{{ virtual ? 'Separate screen' : 'Live view' }}: {{ title }}</span>
         <v-spacer />
-        <v-checkbox
+        <app-switch
           v-if="!virtual && state.canControl && state.status === 'live'"
           v-model="controlOn"
           color="warning"
@@ -261,6 +261,7 @@
 
 <style scoped>
 .live-box {
+  border-radius: var(--look-radius);
   position: relative;
   width: 100%;
   overflow: hidden;
@@ -279,6 +280,7 @@
   pointer-events: none;
 }
 .live-delay {
+  border-radius: var(--look-radius);
   position: absolute;
   left: 8px;
   bottom: 8px;
@@ -288,6 +290,7 @@
   pointer-events: none;
 }
 .live-typed {
+  border-radius: var(--look-radius);
   position: absolute;
   right: 8px;
   bottom: 8px;

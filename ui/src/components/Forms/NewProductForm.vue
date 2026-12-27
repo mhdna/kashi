@@ -33,7 +33,6 @@
             density="compact"
             :error-messages="code.errorMessage.value"
             :label="t('Code')"
-            variant="outlined"
           />
         </v-col>
         <v-col cols="12" sm="6">
@@ -42,7 +41,6 @@
             density="compact"
             :error-messages="name.errorMessage.value"
             :label="t('Name')"
-            variant="outlined"
           />
         </v-col>
       </v-row>
@@ -54,7 +52,6 @@
         :error-messages="description.errorMessage.value"
         :label="t('Description (optional)')"
         rows="2"
-        variant="outlined"
       />
 
       <div class="text-overline text-medium-emphasis mt-1 mb-1">{{ t('Attributes') }}</div>
@@ -69,7 +66,6 @@
             :items="optionsFor(field.attribute)"
             :label="t(field.label)"
             :persistent-hint="!!field.hint"
-            variant="outlined"
           />
         </v-col>
       </v-row>
@@ -90,7 +86,6 @@
             :label="t('Colors')"
             :menu-props="{ maxHeight: 320 }"
             multiple
-            variant="outlined"
           >
             <!-- Vuetify 4: #item slot's `item` is the raw record, not an InternalItem. -->
             <template #item="{ props: itemProps, item }">
@@ -119,7 +114,6 @@
             :label="t('Sizes')"
             :menu-props="{ maxHeight: 320 }"
             multiple
-            variant="outlined"
           />
         </v-col>
       </v-row>
@@ -138,7 +132,6 @@
         :label="t('Barcode (optional)')"
         persistent-hint
         type="number"
-        variant="outlined"
       />
 
       <div class="text-overline text-medium-emphasis mt-3 mb-1">{{ t('Price') }}</div>
@@ -152,7 +145,6 @@
             item-value="id"
             :items="priceLists"
             :label="t('Price list')"
-            variant="outlined"
           >
             <template #item="{ props: itemProps, item }">
               <v-list-item v-bind="itemProps">
@@ -175,7 +167,6 @@
             inputmode="decimal"
             :label="t('Price (optional)')"
             persistent-hint
-            variant="outlined"
           />
         </v-col>
       </v-row>

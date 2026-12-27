@@ -61,7 +61,6 @@
                       hide-details
                       :label="t('Search products')"
                       prepend-inner-icon="mdi-magnify"
-                      variant="outlined"
                     />
                   </div>
                   <v-divider />
@@ -112,7 +111,6 @@
                       hide-details
                       :label="t('Search products')"
                       prepend-inner-icon="mdi-magnify"
-                      variant="outlined"
                     />
                   </div>
                   <v-divider />

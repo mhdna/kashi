@@ -12,7 +12,6 @@
     :loading="loading"
     no-filter
     :prepend-inner-icon="icon"
-    variant="outlined"
     @keydown.capture.enter="onEnter"
     @update:menu="open = $event"
   />

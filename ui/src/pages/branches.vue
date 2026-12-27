@@ -5,11 +5,13 @@
       <v-card-text>
         <form @submit.prevent="submitCreate">
           <v-text-field
+            variant="filled"
             v-model="createName"
             density="compact"
             :label="t('Name')"
           />
           <v-text-field
+            variant="filled"
             v-model="createCode"
             density="compact"
             :hint="t('Short unique code, e.g. MAIN')"
@@ -44,7 +46,6 @@
           density="compact"
           :label="t('API key')"
           readonly
-          variant="outlined"
         >
           <template #append-inner>
             <v-icon-btn icon="mdi-content-copy" size="small" variant="text" @click="copyKey" />
@@ -102,7 +103,7 @@
                 />
               </td>
               <td class="text-center">
-                <v-checkbox
+                <app-switch
                   class="d-inline-flex"
                   color="primary"
                   density="compact"
@@ -113,7 +114,7 @@
                 />
               </td>
               <td class="text-center">
-                <v-checkbox
+                <app-switch
                   class="d-inline-flex"
                   color="primary"
                   density="compact"
@@ -141,6 +142,7 @@
 
         <form v-if="canEdit" class="d-flex flex-wrap align-start ga-3 mt-4" @submit.prevent="submitRegister">
           <v-text-field
+            variant="filled"
             v-model="registerCode"
             class="register-code-field"
             density="compact"
@@ -151,6 +153,7 @@
             @update:model-value="registerCode = registerCode.toUpperCase()"
           />
           <v-text-field
+            variant="filled"
             v-model="registerName"
             density="compact"
             :hint="t('Optional, e.g. Second till')"
@@ -272,7 +275,7 @@
                 <v-list-item-title>${{ (s.target_amount / 100).toLocaleString() }}</v-list-item-title>
                 <v-list-item-subtitle>{{ describeSeries(s) }}</v-list-item-subtitle>
                 <template #append>
-                  <v-checkbox
+                  <app-switch
                     class="me-1"
                     color="primary"
                     density="compact"
@@ -342,7 +345,6 @@
             prefix="$"
             step="0.01"
             type="number"
-            variant="outlined"
           />
           <div class="d-flex align-center ga-2 field-full">
             <v-checkbox
@@ -359,7 +361,6 @@
               :label="t('Color')"
               style="max-width: 100px"
               type="color"
-              variant="outlined"
             />
           </div>
 
@@ -392,7 +393,6 @@
             prefix="$"
             step="0.01"
             type="number"
-            variant="outlined"
           />
           <v-text-field
             v-model.number="seriesForm.startDay"
@@ -403,7 +403,6 @@
             min="1"
             persistent-hint
             type="number"
-            variant="outlined"
           />
           <v-text-field
             v-model.number="seriesForm.intervalCount"
@@ -413,7 +412,6 @@
             min="1"
             persistent-hint
             type="number"
-            variant="outlined"
           />
           <div class="d-flex align-center ga-2 field-full">
             <v-checkbox
@@ -430,7 +428,6 @@
               :label="t('Color')"
               style="max-width: 100px"
               type="color"
-              variant="outlined"
             />
           </div>
 
@@ -516,7 +513,6 @@
                     v-model="editingSalespersonName"
                     density="compact"
                     hide-details
-                    variant="outlined"
                     @keyup.enter="submitEditSalesperson(person)"
                   />
                   <template v-else>
@@ -539,7 +535,6 @@
                     hide-details
                     :placeholder="t('e.g. 15')"
                     style="max-width: 110px"
-                    variant="outlined"
                     @keyup.enter="submitEditSalesperson(person)"
                   />
                   <span v-else :class="{ 'text-medium-emphasis': !person.attendance_user_id }">
@@ -555,7 +550,7 @@
                   />
                 </td>
                 <td>
-                  <v-checkbox
+                  <app-switch
                     color="primary"
                     density="compact"
                     :disabled="!canEdit"
@@ -590,7 +585,6 @@
               density="compact"
               hide-details
               :label="t('Full name')"
-              variant="outlined"
             />
             <v-text-field
               v-model="newSalespersonAttendanceId"
@@ -598,7 +592,6 @@
               hide-details
               :label="t('Attendance ID')"
               style="max-width: 140px"
-              variant="outlined"
             />
             <v-checkbox
               v-model="newSalespersonSells"
@@ -660,7 +653,7 @@
       <div class="branches-content pa-4">
         <v-data-table class="branches-table" :headers="headers" :items="branches" :loading="listLoading">
           <template #item.is_active="{ item }">
-            <v-checkbox
+            <app-switch
               color="primary"
               density="compact"
               :disabled="!canEdit"
@@ -670,7 +663,7 @@
             />
           </template>
           <template #item.hidden_from_reports="{ item }">
-            <v-checkbox
+            <app-switch
               color="primary"
               density="compact"
               :disabled="!canEdit"
@@ -1329,6 +1322,7 @@
 }
 
 .target-color-swatch {
+  border-radius: var(--look-radius);
   display: inline-block;
   width: 14px;
   height: 14px;
@@ -1364,6 +1358,7 @@
 }
 
 .target-list-item {
+  border-radius: var(--look-radius);
   border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
   margin-bottom: 8px;
 }

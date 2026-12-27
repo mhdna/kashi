@@ -90,6 +90,7 @@
 </script>
 <style scoped>
 .my-event {
+  border-radius: var(--look-radius);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

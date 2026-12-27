@@ -14,7 +14,6 @@
           item-value="id"
           :items="branchOptions"
           :label="t('Branch')"
-          variant="outlined"
         />
         <v-btn
           prepend-icon="mdi-clipboard-check-outline"
@@ -132,21 +131,21 @@
       <v-card class="px-4 py-2">
         <v-card-title>{{ t('Edit attendance punch') }}</v-card-title>
         <v-card-text>
-          <v-text-field v-model="form.salesperson_name" density="compact" :label="t('Name')" />
+          <v-text-field variant="filled" v-model="form.salesperson_name" density="compact" :label="t('Name')" />
           <v-row dense>
             <v-col cols="6">
               <DateField v-model="form.event_date" density="compact" :label="t('Date')" />
             </v-col>
             <v-col cols="6">
-              <v-text-field v-model="form.event_time" density="compact" :label="t('Time')" type="time" />
+              <v-text-field variant="filled" v-model="form.event_time" density="compact" :label="t('Time')" type="time" />
             </v-col>
           </v-row>
           <v-row dense>
             <v-col cols="6">
-              <v-select v-model="form.type" density="compact" :items="['IN', 'OUT']" :label="t('Type')" />
+              <v-select variant="filled" v-model="form.type" density="compact" :items="['IN', 'OUT']" :label="t('Type')" />
             </v-col>
             <v-col cols="6">
-              <v-text-field v-model="form.status" density="compact" :label="t('Status')" />
+              <v-text-field variant="filled" v-model="form.status" density="compact" :label="t('Status')" />
             </v-col>
           </v-row>
         </v-card-text>

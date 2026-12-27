@@ -12,7 +12,6 @@
     :items="items"
     :label="label"
     :model-value="modelValue || null"
-    variant="outlined"
     @update:menu="open => open && loadAll()"
     @update:model-value="v => emit('update:modelValue', v || '')"
   >
