@@ -21,6 +21,14 @@ describe('spreadsheet look', () => {
     expect(rounded).toEqual([])
   })
 
+  it('draws dropdowns as plain lists: a border, no shadow, no rounding', () => {
+    const menu = look.slice(look.indexOf('.v-menu > .v-overlay__content {'))
+    const [box] = menu.split('.v-list {')
+    expect(box).toContain('border: 1px solid var(--sheet-navy)')
+    expect(box.match(/box-shadow: none/g)).toHaveLength(2)
+    expect(box.match(/border-radius: 0/g)).toHaveLength(2)
+  })
+
   it('gives tables a navy header and borders, and the top bar the same navy', () => {
     expect(look).toContain('--sheet-navy: #20365c')
     expect(look).toContain('background: var(--sheet-navy)')

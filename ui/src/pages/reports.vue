@@ -825,8 +825,8 @@
   const PERIODS = [
     { title: 'This month', value: 'this-month' },
     { title: 'Last month', value: 'last-month' },
-    { title: 'This 25th – 25th', value: 'cycle-this' },
-    { title: 'Last 25th – 25th', value: 'cycle-last' },
+    { title: 'This 25th to 25th', value: 'cycle-this' },
+    { title: 'Last 25th to 25th', value: 'cycle-last' },
     { title: 'This week', value: 'this-week' },
     { title: 'Last week', value: 'last-week' },
     { title: 'Last 30 days', value: 'last-30' },
