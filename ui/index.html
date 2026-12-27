@@ -8,6 +8,20 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Belleza&display=swap">
     <title>GB ERP System</title>
+    <!-- Nothing in the app moves, like an old PHP site: things appear, they
+         don't slide, fade or spin. It is here, not in a stylesheet, to be the
+         first CSS layer: Vuetify's transitions are !important inside its own
+         layers, and there the earliest layer wins. -->
+    <style>
+      @layer still {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
   </head>
   <body>
     <div id="app"></div>

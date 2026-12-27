@@ -46,13 +46,7 @@
       <v-tab prepend-icon="mdi-filter-variant" :text="t('Rules')" value="rules" />
       <v-tab prepend-icon="mdi-heart-pulse" value="health">
         {{ t('Health') }}
-        <v-badge
-          v-if="healthAlert"
-          class="ms-2"
-          color="error"
-          dot
-          inline
-        />
+        <CountText v-if="healthAlert" />
       </v-tab>
     </v-tabs>
     <v-divider class="flex-shrink-0" />
@@ -132,7 +126,7 @@
   // Reviews are part of the dashboard now; an old ?tab=reviews link lands there.
   const tab = ref(TABS.includes(route.query.tab) ? route.query.tab : 'overview')
   watch(tab, value => router.replace({ query: { ...route.query, tab: value } }))
-  // A number at risk or paused: a red dot on the Health tab.
+  // A number at risk or paused: a red (!) on the Health tab.
   const healthAlert = ref(false)
   const { getHealth, getSender } = useWhatsApp()
 

@@ -25,21 +25,17 @@
           :loading="branchesLoading"
           show-all
         >
-          <template #prepend="{ item }">
-            <span class="bc-dot me-2" :class="isBranchOnline(item) ? 'is-online' : 'is-offline'" />
-          </template>
           <template #append="{ item }">
-            <v-badge
+            <span v-if="isBranchOnline(item)" class="text-success text-caption">{{ t('online') }}</span>
+            <CountText
               v-if="summaryFor(item.id).failed_recent > 0"
               color="error"
-              :content="summaryFor(item.id).failed_recent"
-              inline
+              :count="summaryFor(item.id).failed_recent"
             />
-            <v-badge
+            <CountText
               v-if="summaryFor(item.id).pending > 0"
               color="warning"
-              :content="summaryFor(item.id).pending"
-              inline
+              :count="summaryFor(item.id).pending"
             />
           </template>
         </PageSidebar>
@@ -87,8 +83,7 @@
               size="small"
               variant="tonal"
             >
-              <span class="bc-dot me-2" :class="registerOnline(r) ? 'is-online' : 'is-offline'" />
-              {{ r.name ? `${r.code} — ${r.name}` : r.code }}
+              {{ r.name ? `${r.code}, ${r.name}` : r.code }}
               <span class="text-medium-emphasis ms-2">
                 {{ registerOnline(r) ? t('online') : t('seen {time}', { time: r.last_seen_at?.Valid ? ago(r.last_seen_at.Time) : t('never') }) }}
               </span>
@@ -464,7 +459,7 @@
     : registersByBranch.value[selectedId.value] ?? [])
   const registerOptions = computed(() => (registersByBranch.value[selectedId.value] ?? []).map(r => ({
     id: r.id,
-    label: r.name ? `${r.code} — ${r.name}` : r.code,
+    label: r.name ? `${r.code}, ${r.name}` : r.code,
   })))
   const registerOnline = r => connectedRegisterIds.value.has(r.id)
   const onlineRegisterCount = computed(() => visibleRegisters.value.filter(r => registerOnline(r)).length)
@@ -714,19 +709,6 @@
   flex: 1 1 auto;
   min-width: 0;
   overflow-y: auto;
-}
-.bc-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
-}
-.bc-dot.is-online {
-  background: rgb(var(--v-theme-success));
-}
-.bc-dot.is-offline {
-  background: rgba(128, 128, 128, 0.5);
 }
 .bc-stats {
   display: grid;

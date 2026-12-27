@@ -4,8 +4,7 @@
       <v-card-title class="page-heading d-flex flex-wrap align-center ga-3 px-4 py-3">
         <v-icon icon="mdi-heart-pulse" />
         <span>{{ t('Stock Health') }}</span>
-        <v-chip :color="statusColor" size="small" variant="flat">
-          <v-icon icon="mdi-circle" size="10" start />
+        <v-chip :color="statusColor" size="small" variant="text">
           {{ statusLabel }}
         </v-chip>
         <v-spacer />
@@ -15,7 +14,7 @@
 
       <div class="health-content">
         <div class="pa-4 health-body">
-          <PreparingState v-if="loading && !loaded" kind="chart" :title="t('Checking stock health')" />
+          <PreparingState v-if="loading && !loaded" :title="t('Checking stock health')" />
           <template v-else>
             <v-row class="mb-2 flex-grow-0" density="compact">
               <v-col cols="12" sm="6">

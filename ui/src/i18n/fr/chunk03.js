@@ -81,6 +81,7 @@ export default {
   '{n} day ago': 'il y a {n} jour',
   '{n} days ago': 'il y a {n} jours',
   'offline': 'hors ligne',
+  '{n} online': '{n} en ligne',
   'not syncing': 'pas de synchronisation',
   'syncing...': 'synchronisation...',
   'no sync yet': 'aucune synchronisation',

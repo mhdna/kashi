@@ -36,7 +36,7 @@
             >
               {{ selectedIds.length > 0 ? t('Delete ({count})', { count: selectedIds.length }) : t('Delete') }}
             </v-btn>
-            <PreparingState v-if="loading" kind="box" :size="28" :title="t('Loading')" />
+            <PreparingState v-if="loading" small :title="t('Loading')" />
           </div>
         </div>
 
@@ -66,7 +66,7 @@
             <v-img aspect-ratio="1" cover :src="thumbnailUrls[imageKey(image)]">
               <template #placeholder>
                 <div class="d-flex align-center justify-center fill-height">
-                  <PreparingState kind="box" :size="34" :title="t('Loading')" />
+                  <PreparingState small :title="t('Loading')" />
                 </div>
               </template>
             </v-img>
@@ -109,7 +109,6 @@
         <div class="image-stage d-flex align-center justify-center">
           <PreparingState
             v-if="previewLoading"
-            kind="box"
             min-height="160px"
             :title="t('Loading the photo')"
           />

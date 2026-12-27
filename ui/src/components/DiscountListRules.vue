@@ -24,7 +24,7 @@
           :text="t('Not saved')"
           variant="tonal"
         />
-        <v-switch
+        <v-checkbox
           v-if="ruleCount > 0"
           v-model="allOn"
           class="flex-grow-0"
@@ -79,7 +79,7 @@
       <tbody v-for="(group, g) in groups" :key="`group-${g}`">
         <tr class="group-row">
           <td>
-            <v-switch
+            <v-checkbox
               v-model="group.enabled"
               color="primary"
               density="compact"
@@ -147,7 +147,7 @@
           :class="{ 'rule-off': !group.enabled || !rule.enabled }"
         >
           <td>
-            <v-switch
+            <v-checkbox
               v-model="rule.enabled"
               color="primary"
               density="compact"
@@ -264,7 +264,7 @@
           <p class="text-body-2 text-medium-emphasis mb-3">
             {{ t('A product matches when it fits every box that has something in it; within a box, any one value is enough.') }}
           </p>
-          <v-switch
+          <v-checkbox
             v-model="form.allProducts"
             color="primary"
             density="compact"
@@ -389,7 +389,7 @@
           <!-- What a line gets when it is sold as an option: a season the
                product asks, or, with the switch on, the stand it came from. -->
           <div v-if="form.dealId === 0" class="mt-4">
-            <v-switch
+            <v-checkbox
               v-model="form.ask"
               color="primary"
               density="compact"

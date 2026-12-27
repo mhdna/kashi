@@ -107,7 +107,7 @@
           variant="outlined"
         />
 
-        <v-switch
+        <v-checkbox
           v-model="splitByRegister"
           class="mt-n2 mb-2"
           color="primary"

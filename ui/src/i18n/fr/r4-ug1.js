@@ -211,7 +211,7 @@ export default {
   '<b>Messages</b>: each message, who got it and its status. Open one to see the chat.': '<b>Messages</b> : chaque message, son destinataire et son statut. Ouvrez-en un pour voir la conversation.',
   '<b>Replies</b>: what customers answered.': '<b>Réponses</b> : ce que les clients ont répondu.',
   '<b>Rules</b>: decide who gets which message.': '<b>Règles</b> : définissez qui reçoit quel message.',
-  '<b>Health</b>: warns you when a sending number is at risk or paused. A red dot on the tab means look here.': '<b>Santé</b> : vous alerte lorsqu\'un numéro d\'envoi est à risque ou suspendu. Un point rouge sur l\'onglet signifie qu\'il faut regarder ici.',
+  '<b>Health</b>: warns you when a sending number is at risk or paused. A red (!) on the tab means look here.': '<b>Santé</b> : vous alerte lorsqu\'un numéro d\'envoi est à risque ou suspendu. Un (!) rouge sur l\'onglet signifie qu\'il faut regarder ici.',
   'The account details and the default message are in <b>Settings &gt; WhatsApp</b>. Costs only show when you send through Meta.': 'Les informations du compte et le message par défaut se trouvent dans <b>Paramètres &gt; WhatsApp</b>. Les coûts ne s\'affichent que si vous envoyez via Meta.',
   'The top of the page shows whether sending is <b>on</b>.': 'En haut de la page, vous voyez si l\'envoi est <b>activé</b>.',
   'If a till fails to send, it is told to retry temporary failures.': 'Si une caisse n\'arrive pas à envoyer, elle est invitée à réessayer les échecs temporaires.',

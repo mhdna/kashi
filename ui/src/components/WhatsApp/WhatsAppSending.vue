@@ -1,6 +1,6 @@
 <template>
   <div class="pa-4 pt-3">
-    <PreparingState v-if="!draft" kind="chat" :title="t('Loading sending settings')" />
+    <PreparingState v-if="!draft" :title="t('Loading sending settings')" />
 
     <v-row v-else density="compact">
       <!-- How messages go out -->
@@ -171,13 +171,12 @@
                 :label="b.branch_name"
                 variant="outlined"
               />
-              <v-switch
+              <v-checkbox
                 class="flex-grow-0"
                 color="primary"
                 density="compact"
                 :disabled="!canEdit"
                 hide-details
-                inset
                 :model-value="b.enabled !== false"
                 :title="b.enabled === false ? t('Off: sends no messages') : t('On')"
                 @update:model-value="b.enabled = !!$event"
@@ -225,7 +224,7 @@
               </v-col>
               <template v-if="pollMode">
                 <v-col class="d-flex align-center" cols="12" md="6">
-                  <v-switch
+                  <v-checkbox
                     v-model="draft.whatsapp_message_logo"
                     color="primary"
                     density="compact"
@@ -236,7 +235,7 @@
                 </v-col>
                 <!-- The purchase details inside the poll: one message, not two. -->
                 <v-col cols="12" md="6">
-                  <v-switch
+                  <v-checkbox
                     v-model="draft.whatsapp_poll_combined"
                     color="primary"
                     density="compact"
@@ -299,17 +298,16 @@
               {{ t('Filled in per sale:') }} <code v-for="p in placeholders" :key="p" class="me-1">{{ placeholder(p) }}</code>.
               {{ t('A line whose placeholder has nothing to fill is left out. *bold* works as in WhatsApp.') }}
             </p>
-            <v-switch
+            <v-checkbox
               v-model="draft.whatsapp_delete_for_me"
               class="mb-1"
               color="primary"
               density="compact"
               :disabled="!canEdit"
               hide-details
-              inset
               :label="t('Delete sent messages from the number\'s own chat (the client keeps them; votes still reach kashi)')"
             />
-            <v-switch
+            <v-checkbox
               v-if="pollMode"
               v-model="draft.whatsapp_delete_poll_for_me"
               class="mb-1"
@@ -317,18 +315,16 @@
               density="compact"
               :disabled="!canEdit || !draft.whatsapp_delete_for_me"
               hide-details
-              inset
               :label="t('Also delete the rating poll (turn off if votes stop arriving)')"
             />
             <!-- New clients: the channel; returning ones: their receipt. -->
-            <v-switch
+            <v-checkbox
               v-model="draft.whatsapp_channel_first"
               class="mb-1"
               color="primary"
               density="compact"
               :disabled="!canEdit"
               hide-details
-              inset
               :label="t('Channel link for a client\'s first message, receipt details after that')"
             />
             <div v-if="draft.whatsapp_channel_first" class="d-flex align-center ga-2 mb-2">
@@ -339,7 +335,7 @@
               </v-btn-toggle>
             </div>
             <!-- The till sends a new client's first message once it has their number. -->
-            <v-switch
+            <v-checkbox
               v-if="draft.whatsapp_channel_first"
               v-model="draft.whatsapp_welcome_early"
               class="mb-1"
@@ -347,7 +343,6 @@
               density="compact"
               :disabled="!canEdit"
               hide-details
-              inset
               :label="t('Send a new client\'s first message when the till gets their number, not after checkout')"
             />
             <!-- Details to include; off ones are left out (saved with Save). -->
@@ -374,14 +369,13 @@
                  that isn't made of these parts is edited as one. -->
             <template v-if="!showAsText">
               <div v-for="part in visibleParts" :key="part.key" class="d-flex align-center ga-2 mb-2">
-                <v-switch
+                <v-checkbox
                   v-if="SWITCHED_FIELDS.has(part.field)"
                   class="flex-grow-0"
                   color="primary"
                   density="compact"
                   :disabled="!canEdit"
                   hide-details
-                  inset
                   :model-value="fieldOn(part.field)"
                   :title="fieldOn(part.field) ? t('In the message') : t('Left out')"
                   @update:model-value="togglePart(part)"
@@ -473,7 +467,7 @@
                 <tr v-for="r in audienceRows" :key="r.label">
                   <td>{{ r.label }}</td>
                   <td v-for="k in r.keys" :key="k" class="text-center">
-                    <v-switch
+                    <v-checkbox
                       v-model="draft[k]"
                       class="d-inline-flex"
                       color="primary"
@@ -700,7 +694,6 @@
             <PreparingState
               v-else
               class="my-12"
-              kind="chat"
               min-height="160px"
               :title="t('Getting the QR code')"
             />

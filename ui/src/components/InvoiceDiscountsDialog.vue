@@ -132,7 +132,7 @@
             variant="outlined"
           />
         </div>
-        <v-switch
+        <v-checkbox
           v-model="form.all_branches"
           color="primary"
           density="compact"
@@ -177,7 +177,7 @@
             variant="outlined"
           />
         </div>
-        <v-switch
+        <v-checkbox
           v-if="form.kind === 'amount'"
           v-model="form.repeats"
           color="primary"
@@ -187,7 +187,7 @@
           :label="t('Again for every minimum reached')"
           persistent-hint
         />
-        <v-switch
+        <v-checkbox
           v-model="form.replaces_item_discounts"
           color="primary"
           data-test="replaces-item-discounts"
@@ -196,7 +196,7 @@
           :label="t('Not with item discounts')"
           persistent-hint
         />
-        <v-switch
+        <v-checkbox
           v-model="form.cashier_picks"
           color="primary"
           data-test="cashier-picks"
@@ -205,7 +205,7 @@
           :label="t('The cashier picks it for a sale')"
           persistent-hint
         />
-        <v-switch
+        <v-checkbox
           v-model="form.is_active"
           color="primary"
           density="compact"

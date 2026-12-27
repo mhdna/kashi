@@ -1,15 +1,11 @@
 <template>
   <div
     v-if="syncingBranchIds.length > 0"
-    class="sync-pill"
-    :class="{ 'sync-pill--icon': mobile }"
+    class="topbar-text"
     :title="`${t('Syncing')} ${syncingBranchNames}`"
     role="status"
   >
-    <v-progress-circular color="info" indeterminate size="16" width="2" />
-    <span v-if="!mobile" class="sync-pill__text">
-      {{ t('Syncing') }} <strong>{{ syncingBranchNames }}</strong>
-    </span>
+    {{ t('Syncing') }}<template v-if="!mobile"> {{ syncingBranchNames }}</template>...
   </div>
 </template>
 
@@ -53,29 +49,3 @@
     unsubscribe?.()
   })
 </script>
-
-<style scoped>
-  /* A soft pill with a ring spinner, like the till's sync light in kashi-pos. */
-  .sync-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 32px;
-    padding: 0 14px 0 10px;
-    background: rgba(var(--v-theme-info), 0.14);
-    border: 1px solid rgba(var(--v-theme-info), 0.28);
-    font-size: 0.8125rem;
-    white-space: nowrap;
-  }
-
-  .sync-pill--icon {
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .sync-pill__text strong {
-    font-weight: 600;
-  }
-</style>

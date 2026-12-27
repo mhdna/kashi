@@ -97,7 +97,7 @@
                   <v-chip v-if="item.is_default" color="primary" size="small">{{ t('Default') }}</v-chip>
                 </template>
                 <template #item.is_active="{ item }">
-                  <v-switch
+                  <v-checkbox
                     color="primary"
                     density="compact"
                     :disabled="!canEdit || item.is_default"
@@ -136,7 +136,7 @@
                   <v-chip v-if="item.reserved" size="small" variant="tonal">{{ t('System') }}</v-chip>
                 </template>
                 <template #item.is_active="{ item }">
-                  <v-switch
+                  <v-checkbox
                     color="primary"
                     density="compact"
                     :disabled="!canEdit || item.reserved"

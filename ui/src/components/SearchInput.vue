@@ -13,7 +13,6 @@
     :no-data-text="t('No routes found')"
     prepend-inner-icon="mdi-magnify"
     single-line
-    transition="slide-y-transition"
     variant="outlined"
     @update:model-value="goToRoute"
   >

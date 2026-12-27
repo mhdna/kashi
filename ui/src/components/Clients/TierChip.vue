@@ -1,13 +1,13 @@
 <!--
   The one loyalty-tier chip used everywhere (tier ladders, client rows,
-  detail panes). No background, no outline -- just a color dot for the tier
+  detail panes). No background, no outline -- just a color square for the tier
   plus the label. Pass a resolved `tier` object, or a `spent` amount in
   cents and it resolves the tier itself.
 -->
 <template>
   <v-chip v-if="resolved" class="tier-chip" :size="size" variant="text">
     <span class="tier-chip__dot" :style="{ backgroundColor: resolved.color }" />
-    {{ resolved.label }}<template v-if="showThreshold"> · ${{ resolved.minAmount.toLocaleString() }}+</template>
+    {{ resolved.label }}<template v-if="showThreshold">, ${{ resolved.minAmount.toLocaleString() }}+</template>
   </v-chip>
 </template>
 
@@ -22,7 +22,7 @@
     spent: { type: Number, default: null },
     // 'x-small' | 'small' | 'default' | 'large' ...
     size: { type: String, default: 'small' },
-    // Append the tier's minimum ("Gold · $800+") -- for tier-ladder displays.
+    // Append the tier's minimum ("Gold, $800+") -- for tier-ladder displays.
     showThreshold: { type: Boolean, default: false },
   })
 
@@ -44,7 +44,6 @@
   width: 12px;
   height: 12px;
   margin-right: 8px;
-  border-radius: 50%;
   vertical-align: middle;
 }
 </style>

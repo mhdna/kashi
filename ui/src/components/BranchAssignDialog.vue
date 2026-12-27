@@ -12,7 +12,7 @@
         </p>
 
         <div v-if="loading" class="py-4 text-center">
-          <PreparingState kind="data" :size="34" :title="t('Loading')" />
+          <PreparingState small :title="t('Loading')" />
         </div>
 
         <template v-else>

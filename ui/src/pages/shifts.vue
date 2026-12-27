@@ -251,7 +251,6 @@
         <div class="image-stage d-flex align-center justify-center pa-2">
           <PreparingState
             v-if="receiptLoading"
-            kind="receipt"
             min-height="160px"
             :title="t('Loading the receipt')"
           />

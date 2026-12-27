@@ -70,7 +70,7 @@
             persistent-hint
             variant="outlined"
           />
-          <v-switch
+          <v-checkbox
             v-model="isActive.value.value"
             color="primary"
             density="compact"

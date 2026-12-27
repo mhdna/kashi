@@ -40,11 +40,11 @@ describe('SyncCard', () => {
     await flushPromises()
     const lines = wrapper.findAll('[data-test="activity-line"]')
     expect(lines.length).toBe(1)
-    expect(lines[0].find('strong').text()).toBe('Test Branch')
+    expect(lines[0].find('strong').text()).toBe('Test Branch:')
     expect(lines[0].text()).toContain('shift 2.00')
-    expect(lines[0].find('.v-progress-circular').exists()).toBe(true)
-    expect(wrapper.find('[data-test="activity-more"]').text()).toBe('+2')
-    expect(wrapper.find('.activity-pill--success').exists()).toBe(true)
+    expect(lines[0].find('.v-progress-circular, .v-icon').exists()).toBe(false)
+    expect(wrapper.find('[data-test="activity-more"]').text()).toBe('(+2)')
+    expect(wrapper.find('.activity-line__text.text-success').exists()).toBe(true)
   })
 
   it('one message: no +N, tinted by its colour', async () => {
@@ -53,7 +53,7 @@ describe('SyncCard', () => {
     await flushPromises()
     expect(wrapper.findAll('[data-test="activity-line"]').length).toBe(1)
     expect(wrapper.find('[data-test="activity-more"]').exists()).toBe(false)
-    expect(wrapper.find('.activity-pill--error').exists()).toBe(true)
+    expect(wrapper.find('.activity-line__text.text-error').exists()).toBe(true)
   })
 
   it('the reported case: a growing conflict count updates in place, one line, no overlap', async () => {
@@ -80,19 +80,14 @@ describe('SyncCard', () => {
       await flushPromises()
       expect(ticker().findAll('[data-test="activity-line"]')).toHaveLength(1)
       expect(ticker().find('[data-test="sync-status"]').exists()).toBe(false)
-      expect(ticker().text()).not.toContain('now')
+      expect(ticker().text()).not.toContain('Synced')
       vi.advanceTimersByTime(30_000)
       await flushPromises()
       expect(ticker().find('[data-test="activity-line"]').exists()).toBe(false)
-      expect(ticker().text()).toBe('now')
+      expect(ticker().text()).toBe('Synced now')
     } finally {
       vi.useRealTimers()
     }
-  })
-
-  it('takes the bar\'s light text, not the card\'s dark one', () => {
-    const source = readFileSync('src/components/SyncCard.vue', 'utf8')
-    expect(source).toMatch(/\.activity-pill \{ color: inherit; \}/)
   })
 
   it('no activity: the plain synced status, no spinner', async () => {

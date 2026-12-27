@@ -146,12 +146,11 @@
             <p class="text-body-2 text-medium-emphasis mb-2">
               {{ t("The pages a phone opens from a QR code (receipts, transfers, unknown items) are always light. Turn this on to let them follow the phone's dark mode.") }}
             </p>
-            <v-switch
+            <v-checkbox
               v-model="draft.uploadPagesFollowSystem"
               color="primary"
               density="compact"
               hide-details
-              inset
               :label="t('Follow the phone\'s dark mode')"
             />
 
@@ -159,12 +158,11 @@
             <p class="text-body-2 text-medium-emphasis mb-2">
               {{ t("Delete old pictures automatically, once a day: a picture 30 days after all its items were matched to a product, and the pictures of a checkout that never became a sale 2 days after its link expired. A picture still waiting to be matched is never deleted. Off by default; you can always delete pictures by hand under Attachments.") }}
             </p>
-            <v-switch
+            <v-checkbox
               v-model="draft.unknownImagesAutoDelete"
               color="primary"
               density="compact"
               hide-details
-              inset
               :label="t('Delete old unknown item pictures automatically')"
             />
 
@@ -234,12 +232,11 @@
                 {{ t("Shows an Auto-fill button on the New Product dialog that fills attributes and price from the product's code and name.") }}
               </p>
 
-              <v-switch
+              <v-checkbox
                 v-model="draft.productAutofillEnabled"
                 color="primary"
                 density="compact"
                 hide-details
-                inset
                 label="Enable smart auto-fill"
               />
               <v-btn
@@ -343,7 +340,7 @@
                 <router-link to="/whatsapp">{{ t('WhatsApp page') }}</router-link>.
               </p>
 
-              <v-switch
+              <v-checkbox
                 v-model="whatsappDraft.enabled"
                 class="mb-2"
                 color="primary"
@@ -571,21 +568,21 @@
                 <v-btn prepend-icon="mdi-file-delimited-outline" text="CSV" value="csv" />
                 <v-btn prepend-icon="mdi-microsoft-excel" text="Excel" value="xlsx" />
               </v-btn-toggle>
-              <v-switch
+              <v-checkbox
                 v-model="emailDraft.groupByRegister"
                 color="primary"
                 density="compact"
                 hide-details
                 :label="t('Group invoices by register (Main · CT1 first, then CT2, …)')"
               />
-              <v-switch
+              <v-checkbox
                 v-model="emailDraft.oldestFirst"
                 color="primary"
                 density="compact"
                 hide-details
                 :label="t('Oldest invoice first')"
               />
-              <v-switch
+              <v-checkbox
                 v-model="emailDraft.splitByRegister"
                 color="primary"
                 density="compact"
@@ -744,7 +741,7 @@
             :items="roles"
             :label="t('Role')"
           />
-          <v-switch
+          <v-checkbox
             v-model="form.activated"
             color="primary"
             hide-details
@@ -795,7 +792,7 @@
             :items="roles"
             :label="t('Role')"
           />
-          <v-switch
+          <v-checkbox
             v-model="editForm.activated"
             color="primary"
             hide-details
@@ -1472,7 +1469,6 @@
 .swatch {
   width: 26px;
   height: 26px;
-  border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
   outline-offset: 2px;

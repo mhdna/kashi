@@ -167,7 +167,7 @@
         <v-card-title>{{ t('Attendance requests') }}</v-card-title>
         <v-card-text>
           <div v-if="requestsLoading" class="d-flex justify-center pa-4">
-            <PreparingState kind="people" min-height="160px" :title="t('Loading requests')" />
+            <PreparingState min-height="160px" :title="t('Loading requests')" />
           </div>
           <v-alert v-else-if="pendingRequests.length === 0" type="info" variant="tonal">
             {{ t('No pending attendance requests.') }}

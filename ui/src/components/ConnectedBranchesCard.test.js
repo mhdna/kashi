@@ -26,11 +26,14 @@ globalThis.ResizeObserver ??= class { observe () {} unobserve () {} disconnect (
 
 describe('ConnectedBranchesCard', () => {
   it('shows a watch eye only for the online tills of a connected branch', async () => {
+    window.innerWidth = 1400
     setActivePinia(createPinia())
     const { default: Card } = await import('./ConnectedBranchesCard.vue')
     const wrapper = mount(Card, { attachTo: document.body, global: { plugins: [vuetify()] } })
-    await vi.waitFor(() => expect(wrapper.find('.v-card').exists()).toBe(true))
-    await wrapper.find('.v-card').trigger('click')
+    await vi.waitFor(() => expect(wrapper.find('[data-test="connected"]').exists()).toBe(true))
+    await wrapper.find('[data-test="connected"]').trigger('click')
+    expect(wrapper.find('[data-test="connected"]').text()).toBe('1 online')
+    expect(wrapper.find('.v-icon').exists()).toBe(false)
     await vi.waitFor(() => expect(document.body.querySelectorAll('[data-test="eye"]').length).toBe(1))
     const eye = document.body.querySelector('[data-test="eye"]')
     expect(eye.dataset.id).toBe('10')

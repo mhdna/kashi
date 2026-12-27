@@ -22,20 +22,9 @@
     </div>
 
     <!-- A rotate or replace in flight: a percentage while a replacement
-         uploads, then a spinner while the server converts it. -->
+         uploads, then words while the server converts it. -->
     <div v-if="busy" class="zoom-busy" @dblclick.stop @pointerdown.stop>
-      <v-progress-circular
-        color="primary"
-        :indeterminate="progress == null || progress >= 1"
-        :model-value="(progress ?? 0) * 100"
-        size="56"
-        width="5"
-      >
-        <span v-if="progress != null && progress < 1" class="text-caption">{{ Math.round(progress * 100) }}%</span>
-      </v-progress-circular>
-      <div class="text-caption mt-2">
-        {{ progress == null ? 'Saving…' : progress < 1 ? 'Uploading…' : 'Converting…' }}
-      </div>
+      {{ progress == null ? 'Saving...' : progress < 1 ? `Uploading ${Math.round(progress * 100)}%` : 'Converting...' }}
     </div>
 
     <!-- An unsaved turn: Undo and Save get their own bar at the top. In the

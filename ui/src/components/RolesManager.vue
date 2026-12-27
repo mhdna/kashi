@@ -119,12 +119,11 @@
                   <div class="text-body-1 font-weight-medium">{{ s.label }}</div>
                   <div class="text-caption text-medium-emphasis">{{ s.description }}</div>
                 </div>
-                <v-switch
+                <v-checkbox
                   v-model="form.sections[s.key]"
                   color="primary"
                   density="compact"
                   hide-details
-                  inset
                   :label="form.sections[s.key] ? t('On') : t('Off')"
                 />
               </div>

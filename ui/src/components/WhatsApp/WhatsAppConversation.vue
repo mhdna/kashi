@@ -18,7 +18,6 @@
         <div class="wc__chat pa-3">
           <PreparingState
             v-if="loading"
-            kind="chat"
             min-height="200px"
             :title="t('Loading the conversation')"
           />

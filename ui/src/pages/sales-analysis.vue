@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="d-flex align-center flex-wrap ga-3 pa-4 pb-2">
       <div class="text-h6 font-weight-medium">{{ t('Sales Analysis') }}</div>
-      <PreparingState v-if="loading" kind="chart" :size="25" :title="t('Loading')" />
+      <PreparingState v-if="loading" small :title="t('Loading')" />
       <v-spacer />
       <v-select
         v-model="selectedYear"
@@ -38,15 +38,11 @@
             >
               <div class="d-flex align-center justify-space-between">
                 <div class="text-h5 font-weight-medium">{{ kpi.value }}</div>
-                <v-progress-circular
+                <span
                   v-if="kpi.progress != null"
-                  :color="kpi.progress >= 100 ? 'primary' : 'error'"
-                  :model-value="Math.min(kpi.progress, 100)"
-                  :size="44"
-                  :width="4"
-                >
-                  <span class="text-caption">{{ kpi.progress }}%</span>
-                </v-progress-circular>
+                  class="text-body-2 font-weight-bold"
+                  :class="kpi.progress >= 100 ? 'text-primary' : 'text-error'"
+                >{{ kpi.progress }}%</span>
                 <v-chip
                   v-else-if="kpi.delta != null"
                   :color="kpi.delta >= 0 ? 'primary' : 'error'"

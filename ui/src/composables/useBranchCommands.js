@@ -26,13 +26,13 @@ export const COMMAND_TYPE_LABELS = {
 }
 
 // Shared across the nav drawer and the Commands page, so both show the same
-// queue and a cancel/retry on the page turns the nav dot at once.
+// queue and a cancel/retry on the page turns the nav mark at once.
 const summary = ref([])
 const summaryLoaded = ref(false)
 
 // Green when every command has been run, yellow while any is still queued
-// for a till. 'loading' (a grey placeholder dot in the nav) until the first
-// summary arrives, rather than a green one it hasn't checked.
+// for a till. 'loading' (nothing in the nav) until the first
+// summary arrives.
 const commandsStatus = computed(() => {
   if (!summaryLoaded.value) {return 'loading'}
   return summary.value.some(b => b.pending > 0) ? 'warning' : 'healthy'

@@ -12,8 +12,7 @@
     <PreparingState
       v-if="props.loading && props.value == null"
       class="mt-3"
-      kind="chart"
-      :size="31"
+      small
       :title="t('Loading')"
     />
     <template v-else>

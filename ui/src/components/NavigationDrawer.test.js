@@ -121,12 +121,32 @@ describe('NavigationDrawer', () => {
     expect(pageLinks()).toEqual(['/loans', '/on-account', '/currencies'])
   })
 
-  it('a section whose page wants a look shows a dot on its icon', async () => {
+  it('a section whose page wants a look shows a red ! on its icon', async () => {
     commands.value = 'warning'
     security.value = 2
     await open('/')
-    expect(find('rail-dot-branches').exists()).toBe(true)
+    expect(find('rail-dot-branches').text()).toBe('!')
     expect(find('rail-dot-system').exists()).toBe(true)
     expect(find('rail-dot-design').exists()).toBe(false)
+  })
+
+  it('a page says it wants a look in words, and says nothing when it is fine', async () => {
+    commands.value = 'warning'
+    security.value = 2
+    await open('/')
+    await find('rail-branches').trigger('click')
+    const mark = find('nav-status-/branch-commands')
+    expect(mark.text()).toBe('(!)')
+    expect(mark.classes()).toContain('text-warning')
+    commands.value = 'critical'
+    await flushPromises()
+    expect(find('nav-status-/branch-commands').classes()).toContain('text-error')
+    for (const fine of ['healthy', 'loading']) {
+      commands.value = fine
+      await flushPromises()
+      expect(find('nav-status-/branch-commands').exists()).toBe(false)
+    }
+    await find('rail-system').trigger('click')
+    expect(find('nav-/security').text()).toContain('(2)')
   })
 })

@@ -32,7 +32,7 @@
 
       <v-card-text class="pa-4">
         <div v-if="loading" class="d-flex justify-center pa-4">
-          <PreparingState kind="data" min-height="160px" :title="t('Loading details')" />
+          <PreparingState min-height="160px" :title="t('Loading details')" />
         </div>
         <v-alert v-else-if="error" density="compact" type="warning" variant="tonal">{{ error }}</v-alert>
 

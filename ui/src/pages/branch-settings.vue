@@ -22,8 +22,8 @@
           :items="branchItems"
           :loading="listLoading"
         >
-          <template #prepend="{ item }">
-            <span class="bs-dot me-2" :class="onlineClass(item)" />
+          <template #append="{ item }">
+            <span v-if="isOnline(item)" class="text-success text-caption">{{ t('online') }}</span>
           </template>
         </PageSidebar>
 
@@ -86,7 +86,6 @@
 
             <PreparingState
               v-if="settingsLoading"
-              kind="settings"
               min-height="240px"
               :title="t('Loading the branch\'s settings')"
             />
@@ -176,7 +175,7 @@
                           persistent-hint
                           variant="outlined"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.split_primary_first"
                           color="primary"
                           density="compact"
@@ -239,21 +238,21 @@
                         />
                       </div>
                       <div class="bs-switch-grid mt-3">
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.overchange_confirmation"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Confirm change larger than what\'s owed')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.hide_payment_method_currency"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Hide currency on payment method buttons')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.auto_append_lbp_zeros"
                           color="primary"
                           density="compact"
@@ -269,14 +268,14 @@
                     <section class="bs-section">
                       <div class="bs-section-title">{{ t('Product search') }}</div>
                       <div class="bs-switch-grid">
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.search_button_enabled"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Product search button on sale screen')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.product_search_code_only"
                           color="primary"
                           density="compact"
@@ -303,14 +302,14 @@
                     <section class="bs-section">
                       <div class="bs-section-title">{{ t('Scanning') }}</div>
                       <div class="bs-switch-grid">
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.scan_by_code_enabled"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Accept a product code in the scan field')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.variant_pick_required"
                           color="primary"
                           density="compact"
@@ -332,35 +331,35 @@
                     <section class="bs-section">
                       <div class="bs-section-title">{{ t('Pricing & discounts') }}</div>
                       <div class="bs-switch-grid">
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.custom_item_discounts_enabled"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Custom per-line discounts')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.custom_item_prices_enabled"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Custom item prices')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.per_unit_item_prices_enabled"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Per-unit item pricing')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.price_change_manual_override_mode"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Price-change manual override mode')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.price_edit_restricted"
                           color="primary"
                           density="compact"
@@ -379,14 +378,14 @@
                           rows="3"
                           variant="outlined"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.discount_toggle"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Salespersons can turn a line\'s discount (30%) off and on (not change it)')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-if="settingsForm.discount_toggle"
                           v-model="settingsForm.discount_toggle_default_off"
                           color="primary"
@@ -394,21 +393,21 @@
                           hide-details
                           :label="t('Discounts start off on each new line')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.remember_item_discounts"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Remember discounts typed on an item')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.deal_toggle"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Salespersons can turn a line\'s deal (B2G1) off and on')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.deals_stack"
                           color="primary"
                           data-test="deals-stack"
@@ -422,21 +421,21 @@
                     <section class="bs-section">
                       <div class="bs-section-title">{{ t('Invoice rules') }}</div>
                       <div class="bs-switch-grid">
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.client_required"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Require a client on every invoice')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.salesperson_per_invoice_required"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Require a salesperson on every invoice')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.invoice_ratings_enabled"
                           color="primary"
                           density="compact"
@@ -479,14 +478,14 @@
                     <section class="bs-section">
                       <div class="bs-section-title">{{ t('Counters & charts') }}</div>
                       <div class="bs-switch-grid">
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.visitor_counter_enabled"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Visitor counter buttons')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.non_admin_month_nav_enabled"
                           color="primary"
                           density="compact"
@@ -520,28 +519,28 @@
                         />
                       </div>
                       <div class="bs-switch-grid mt-3">
-                        <v-switch
+                        <v-checkbox
                           v-model="displayForm.animations_enabled"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Animations')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.sounds_enabled"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Play sounds (scan, checkout, errors, keypad)')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.sync_verbose"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Sync light: show every step (verbose), not only what changed')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.invoice_keyboard_mode"
                           color="primary"
                           density="compact"
@@ -580,21 +579,21 @@
                         :step="10"
                       />
                       <div class="bs-switch-grid mt-3">
-                        <v-switch
+                        <v-checkbox
                           v-model="displayForm.quick_access_show_code"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Show code on quick access cards')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="displayForm.quick_access_show_name"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Show name on quick access cards')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="displayForm.quick_access_show_remove"
                           color="primary"
                           density="compact"
@@ -637,14 +636,14 @@
                     <section class="bs-section">
                       <div class="bs-section-title">{{ t('Opening cash') }}</div>
                       <div class="bs-switch-grid">
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.opening_float_enabled"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Shifts start with an opening float')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.count_opening_cash_on_close"
                           color="primary"
                           density="compact"
@@ -681,7 +680,7 @@
 
                     <section class="bs-section">
                       <div class="bs-section-title">{{ t('Closing shifts') }}</div>
-                      <v-switch
+                      <v-checkbox
                         v-model="settingsForm.auto_close_stale_shifts"
                         color="primary"
                         density="compact"
@@ -700,7 +699,7 @@
                       <div class="text-caption text-medium-emphasis mt-1">
                         {{ t('Hybrid uploads to the office when the branch is online and buffers on the till otherwise; Local always uploads to the till over shop Wi-Fi; Central always goes straight to the office; Off skips the photo.') }}
                       </div>
-                      <v-switch
+                      <v-checkbox
                         v-model="settingsForm.close_shift_requires_sync"
                         class="mt-3"
                         color="primary"
@@ -789,7 +788,7 @@
                         />
                       </div>
                       <div class="bs-switch-grid mt-3">
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.receipt_enabled"
                           color="primary"
                           density="compact"
@@ -797,7 +796,7 @@
                           :label="t('Print receipt after checkout')"
                         />
                         <!-- A till pref (display_prefs): the till has no switch for it. -->
-                        <v-switch
+                        <v-checkbox
                           v-model="displayForm.print_return_receipts"
                           color="primary"
                           data-test="print-return-receipts"
@@ -806,7 +805,7 @@
                           hide-details
                           :label="t('Print return and exchange receipts')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.receipt_cutoff"
                           color="primary"
                           density="compact"
@@ -819,14 +818,14 @@
                     <section class="bs-section">
                       <div class="bs-section-title">{{ t('End-of-shift receipt') }}</div>
                       <div class="bs-switch-grid">
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.shift_report_signatures"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Cashier and manager signature lines on end-of-shift receipt')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.shift_report_uppercase_header"
                           color="primary"
                           density="compact"
@@ -1001,21 +1000,21 @@
                         />
                       </div>
                       <div class="bs-switch-grid mt-3">
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.attendance_enabled"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Attendance enabled')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.attendance_cashier_history"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Cashiers can browse previous days')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.attendance_manager_approval_enabled"
                           color="primary"
                           density="compact"
@@ -1133,42 +1132,42 @@
                     <section class="bs-section">
                       <div class="bs-section-title">{{ t('Page access (non-admin users)') }}</div>
                       <div class="bs-switch-grid">
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.page_unlock_clients"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Clients')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.page_unlock_inventory"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Inventory')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.page_unlock_products"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Products')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.page_unlock_transfers"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Transfers')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.page_unlock_attendance"
                           color="primary"
                           density="compact"
                           hide-details
                           :label="t('Attendance')"
                         />
-                        <v-switch
+                        <v-checkbox
                           v-model="settingsForm.page_unlock_salespersons"
                           color="primary"
                           density="compact"
@@ -1287,7 +1286,7 @@
                       <tr v-for="m in branchPaymentMethods" :key="m.id">
                         <td>{{ m.name }}</td>
                         <td>
-                          <v-switch
+                          <v-checkbox
                             color="primary"
                             density="compact"
                             :disabled="!canEdit"
@@ -1406,7 +1405,7 @@
             persistent-hint
             variant="outlined"
           />
-          <v-switch
+          <v-checkbox
             v-model="userForm.is_active"
             color="primary"
             hide-details
@@ -1511,9 +1510,9 @@
     raw: b,
   })))
 
-  function onlineClass (branch) {
-    const t = branch.last_seen_at?.Valid ? new Date(branch.last_seen_at.Time).getTime() : 0
-    return Date.now() - t < 2 * 60 * 1000 ? 'is-online' : 'is-offline'
+  function isOnline (branch) {
+    const seen = branch.last_seen_at?.Valid ? new Date(branch.last_seen_at.Time).getTime() : 0
+    return Date.now() - seen < 2 * 60 * 1000
   }
 
   function lastSeenLabel (branch) {
@@ -2223,18 +2222,6 @@
   padding: 12px 0 4px;
   margin-top: 8px;
   background: rgb(var(--v-theme-surface));
-}
-.bs-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.bs-dot.is-online {
-  background: rgb(var(--v-theme-success));
-}
-.bs-dot.is-offline {
-  background: rgba(128, 128, 128, 0.5);
 }
 .bs-placeholder {
   font-size: 0.875rem;

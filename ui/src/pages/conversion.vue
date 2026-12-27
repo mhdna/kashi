@@ -32,7 +32,7 @@
       </v-select>
     </div>
 
-    <PreparingState v-if="loading" kind="chart" :title="t('Working out conversion')" />
+    <PreparingState v-if="loading" :title="t('Working out conversion')" />
 
     <v-alert v-else-if="rows.length === 0" class="cv-notice mx-4" type="info" variant="tonal">
       {{ t('No footfall or sales in this range.') }}

@@ -283,21 +283,21 @@
             </v-col>
           </v-row>
           <div class="d-flex ga-6">
-            <v-switch
+            <v-checkbox
               v-model="listForm.isActive"
               color="primary"
               density="compact"
               hide-details
               :label="t('Active')"
             />
-            <v-switch
+            <v-checkbox
               v-model="listForm.isDefault"
               color="primary"
               density="compact"
               hide-details
               :label="t('Default')"
             />
-            <v-switch
+            <v-checkbox
               v-model="listForm.isSpecial"
               color="amber-darken-2"
               density="compact"

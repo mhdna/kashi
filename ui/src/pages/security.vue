@@ -3,7 +3,7 @@
     <div class="d-flex align-center flex-wrap ga-2 mb-1">
       <v-icon icon="mdi-shield-lock-outline" />
       <div class="text-h6 font-weight-medium">{{ t('Security') }}</div>
-      <PreparingState v-if="loading" kind="data" :size="25" :title="t('Loading')" />
+      <PreparingState v-if="loading" small :title="t('Loading')" />
       <v-spacer />
       <v-btn prepend-icon="mdi-refresh" variant="text" @click="refreshAll">{{ t('Refresh') }}</v-btn>
     </div>
@@ -260,13 +260,12 @@
       <!-- Settings -->
       <v-card class="section" variant="flat">
         <div class="section__title mb-3">{{ t('Protection') }}</div>
-        <v-switch
+        <v-checkbox
           v-model="draft.country_filter_enabled"
           color="primary"
           density="compact"
           :disabled="!canEdit"
           hide-details
-          inset
           :label="t('Only allow these countries')"
         />
         <div class="text-caption text-medium-emphasis mb-2">
@@ -307,13 +306,12 @@
           </a>
         </div>
         <v-divider class="mb-3" />
-        <v-switch
+        <v-checkbox
           v-model="draft.auto_ban_enabled"
           color="primary"
           density="compact"
           :disabled="!canEdit"
           hide-details
-          inset
           :label="t('Ban an IP after repeated failed sign-ins')"
         />
         <div class="d-flex ga-3 mt-2 mb-3">

@@ -113,7 +113,7 @@
               <v-btn value="inactive">{{ t('Inactive') }}</v-btn>
             </v-btn-toggle>
 
-            <v-switch
+            <v-checkbox
               v-model="hasVariants"
               class="mb-2"
               color="primary"
@@ -122,7 +122,7 @@
               :label="t('Has variants')"
             />
 
-            <v-switch
+            <v-checkbox
               v-model="fromPhoto"
               class="mb-2"
               color="primary"

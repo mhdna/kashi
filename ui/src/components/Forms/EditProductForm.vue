@@ -8,7 +8,7 @@
     <v-divider />
 
     <v-card-text class="py-4">
-      <PreparingState v-if="loading" kind="box" min-height="220px" :title="t('Loading the product')" />
+      <PreparingState v-if="loading" min-height="220px" :title="t('Loading the product')" />
 
       <div v-else-if="loadError" class="text-center py-8 text-medium-emphasis">
         <div class="mb-2">{{ t('Failed to load product.') }}</div>
@@ -46,7 +46,7 @@
           variant="outlined"
         />
 
-        <v-switch
+        <v-checkbox
           v-model="form.is_active"
           color="primary"
           density="compact"

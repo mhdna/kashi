@@ -66,8 +66,9 @@
 }
 
 // ---- Square corners ---------------------------------------------------
-// Avatars, radios, switches and status dots stay round.
+// Only radio buttons stay round.
 .v-alert,
+.v-avatar,
 .v-badge__badge,
 .v-banner,
 .v-btn,
@@ -301,4 +302,50 @@
 mark {
   background: var(--sheet-yellow);
   color: inherit;
+}
+
+// ---- Nothing moves ----------------------------------------------------
+// The rule that stops every animation is in index.html.
+
+// A spinner is three dots, in a busy button too.
+.v-progress-circular--indeterminate {
+  color: inherit;
+
+  > svg {
+    display: none;
+  }
+
+  &::after {
+    content: '...';
+    font-weight: 700;
+  }
+}
+
+// A bar with no known end stands still, striped.
+.v-progress-linear__indeterminate {
+  inset: 0;
+  opacity: 1;
+  background: repeating-linear-gradient(-45deg, var(--sheet-navy) 0 6px, var(--sheet-pale) 6px 12px);
+
+  > * {
+    display: none;
+  }
+}
+
+// ---- Words on the navy bar --------------------------------------------
+.topbar-text {
+  padding: 4px 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+button.topbar-text {
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }

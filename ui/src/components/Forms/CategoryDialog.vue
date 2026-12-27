@@ -55,13 +55,13 @@
               v-for="color in EXPENSE_CATEGORY_COLORS"
               :key="color"
               :color="color"
-              :icon="pickedColor === color ? 'mdi-check' : 'mdi-circle'"
+              :icon="pickedColor === color ? 'mdi-check' : 'mdi-square'"
               size="x-small"
               @click="form.color = color"
             />
           </div>
 
-          <v-switch
+          <v-checkbox
             v-model="form.is_active"
             color="primary"
             density="compact"

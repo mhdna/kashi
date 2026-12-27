@@ -152,7 +152,7 @@
                   variant="outlined"
                 >
                   <template #prepend-inner>
-                    <v-icon :color="form.color" icon="mdi-circle" size="14" />
+                    <v-icon :color="form.color" icon="mdi-square" size="14" />
                   </template>
                 </v-select>
               </v-col>
@@ -263,7 +263,7 @@
                   <v-icon :color="ev.color" :icon="ev.icon" />
                 </template>
                 <template #append>
-                  <v-switch
+                  <v-checkbox
                     color="primary"
                     density="compact"
                     :disabled="!canEditSettings"

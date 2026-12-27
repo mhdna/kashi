@@ -8,7 +8,7 @@
         <span class="text-subtitle-1 font-weight-bold">{{ overallPct }}</span>
       </div>
 
-      <v-skeleton-loader v-if="!props.summary" type="text@3" />
+      <PreparingState v-if="!props.summary"  small />
 
       <div v-else-if="targets.length === 0" class="text-body-2 text-medium-emphasis">{{ t('No active targets') }}</div>
 
@@ -37,7 +37,7 @@
         <span class="text-subtitle-1 font-weight-bold">{{ props.summary ? fmt(props.summary.due_loans) : '—' }}</span>
       </div>
 
-      <v-skeleton-loader v-if="!props.summary" type="text@3" />
+      <PreparingState v-if="!props.summary"  small />
 
       <div v-else-if="loans.length === 0" class="text-body-2 text-medium-emphasis">{{ t('No outstanding loans') }}</div>
 

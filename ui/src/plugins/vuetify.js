@@ -63,7 +63,14 @@ export default createVuetify({
   // is what actually stops Chrome/Brave from re-filling fields.
   // itemsPerPage here is only the fallback: layouts/default.vue overrides it
   // with Settings > General > Rows per table once the settings load.
+  // Nothing moves (see index.html); these ones animate from JavaScript.
   defaults: {
+    global: { ripple: false },
+    VDialog: { transition: false },
+    VMenu: { transition: false },
+    VTooltip: { transition: false },
+    VSnackbar: { transition: false },
+    VWindow: { transition: false, reverseTransition: false },
     VDataTable: { disableSort: true, itemsPerPage: 15 },
     VDataTableServer: { disableSort: true, itemsPerPage: 15 },
     VDataTableVirtual: { disableSort: true },

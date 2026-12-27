@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PreparingState v-if="loading" kind="chart" :title="t('Adding up this product\'s sales')" />
+    <PreparingState v-if="loading" :title="t('Adding up this product\'s sales')" />
 
     <v-alert v-else-if="products.length === 0" class="prp-notice" type="info" variant="tonal">
       {{ emptyText || t('No product sales in this range.') }}
