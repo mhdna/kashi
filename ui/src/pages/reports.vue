@@ -479,7 +479,7 @@
   import { codesLabel, parseCodes } from '@/components/reports/productGroup'
   import ProductGroupReport from '@/components/reports/ProductGroupReport.vue'
   import ProductsReport from '@/components/reports/ProductsReport.vue'
-  import { ARABIC_FONT, installReportFonts } from '@/components/reports/reportFonts'
+  import { loadReportFonts } from '@/components/reports/reportFonts'
   import { t } from '@/i18n'
   import { setReportLang, t as rt } from '@/components/reports/reportI18n'
   import { buildPeople } from '@/components/reports/reportRows'
@@ -716,23 +716,21 @@
 
   // ---- language -----------------------------------------------------------
   // lang is the switch; sheetLang is what the sheet is drawn in, which
-  // follows only once the Arabic face is loaded -- charts draw on canvas
+  // follows only once its fonts are loaded -- charts draw on canvas
   // once and wouldn't pick it up later.
   const lang = ref('en')
   const sheetLang = ref('en')
   setReportLang('en')
-  const fontsReady = ref(true)
-  async function loadArabicFont () {
-    fontsReady.value = false
-    installReportFonts()
-    await Promise.all([400, 500, 700].map(w => document.fonts.load(`${w} 16px "${ARABIC_FONT}"`, 'ع').catch(() => {})))
-    fontsReady.value = true
-  }
+  const fontsReady = ref(false)
   watch(lang, async value => {
-    if (value === 'ar') {await loadArabicFont()}
+    fontsReady.value = false
+    await loadReportFonts(value)
+    // Switched again while loading: the later switch finishes the job.
+    if (lang.value !== value) {return}
     setReportLang(value)
     sheetLang.value = value
-  })
+    fontsReady.value = true
+  }, { immediate: true })
 
   // ---- report and parts -----------------------------------------------------
   const [linkedKey, linkedParts] = REPORTS.some(r => r.key === route.query.report)

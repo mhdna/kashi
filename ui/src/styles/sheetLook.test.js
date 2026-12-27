@@ -34,8 +34,10 @@ describe('spreadsheet look', () => {
     expect(look.match(/background: var\(--sheet-yellow\)/g).length).toBeGreaterThanOrEqual(4)
   })
 
-  it('writes Arabic in Noto Naskh, ahead of Arial which has its own', () => {
-    expect(look).toMatch(/--v-font-body: 'Noto Naskh Arabic', Arial/)
+  it('writes in DejaVu Sans, and Arabic in Noto Naskh, in the app, the sheets and the charts', () => {
+    for (const text of [look, read('styles/report-sheet.css'), read('components/reports/reportKit.js')]) {
+      expect(text).toMatch(/['"]Noto Naskh Arabic['"], ['"]DejaVu Sans['"], Arial/)
+    }
     expect(read('main.js')).toContain('@/styles/sheet-look.scss')
   })
 })

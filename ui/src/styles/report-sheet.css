@@ -18,8 +18,9 @@
   padding: 10mm;
   background: #fff;
   color: #000;
-  /* Naskh first: it only holds Arabic letters, and Arial has its own. */
-  font-family: 'Noto Naskh Arabic', Arial, Helvetica, sans-serif;
+  /* Naskh first: it only holds Arabic letters, and Arial
+     (the fallback) has its own. */
+  font-family: 'Noto Naskh Arabic', 'DejaVu Sans', Arial, Helvetica, sans-serif;
   font-size: 11px;
   line-height: 1.4;
 }
@@ -87,7 +88,7 @@
 
 /* Arabic sheets: Noto Naskh first, a little more line height for its
    taller letters. */
-.rpt-sheet[dir="rtl"] { font-family: 'Noto Naskh Arabic', Arial, Tahoma, sans-serif; line-height: 1.6; }
+.rpt-sheet[dir="rtl"] { font-family: 'Noto Naskh Arabic', 'DejaVu Sans', Arial, Tahoma, sans-serif; line-height: 1.6; }
 /* Figures (amounts, percentages, hours) are laid out left-to-right so a
    minus sign or unit stays where it belongs; they line up on the left, the
    end of an Arabic row. Names take the direction of their own script, so
