@@ -9,7 +9,41 @@
     :width="drawerWidth"
     @update:model-value="props.mobile && $emit('update:modelValue', $event)"
   >
-    <div class="nav-shell">
+    <!-- Navidrome's menu: one list, a section folds out in place. -->
+    <nav
+      v-if="look === 'navidrome'"
+      :aria-label="t('Sections')"
+      class="nav-tree"
+      :class="{ 'nav-tree--rail': props.rail }"
+      data-test="nav-tree"
+    >
+      <template v-for="section in sections" :key="section.key">
+        <button
+          :aria-expanded="!props.rail && section.key === openKey"
+          :aria-label="section.title"
+          class="nav-tree-section"
+          :class="{ 'nav-tree-section--open': section.key === openKey }"
+          :data-test="`rail-${section.key}`"
+          type="button"
+          @click="toggleSection(section.key)"
+        >
+          <v-icon :icon="!props.rail && section.key === openKey ? 'mdi-chevron-down' : section.icon" size="24" />
+          <span v-if="!props.rail" class="nav-tree-label">{{ section.title }}</span>
+          <span v-if="needsAttention(section)" class="nav-rail-mark" :data-test="`rail-dot-${section.key}`">!</span>
+        </button>
+        <v-list v-if="!props.rail && section.key === openKey" class="nav-tree-pages" data-test="nav-pages" density="compact" nav>
+          <NavLink
+            v-for="page in navPages(section)"
+            :key="page.to"
+            :alert-counts="alertCounts"
+            :item="page"
+            :security-count="openSecurityAlerts"
+            :status="statusFor(page.append)"
+          />
+        </v-list>
+      </template>
+    </nav>
+    <div v-else class="nav-shell">
       <!-- The rail: one icon per section, always there. -->
       <nav :aria-label="t('Sections')" class="nav-rail" data-test="nav-rail">
         <button
@@ -74,6 +108,7 @@
   import { navPages, railLabel, sectionForPath } from '@/data/navItems'
   import { useAuthStore } from '@/stores/auth'
   import { t } from '@/i18n'
+  import { currentLook } from '@/plugins/look'
 
   const props = defineProps({
     modelValue: { type: Boolean, required: true },
@@ -100,8 +135,14 @@
     if (props.rail) {emit('update:rail', false)}
   }
 
-  const RAIL_WIDTH = 84
-  const drawerWidth = computed(() => (props.rail ? RAIL_WIDTH : RAIL_WIDTH + 236))
+  // The Navidrome menu closes the open section on a second click.
+  function toggleSection (key) {
+    if (!props.rail && openKey.value === key) {openKey.value = ''} else {openSection(key)}
+  }
+
+  const look = currentLook()
+  const [RAIL_WIDTH, FULL_WIDTH] = look === 'navidrome' ? [55, 240] : [84, 320]
+  const drawerWidth = computed(() => (props.rail ? RAIL_WIDTH : FULL_WIDTH))
 
   // Real counts backing the Alerts nav badges, shown separately: red for
   // out-of-stock, orange for merely low (see pages/alerts.vue, api/low_stock.go).
@@ -269,22 +310,12 @@
   justify-content: center;
   gap: 3px;
   border: 0;
-  border-bottom: 1px solid var(--sheet-button-line);
-  background: var(--sheet-sheen-light);
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.5);
+  background: transparent;
   color: rgba(var(--v-theme-on-surface), 0.8);
   cursor: pointer;
 }
 .nav-rail-btn:hover {
   color: rgb(var(--v-theme-on-surface));
-  filter: brightness(1.04);
-}
-/* The open section: a navy key, pressed in. */
-.nav-rail-btn--open,
-.nav-rail-btn--open:hover {
-  color: #fff;
-  background: var(--sheet-navy);
-  box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.6);
 }
 .nav-rail-label {
   max-width: 100%;
@@ -305,25 +336,53 @@
   font-weight: 700;
   line-height: 1;
 }
-.nav-rail-btn--open .nav-rail-mark {
-  color: #ffd75e;
-}
 .nav-pages {
   flex: 1 1 auto;
   min-width: 0;
   overflow-y: auto;
 }
 .nav-pages-title {
-  padding: 7px 16px;
-  border-bottom: 1px solid #0d1830;
-  background: var(--sheet-sheen) var(--sheet-navy);
-  color: #fff;
   font-size: 0.8rem;
-  font-weight: 700;
-  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
 }
 .nav-heading {
   min-height: 28px;
   font-size: 0.75rem;
+}
+.nav-tree {
+  height: 100%;
+  padding: 8px 0;
+  overflow: hidden auto;
+}
+.nav-tree-section {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: 36px;
+  padding: 6px 16px;
+  border: 0;
+  background: none;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  font-size: 1rem;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nav-tree-section:hover {
+  background: rgba(var(--v-theme-on-surface), 0.06);
+}
+.nav-tree-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nav-tree .nav-rail-mark {
+  position: static;
+  margin-inline-start: auto;
+}
+.nav-tree--rail .nav-rail-mark {
+  position: absolute;
+  top: 2px;
+  right: 6px;
 }
 </style>

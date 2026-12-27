@@ -281,7 +281,7 @@
             longer count in sales, targets or salesperson stats. It runs the next time the branch
             is online.
           </v-alert>
-          <v-textarea v-model="remoteReturnReason" :label="t('Reason (optional)')" rows="2" />
+          <v-textarea variant="filled" v-model="remoteReturnReason" :label="t('Reason (optional)')" rows="2" />
           <RemoteReturnReceiptCheckbox v-model="remoteReturnPrint" />
         </template>
         <template v-else-if="remoteReturnPhase === 'items'">
@@ -318,6 +318,7 @@
                   </td>
                   <td class="text-end">
                     <v-text-field
+                      variant="filled"
                       v-model.number="row.quantity"
                       density="compact"
                       :disabled="!row.selected"
@@ -336,6 +337,7 @@
               <div class="text-body-2 mt-6 mb-2">{{ t('Give in exchange') }}</div>
               <div class="d-flex align-center ga-2">
                 <v-autocomplete
+                  variant="filled"
                   v-model="replacementPick"
                   density="compact"
                   hide-details
@@ -350,6 +352,7 @@
                   @update:search="onSkuSearch"
                 />
                 <v-text-field
+                  variant="filled"
                   v-model.number="replacementQuantity"
                   density="compact"
                   hide-details
@@ -381,7 +384,7 @@
             </template>
           </template>
 
-          <v-textarea v-model="remoteReturnReason" class="mt-4" :label="t('Reason (optional)')" rows="2" />
+          <v-textarea variant="filled" v-model="remoteReturnReason" class="mt-4" :label="t('Reason (optional)')" rows="2" />
           <RemoteReturnReceiptCheckbox v-model="remoteReturnPrint" />
         </template>
 
@@ -948,6 +951,7 @@
 }
 
 .details-table {
+  border-radius: var(--look-radius);
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 </style>

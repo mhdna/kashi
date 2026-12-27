@@ -15,7 +15,6 @@
           item-value="id"
           :items="targets"
           :label="t('Apply to')"
-          variant="outlined"
         />
         <v-btn
           v-if="canEdit"
@@ -116,7 +115,6 @@
               density="compact"
               :disabled="!canEdit"
               :label="t('Store name')"
-              variant="outlined"
               @update:model-value="shopTouched = true"
             />
             <v-text-field
@@ -126,7 +124,6 @@
               density="compact"
               :disabled="!canEdit"
               :label="t('Phone')"
-              variant="outlined"
               @update:model-value="shopTouched = true"
             />
             <v-text-field
@@ -135,7 +132,6 @@
               density="compact"
               :disabled="!canEdit"
               :label="t('Website')"
-              variant="outlined"
               @update:model-value="shopTouched = true"
             />
             <v-textarea
@@ -146,7 +142,6 @@
               :disabled="!canEdit"
               :label="t('Exchange policy')"
               rows="2"
-              variant="outlined"
               @update:model-value="shopTouched = true"
             />
             <div class="text-subtitle-2 mb-2">{{ t('Follow us') }}</div>
@@ -167,7 +162,6 @@
                 :disabled="!canEdit"
                 hide-details
                 placeholder="@handle"
-                variant="outlined"
                 @update:model-value="shopTouched = true"
               />
             </div>
@@ -518,6 +512,7 @@
   text-align: center;
 }
 .rd-panel {
+  border-radius: var(--look-radius);
   position: sticky;
   top: 0;
   max-height: calc(100vh - 180px);

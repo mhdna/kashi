@@ -21,6 +21,7 @@ import {
 } from 'echarts/components'
 import { registerTheme, use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
+import { currentLook } from './look'
 
 use([
   CanvasRenderer,
@@ -62,12 +63,12 @@ const darkAxis = {
 }
 
 registerTheme('kashi-light', {
-  animation: false,
+  animation: currentLook() !== 'retro',
   backgroundColor: 'transparent',
 })
 
 registerTheme('kashi-dark', {
-  animation: false,
+  animation: currentLook() !== 'retro',
   darkMode: true,
   backgroundColor: 'transparent',
   textStyle: { color: 'rgba(255, 255, 255, 0.85)' },

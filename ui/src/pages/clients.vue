@@ -5,18 +5,21 @@
       <v-card-text>
         <form @submit.prevent="submit">
           <v-text-field
+            variant="filled"
             v-model="name.value.value"
             density="compact"
             :error-messages="name.errorMessage.value"
             :label="t('Name')"
           />
           <v-text-field
+            variant="filled"
             v-model="phone.value.value"
             density="compact"
             :error-messages="phone.errorMessage.value"
             :label="t('Phone')"
           />
           <v-select
+            variant="filled"
             v-model="clientType"
             density="compact"
             :items="[{ title: 'Retail', value: 'retail' }, { title: 'Wholesale', value: 'wholesale' }]"
@@ -63,7 +66,6 @@
           :items="branches"
           :label="t('Branches (empty = all)')"
           multiple
-          variant="outlined"
         />
 
         <div class="mt-3">

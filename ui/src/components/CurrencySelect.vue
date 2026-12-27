@@ -1,5 +1,6 @@
 <template>
   <v-autocomplete
+    variant="filled"
     v-model="model"
     :auto-select-first="true"
     density="compact"

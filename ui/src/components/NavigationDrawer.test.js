@@ -32,6 +32,7 @@ vi.mock('@/stores/auth', () => ({ useAuthStore: () => ({ canView: () => true }) 
 let wrapper
 let router
 beforeEach(() => {
+  document.documentElement.dataset.look = 'retro'
   blocked.value = new Set()
   security.value = 0
   commands.value = 'healthy'
@@ -148,5 +149,43 @@ describe('NavigationDrawer', () => {
     }
     await find('rail-system').trigger('click')
     expect(find('nav-/security').text()).toContain('(2)')
+  })
+})
+
+describe('NavigationDrawer, the Navidrome look', () => {
+  beforeEach(() => { document.documentElement.dataset.look = 'navidrome' })
+
+  it('is one list: every section by name, the page\'s own folded out', async () => {
+    await open('/products')
+    expect(find('nav-rail').exists()).toBe(false)
+    for (const s of navSections) {expect(find(`rail-${s.key}`).text()).toContain(s.title)}
+    const section = navSections.find(s => navPages(s).some(p => p.to === '/products'))
+    expect(pageLinks()).toEqual(navPages(section).map(p => p.to))
+    expect(find(`rail-${section.key}`).attributes('aria-expanded')).toBe('true')
+  })
+
+  it('a click folds a section out, a second click folds it away', async () => {
+    await open('/')
+    for (const s of navSections.slice(1)) {
+      await find(`rail-${s.key}`).trigger('click')
+      expect(pageLinks()).toEqual(navPages(s).map(p => p.to))
+      await find(`rail-${s.key}`).trigger('click')
+      expect(pageLinks()).toEqual([])
+    }
+  })
+
+  it('collapsed, it is a strip of icons; a click opens the menu on that section', async () => {
+    await open('/', { rail: true })
+    expect(pageLinks()).toEqual([])
+    expect(wrapper.find('.nav-tree-label').exists()).toBe(false)
+    await find('rail-overview').trigger('click')
+    expect(wrapper.findComponent(NavigationDrawer).emitted('update:rail')).toEqual([[false]])
+    expect(find('rail-overview').attributes('aria-label')).toBe(navSections[0].title)
+  })
+
+  it('a section whose page wants a look shows a red !', async () => {
+    security.value = 2
+    await open('/')
+    expect(find('rail-dot-system').text()).toBe('!')
   })
 })

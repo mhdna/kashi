@@ -85,7 +85,6 @@
           v-model="form.name"
           density="compact"
           :label="t('Name (printed on the receipt)')"
-          variant="outlined"
         />
         <div class="d-flex flex-wrap ga-3">
           <v-text-field
@@ -96,7 +95,6 @@
             prefix="$"
             style="max-width: 220px"
             type="number"
-            variant="outlined"
           />
           <v-btn-toggle
             v-model="form.kind"
@@ -118,7 +116,6 @@
             style="max-width: 130px"
             suffix="%"
             type="number"
-            variant="outlined"
           />
           <v-text-field
             v-else
@@ -129,10 +126,9 @@
             prefix="$"
             style="max-width: 150px"
             type="number"
-            variant="outlined"
           />
         </div>
-        <v-checkbox
+        <app-switch
           v-model="form.all_branches"
           color="primary"
           density="compact"
@@ -151,7 +147,6 @@
           :items="branches"
           :label="t('Branches')"
           multiple
-          variant="outlined"
         />
         <div class="d-flex flex-wrap ga-3 mt-2">
           <v-text-field
@@ -163,7 +158,6 @@
             persistent-hint
             style="max-width: 200px"
             type="date"
-            variant="outlined"
           />
           <v-text-field
             v-model="form.validTo"
@@ -174,10 +168,9 @@
             persistent-hint
             style="max-width: 200px"
             type="date"
-            variant="outlined"
           />
         </div>
-        <v-checkbox
+        <app-switch
           v-if="form.kind === 'amount'"
           v-model="form.repeats"
           color="primary"
@@ -187,7 +180,7 @@
           :label="t('Again for every minimum reached')"
           persistent-hint
         />
-        <v-checkbox
+        <app-switch
           v-model="form.replaces_item_discounts"
           color="primary"
           data-test="replaces-item-discounts"
@@ -196,7 +189,7 @@
           :label="t('Not with item discounts')"
           persistent-hint
         />
-        <v-checkbox
+        <app-switch
           v-model="form.cashier_picks"
           color="primary"
           data-test="cashier-picks"
@@ -205,7 +198,7 @@
           :label="t('The cashier picks it for a sale')"
           persistent-hint
         />
-        <v-checkbox
+        <app-switch
           v-model="form.is_active"
           color="primary"
           density="compact"

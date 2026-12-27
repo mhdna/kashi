@@ -10,7 +10,6 @@
         hide-details
         :items="RANGE_OPTIONS"
         style="max-width: 170px"
-        variant="outlined"
       />
       <v-select
         v-model="selectedBranchIds"
@@ -22,7 +21,6 @@
         :label="t('Branches')"
         multiple
         style="min-width: 220px; max-width: 340px"
-        variant="outlined"
       >
         <template #prepend-item>
           <v-list-item :title="t('All branches')" @click="selectedBranchIds = []" />
@@ -380,6 +378,7 @@
 
 <style scoped>
 .chart-card {
+  border-radius: var(--look-radius);
   padding: 12px 14px 4px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   height: 100%;

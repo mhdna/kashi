@@ -13,7 +13,6 @@
           hide-details
           :label="t('Search name or role')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
           @update:model-value="debouncedReload"
         />
         <v-select
@@ -26,7 +25,6 @@
           item-value="id"
           :items="branches"
           :label="t('Branch')"
-          variant="outlined"
           @update:model-value="reload"
         />
         <template v-if="canEdit && editing">
@@ -186,6 +184,7 @@
         <v-card-title>{{ form.id ? t('Edit employee') : t('Add employee') }}</v-card-title>
         <v-card-text>
           <v-text-field
+            variant="filled"
             v-model="form.name"
             density="compact"
             :error-messages="formError.name"
@@ -193,10 +192,11 @@
           />
           <v-row dense>
             <v-col cols="6">
-              <v-text-field v-model="form.role" density="compact" :label="t('Role')" />
+              <v-text-field variant="filled" v-model="form.role" density="compact" :label="t('Role')" />
             </v-col>
             <v-col cols="6">
               <v-select
+                variant="filled"
                 v-model="form.branchId"
                 clearable
                 density="compact"
@@ -210,6 +210,7 @@
           <v-row dense>
             <v-col cols="6">
               <v-select
+                variant="filled"
                 v-model="form.status"
                 density="compact"
                 :items="['active', 'inactive']"
@@ -225,6 +226,7 @@
             </v-col>
           </v-row>
           <v-text-field
+            variant="filled"
             v-model="form.base"
             density="compact"
             :label="t('Base salary')"

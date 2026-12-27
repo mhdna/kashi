@@ -24,13 +24,12 @@
             min="1"
             persistent-hint
             type="number"
-            variant="outlined"
           />
           <p class="text-body-2 mt-4" data-test="until">
             <template v-if="untilDate">{{ t('Open until the end of') }} <strong>{{ formatOpeningDate(untilDate) }}</strong></template>
             <template v-else>{{ t('Enter between 1 and {max} days.', { max: MAX_OPENING_DAYS }) }}</template>
           </p>
-          <v-textarea v-model="reason" class="mt-2" :label="t('Reason (optional)')" rows="2" />
+          <v-textarea variant="filled" v-model="reason" class="mt-2" :label="t('Reason (optional)')" rows="2" />
         </template>
         <PreparingState
           v-else-if="phase === 'waiting'"

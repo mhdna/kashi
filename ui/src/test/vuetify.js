@@ -6,5 +6,5 @@ import * as directives from 'vuetify/directives'
 import { aliases, mdi } from '@/plugins/icons'
 
 export function vuetify () {
-  return createVuetify({ components, directives, icons: { defaultSet: 'mdi', aliases, sets: { mdi } } })
+  return createVuetify({ components, directives, aliases: { AppSwitch: components.VSwitch }, icons: { defaultSet: 'mdi', aliases, sets: { mdi } } })
 }

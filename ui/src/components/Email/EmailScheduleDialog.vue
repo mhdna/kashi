@@ -21,7 +21,6 @@
           :label="t('Name')"
           persistent-placeholder
           :placeholder="t('e.g. Centro end of day')"
-          variant="outlined"
         />
 
         <div class="text-subtitle-2 mb-2">{{ t('What') }}</div>
@@ -32,7 +31,6 @@
             hide-details
             :items="PERIODS"
             :label="t('Invoices from')"
-            variant="outlined"
           />
           <v-btn-toggle
             v-model="form.format"
@@ -56,7 +54,6 @@
           multiple
           persistent-placeholder
           :placeholder="t('All registers')"
-          variant="outlined"
         >
           <template #selection="{ item, index }">
             <span v-if="index === 0" class="text-truncate">{{ item.title }}</span>
@@ -65,7 +62,7 @@
             </span>
           </template>
         </v-select>
-        <v-checkbox
+        <app-switch
           v-model="form.splitByRegister"
           class="mt-n2 mb-2"
           color="primary"
@@ -95,7 +92,6 @@
             :label="t('At')"
             style="max-width: 130px"
             type="time"
-            variant="outlined"
           />
         </div>
         <v-chip-group
@@ -126,7 +122,6 @@
           :label="t('On day')"
           persistent-hint
           style="max-width: 200px"
-          variant="outlined"
         />
         <div class="text-caption text-medium-emphasis mb-4">{{ whenSummary }} {{ t('(Beirut time)') }}</div>
 
@@ -143,7 +138,6 @@
           :label="t('Send to')"
           multiple
           persistent-hint
-          variant="outlined"
         />
         <v-combobox
           v-model="form.bcc"
@@ -157,7 +151,6 @@
           :label="t('Bcc')"
           multiple
           persistent-hint
-          variant="outlined"
         />
         <v-textarea
           v-model="form.note"
@@ -167,16 +160,15 @@
           maxlength="2000"
           no-resize
           rows="2"
-          variant="outlined"
         />
-        <v-checkbox
+        <app-switch
           v-model="form.skipEmpty"
           color="primary"
           density="compact"
           hide-details
           :label="t('Don\'t send when there are no invoices')"
         />
-        <v-checkbox
+        <app-switch
           v-model="form.enabled"
           color="primary"
           density="compact"

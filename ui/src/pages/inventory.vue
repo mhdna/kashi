@@ -5,12 +5,14 @@
       <v-card-text>
         <form @submit.prevent="submit">
           <v-text-field
+            variant="filled"
             v-model="name.value.value"
             density="compact"
             :error-messages="name.errorMessage.value"
             :label="t('Name')"
           />
           <v-select
+            variant="filled"
             v-model="type.value.value"
             density="compact"
             :disabled="!!editingId"
@@ -19,6 +21,7 @@
             :label="t('Type')"
           />
           <v-text-field
+            variant="filled"
             v-model="code.value.value"
             density="compact"
             :disabled="!!editingId"
@@ -28,6 +31,7 @@
           <v-row>
             <v-col cols="6">
               <v-text-field
+                variant="filled"
                 v-model.number="latitude.value.value"
                 clearable
                 density="compact"
@@ -38,6 +42,7 @@
             </v-col>
             <v-col cols="6">
               <v-text-field
+                variant="filled"
                 v-model.number="longitude.value.value"
                 clearable
                 density="compact"
@@ -132,6 +137,7 @@
       <v-card-title>{{ t('Stock: {name}', { name: stockTarget?.name }) }}</v-card-title>
       <v-card-text>
         <v-text-field
+          variant="filled"
           v-model="stockSearch"
           class="mb-2"
           clearable
@@ -164,6 +170,7 @@
               <td class="text-end">{{ row.avg_cost }}</td>
               <td v-if="canEdit" class="text-end">
                 <v-text-field
+                  variant="filled"
                   v-model.number="adjustInputs[row.variant_id]"
                   density="compact"
                   hide-details

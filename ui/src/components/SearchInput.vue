@@ -13,7 +13,6 @@
     :no-data-text="t('No routes found')"
     prepend-inner-icon="mdi-magnify"
     single-line
-    variant="outlined"
     @update:model-value="goToRoute"
   >
     <template #label>

@@ -15,7 +15,6 @@
       :items="styles"
       :label="t('Design of all banners')"
       :model-value="globalStyle"
-      variant="outlined"
       @update:model-value="v => update(setGlobalBannerStyle(design, v))"
     />
     <div class="text-body-2 text-medium-emphasis mt-2 mb-3" data-test="banners-one">
@@ -38,7 +37,6 @@
           :label="t('Words')"
           :maxlength="40"
           :model-value="of(k)?.title ?? ''"
-          variant="outlined"
           @update:model-value="v => set(k, { title: v })"
         />
         <v-text-field
@@ -48,7 +46,6 @@
           :label="t('Under them')"
           :maxlength="80"
           :model-value="of(k)?.subtitle ?? ''"
-          variant="outlined"
           @update:model-value="v => set(k, { subtitle: v })"
         />
         <v-select
@@ -60,7 +57,6 @@
           :items="styleChoices"
           :label="t('Design')"
           :model-value="of(k)?.own_style ? of(k).style : ''"
-          variant="outlined"
           @update:model-value="v => set(k, { style: v })"
         />
       </div>
@@ -142,6 +138,7 @@
 
 <style scoped>
 .rbn-item {
+  border-radius: var(--look-radius);
   margin-bottom: 12px;
   padding: 10px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
@@ -166,6 +163,7 @@
   gap: 10px;
 }
 .rbn-preset {
+  border-radius: var(--look-radius);
   padding: 6px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   background: #fff;

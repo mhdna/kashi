@@ -19,7 +19,6 @@
           :persistent-hint="!!dialogState.hint"
           :prefix="dialogState.prefix"
           :type="dialogState.type"
-          variant="outlined"
           @focus="(e: FocusEvent) => (e.target as HTMLInputElement).select()"
           @keydown.enter="ok"
         />

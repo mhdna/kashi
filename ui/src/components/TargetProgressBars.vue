@@ -64,6 +64,7 @@
 }
 
 .target-track {
+  border-radius: var(--look-radius);
   height: 10px;
   background: rgba(var(--v-theme-on-surface), 0.08);
   overflow: hidden;
@@ -71,6 +72,7 @@
 }
 
 .target-fill {
+  border-radius: var(--look-radius);
   height: 100%;
   background: rgb(var(--v-theme-primary));
   transition: width 0.2s ease;

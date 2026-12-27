@@ -80,7 +80,6 @@
         :label="t('Add a product')"
         :loading="variantSearchLoading"
         no-filter
-        variant="outlined"
         @update:model-value="addSelected"
         @update:search="onVariantSearch"
       />
@@ -296,6 +295,7 @@
   cursor: grab;
 }
 .qa-card {
+  border-radius: var(--look-radius);
   width: 120px;
   padding: 4px 8px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

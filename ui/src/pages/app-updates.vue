@@ -122,7 +122,6 @@
             hide-details
             :items="KEEP_OPTIONS"
             :label="t('Keep old builds')"
-            variant="outlined"
             @update:model-value="saveKeep"
           />
         </div>
@@ -227,7 +226,6 @@
             item-value="id"
             :items="targetOptions"
             :label="t('Version')"
-            variant="outlined"
           />
           <v-checkbox
             v-model="forceInstall"
@@ -319,7 +317,6 @@
             :hint="t('Cashiers see this after the update installs.')"
             persistent-hint
             rows="4"
-            variant="outlined"
           />
         </v-card-text>
         <v-card-actions>
@@ -667,6 +664,7 @@
   gap: 12px;
 }
 .au-stat {
+  border-radius: var(--look-radius);
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 12px 14px;
 }

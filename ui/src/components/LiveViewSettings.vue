@@ -4,7 +4,7 @@
     <p class="text-body-2 text-medium-emphasis mb-2">
       {{ t("Watch a connected till's screen live from the Branches page, without AnyDesk. Nothing is recorded or stored, and while it is off the tills and the server do no extra work at all. At most 3 tills can be watched at once. Passwords are never shown.") }}
     </p>
-    <v-checkbox
+    <app-switch
       color="primary"
       data-test="live-view-enabled"
       density="compact"
@@ -14,7 +14,7 @@
       :model-value="enabled"
       @update:model-value="value => change({ enabled: value, controlEnabled: controlEnabled })"
     />
-    <v-checkbox
+    <app-switch
       color="primary"
       data-test="live-view-control"
       density="compact"

@@ -19,7 +19,6 @@
         hide-details="auto"
         :label="t('Product codes or barcodes')"
         rows="4"
-        variant="outlined"
       />
       <v-radio-group v-model="mode" class="mt-3" density="compact" hide-details>
         <v-radio

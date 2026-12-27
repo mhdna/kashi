@@ -52,7 +52,6 @@
               :items="branches"
               :label="t('Employee branch')"
               prepend-inner-icon="mdi-store-outline"
-              variant="outlined"
             />
           </v-col>
           <v-col cols="12" lg="3" sm="6">
@@ -66,7 +65,6 @@
               :items="availableSalespersons"
               :label="t('Employee name')"
               prepend-inner-icon="mdi-account-outline"
-              variant="outlined"
             />
           </v-col>
           <v-col cols="12" lg="2" sm="6">
@@ -79,7 +77,6 @@
               :items="periods"
               :label="t('Period')"
               prepend-inner-icon="mdi-calendar"
-              variant="outlined"
             />
           </v-col>
           <v-col v-if="period === 'month'" cols="12" lg="2" sm="6">
@@ -93,7 +90,6 @@
                   :model-value="formattedMonth"
                   prepend-inner-icon="mdi-calendar"
                   readonly
-                  variant="outlined"
                 />
               </template>
               <v-card>
@@ -355,7 +351,6 @@
               hide-details
               :label="t('Search adjustments')"
               prepend-inner-icon="mdi-magnify"
-              variant="outlined"
             />
             <v-data-table
               :headers="adjustmentHeaders"

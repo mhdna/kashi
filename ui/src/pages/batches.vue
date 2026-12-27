@@ -18,7 +18,6 @@
               hide-details
               :label="t('Search batches')"
               prepend-inner-icon="mdi-magnify"
-              variant="outlined"
               @update:model-value="onSearch"
             />
           </div>
@@ -256,7 +255,6 @@
             :loading="purchaseLoading"
             no-filter
             :placeholder="t('Search purchase invoices')"
-            variant="outlined"
             @update:search="onPurchaseSearch"
           />
           <v-text-field
@@ -265,7 +263,6 @@
             density="compact"
             hide-details="auto"
             :label="t('Batch code (optional)')"
-            variant="outlined"
           />
           <v-textarea
             v-model="form.note"
@@ -274,7 +271,6 @@
             hide-details="auto"
             :label="t('Note (optional)')"
             rows="2"
-            variant="outlined"
           />
         </v-card-text>
         <v-card-actions>

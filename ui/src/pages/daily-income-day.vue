@@ -47,7 +47,6 @@
           hide-details
           :items="branchOptions"
           :model-value="branchId"
-          variant="outlined"
           @update:model-value="setBranch"
         />
         <v-btn

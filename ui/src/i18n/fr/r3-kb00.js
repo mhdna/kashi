@@ -108,4 +108,8 @@ export default {
   'Saved, ending in {last4}. Paste a new one to replace it.': 'Enregistrée, se terminant par {last4}. Collez une nouvelle clé pour la remplacer.',
   "Using RESEND_API_KEY from the server's app.env (ending in {last4}).": 'Utilise RESEND_API_KEY du fichier app.env du serveur (se terminant par {last4}).',
   'From resend.com > API Keys, with sending access to example.com': 'Depuis resend.com > API Keys, avec un accès d’envoi à example.com',
+  'Look': 'Apparence',
+  'PHP retro': 'PHP rétro',
+  'Navidrome': 'Navidrome',
+  'Original': 'Original',
 }

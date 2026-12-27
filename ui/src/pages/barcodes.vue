@@ -13,7 +13,6 @@
           hide-details
           :label="t('Search product / code / barcode')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <v-btn
           v-if="canEdit"
@@ -225,7 +224,6 @@
             item-value="id"
             :items="inventories"
             :label="t('Inventory')"
-            variant="outlined"
           />
           <v-checkbox
             v-model="fillUseSearch"
@@ -294,7 +292,6 @@
               hide-details
               :label="t('Width')"
               type="number"
-              variant="outlined"
             />
             <v-text-field
               v-model.number="labelHeight"
@@ -302,7 +299,6 @@
               hide-details
               :label="t('Height')"
               type="number"
-              variant="outlined"
             />
           </div>
           <div class="text-caption text-medium-emphasis mt-1">

@@ -17,7 +17,6 @@
           multiple
           persistent-placeholder
           :placeholder="t('All Branches')"
-          variant="outlined"
         />
         <DateRangePicker v-model="dateRange" clearable />
         <v-btn
@@ -157,6 +156,7 @@
   column-gap: 16px;
 }
 .source-bar-fill {
+  border-radius: var(--look-radius);
   height: 18px;
 }
 .source-bar-value {

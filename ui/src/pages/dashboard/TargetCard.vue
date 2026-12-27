@@ -94,6 +94,7 @@
   }
 
   .target-tick {
+    border-radius: var(--look-radius);
     flex: 1 1 0;
     height: 12px;
     background: #fff;

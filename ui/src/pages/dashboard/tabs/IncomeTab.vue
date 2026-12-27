@@ -161,6 +161,7 @@
 
 /* The year's sum, top right: in a plain box. */
 .year-total {
+  border-radius: var(--look-radius);
   display: flex;
   flex-direction: column;
   align-items: flex-end;

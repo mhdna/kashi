@@ -46,7 +46,6 @@
                 :min="MIN_TABLE_PAGE_SIZE"
                 persistent-hint
                 type="number"
-                variant="outlined"
               />
 
               <h3 class="text-subtitle-1 mb-1">{{ t('Branch activity') }}</h3>
@@ -75,7 +74,6 @@
                 min="1"
                 persistent-hint
                 type="number"
-                variant="outlined"
               />
 
               <h3 class="text-subtitle-1 mb-1 mt-6">{{ t('Upcoming events') }}</h3>
@@ -93,7 +91,6 @@
                 min="1"
                 persistent-hint
                 type="number"
-                variant="outlined"
               />
 
               <v-text-field
@@ -106,7 +103,6 @@
                 min="1"
                 persistent-hint
                 type="number"
-                variant="outlined"
               />
 
             </v-form>
@@ -146,7 +142,7 @@
             <p class="text-body-2 text-medium-emphasis mb-2">
               {{ t("The pages a phone opens from a QR code (receipts, transfers, unknown items) are always light. Turn this on to let them follow the phone's dark mode.") }}
             </p>
-            <v-checkbox
+            <app-switch
               v-model="draft.uploadPagesFollowSystem"
               color="primary"
               density="compact"
@@ -158,7 +154,7 @@
             <p class="text-body-2 text-medium-emphasis mb-2">
               {{ t("Delete old pictures automatically, once a day: a picture 30 days after all its items were matched to a product, and the pictures of a checkout that never became a sale 2 days after its link expired. A picture still waiting to be matched is never deleted. Off by default; you can always delete pictures by hand under Attachments.") }}
             </p>
-            <v-checkbox
+            <app-switch
               v-model="draft.unknownImagesAutoDelete"
               color="primary"
               density="compact"
@@ -187,7 +183,6 @@
                 :label="t('High season months')"
                 multiple
                 persistent-hint
-                variant="outlined"
               />
             </v-form>
           </section>
@@ -207,7 +202,6 @@
                   hide-details
                   :label="t('Width (pt)')"
                   type="number"
-                  variant="outlined"
                 />
                 <v-text-field
                   v-model.number="draft.barcodeLabelHeight"
@@ -215,7 +209,6 @@
                   hide-details
                   :label="t('Height (pt)')"
                   type="number"
-                  variant="outlined"
                 />
               </div>
               <div class="text-caption text-medium-emphasis mt-2">
@@ -232,7 +225,7 @@
                 {{ t("Shows an Auto-fill button on the New Product dialog that fills attributes and price from the product's code and name.") }}
               </p>
 
-              <v-checkbox
+              <app-switch
                 v-model="draft.productAutofillEnabled"
                 color="primary"
                 density="compact"
@@ -340,7 +333,7 @@
                 <router-link to="/whatsapp">{{ t('WhatsApp page') }}</router-link>.
               </p>
 
-              <v-checkbox
+              <app-switch
                 v-model="whatsappDraft.enabled"
                 class="mb-2"
                 color="primary"
@@ -359,7 +352,6 @@
                 density="compact"
                 hide-details
                 :label="t('Phone Number ID')"
-                variant="outlined"
               />
               <v-text-field
                 v-model="whatsappDraft.accessToken"
@@ -369,7 +361,6 @@
                 hide-details
                 :label="t('Access token')"
                 :type="showToken ? 'text' : 'password'"
-                variant="outlined"
                 @click:append-inner="showToken = !showToken"
               />
               <v-text-field
@@ -378,7 +369,6 @@
                 density="compact"
                 hide-details
                 :label="t('Template name')"
-                variant="outlined"
               />
               <v-text-field
                 v-model="whatsappDraft.templateLang"
@@ -386,7 +376,6 @@
                 density="compact"
                 hide-details
                 :label="t('Template language')"
-                variant="outlined"
               />
               <v-text-field
                 v-model="whatsappDraft.templateParams"
@@ -395,7 +384,6 @@
                 :hint="t('Comma-separated, in order, filling the template\'s {{1}}, {{2}}, ... body parameters. Supported: name, market, branch, invoice, total')"
                 :label="t('Body params')"
                 persistent-hint
-                variant="outlined"
               />
 
               <h3 class="text-subtitle-1 mt-8 mb-1">{{ t('Webhook: delivery, reads and replies') }}</h3>
@@ -412,7 +400,6 @@
                 :label="t('Callback URL')"
                 :model-value="webhookUrl"
                 readonly
-                variant="outlined"
                 @click:append-inner="copyText(webhookUrl)"
               />
               <v-text-field
@@ -422,7 +409,6 @@
                 density="compact"
                 hide-details
                 :label="t('Verify token')"
-                variant="outlined"
                 @click:append-inner="copyText(whatsappDraft.webhookVerifyToken)"
               />
               <v-text-field
@@ -433,7 +419,6 @@
                 hide-details
                 :label="t('App secret')"
                 :type="showAppSecret ? 'text' : 'password'"
-                variant="outlined"
                 @click:append-inner="showAppSecret = !showAppSecret"
               />
 
@@ -503,7 +488,6 @@
                 persistent-hint
                 :placeholder="emailKeyLast4 ? `re_••••${emailKeyLast4}` : 're_…'"
                 :type="showEmailKey ? 'text' : 'password'"
-                variant="outlined"
                 @click:append-inner="showEmailKey = !showEmailKey"
               />
 
@@ -513,7 +497,6 @@
                 density="compact"
                 hide-details
                 :label="t('Sender name')"
-                variant="outlined"
               />
               <v-text-field
                 v-model="emailDraft.senderAddress"
@@ -522,7 +505,6 @@
                 :hint="t('Must be on the verified domain, e.g. reports@example.com')"
                 :label="t('Sender address')"
                 persistent-hint
-                variant="outlined"
               />
               <v-text-field
                 v-model="emailDraft.replyTo"
@@ -531,7 +513,6 @@
                 :hint="t('Where replies go; example.com has no inbox of its own')"
                 :label="t('Reply-to')"
                 persistent-hint
-                variant="outlined"
               />
               <v-text-field
                 v-model="emailDraft.defaultRecipients"
@@ -540,7 +521,6 @@
                 :hint="t('Pre-filled when sending; comma-separated')"
                 :label="t('Default recipients')"
                 persistent-hint
-                variant="outlined"
               />
               <v-text-field
                 v-model="emailDraft.businessName"
@@ -549,7 +529,6 @@
                 :hint="t('In the subject (“Demo Store Sales Report — …”) and the file name')"
                 :label="t('Business name')"
                 persistent-hint
-                variant="outlined"
               />
 
               <h3 class="text-subtitle-1 mt-8 mb-1">{{ t('Attachment') }}</h3>
@@ -568,21 +547,21 @@
                 <v-btn prepend-icon="mdi-file-delimited-outline" text="CSV" value="csv" />
                 <v-btn prepend-icon="mdi-microsoft-excel" text="Excel" value="xlsx" />
               </v-btn-toggle>
-              <v-checkbox
+              <app-switch
                 v-model="emailDraft.groupByRegister"
                 color="primary"
                 density="compact"
                 hide-details
                 :label="t('Group invoices by register (Main · CT1 first, then CT2, …)')"
               />
-              <v-checkbox
+              <app-switch
                 v-model="emailDraft.oldestFirst"
                 color="primary"
                 density="compact"
                 hide-details
                 :label="t('Oldest invoice first')"
               />
-              <v-checkbox
+              <app-switch
                 v-model="emailDraft.splitByRegister"
                 color="primary"
                 density="compact"
@@ -639,7 +618,6 @@
                   :items="unusedColumns"
                   :label="t('Add a column')"
                   :model-value="null"
-                  variant="outlined"
                   @update:model-value="key => key && emailDraft.csvColumns.push(key)"
                 />
                 <v-btn size="small" :text="t('Reset to default')" variant="text" @click="emailDraft.csvColumns = [...DEFAULT_EMAIL_COLUMNS]" />
@@ -705,6 +683,7 @@
         <v-card-title class="text-subtitle-1">{{ t('Add user') }}</v-card-title>
         <v-card-text>
           <v-text-field
+            variant="filled"
             v-model="form.username"
             autocapitalize="none"
             autocorrect="off"
@@ -715,6 +694,7 @@
             :rules="[usernameRule]"
           />
           <v-text-field
+            variant="filled"
             v-model="form.name"
             autocapitalize="words"
             density="compact"
@@ -724,6 +704,7 @@
             :rules="[nameRule]"
           />
           <v-text-field
+            variant="filled"
             v-model="form.password"
             autocomplete="new-password"
             density="compact"
@@ -734,6 +715,7 @@
             type="password"
           />
           <v-select
+            variant="filled"
             v-model="form.roleId"
             density="compact"
             item-title="name"
@@ -741,7 +723,7 @@
             :items="roles"
             :label="t('Role')"
           />
-          <v-checkbox
+          <app-switch
             v-model="form.activated"
             color="primary"
             hide-details
@@ -770,6 +752,7 @@
         <v-card-title class="text-subtitle-1">{{ t('Edit user: {name}', { name: editTarget?.name }) }}</v-card-title>
         <v-card-text>
           <v-text-field
+            variant="filled"
             v-model="editForm.username"
             autocapitalize="none"
             autocorrect="off"
@@ -778,6 +761,7 @@
             :rules="[usernameRule]"
           />
           <v-text-field
+            variant="filled"
             v-model="editForm.name"
             autocapitalize="words"
             density="compact"
@@ -785,6 +769,7 @@
             :rules="[nameRule]"
           />
           <v-select
+            variant="filled"
             v-model="editForm.roleId"
             density="compact"
             item-title="name"
@@ -792,7 +777,7 @@
             :items="roles"
             :label="t('Role')"
           />
-          <v-checkbox
+          <app-switch
             v-model="editForm.activated"
             color="primary"
             hide-details
@@ -847,6 +832,7 @@
         <v-card-title class="text-subtitle-1">{{ t('Change password: {name}', { name: passwordTarget?.name }) }}</v-card-title>
         <v-card-text>
           <v-text-field
+            variant="filled"
             v-model="newPassword"
             autocomplete="new-password"
             autofocus
@@ -1463,6 +1449,7 @@
   max-width: 420px;
 }
 .email-columns {
+  border-radius: var(--look-radius);
   max-width: 420px;
   border: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
 }

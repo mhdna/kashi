@@ -13,7 +13,6 @@
           hide-details
           :label="t('Search values')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <v-btn
           v-if="canEdit"
@@ -83,7 +82,6 @@
             density="compact"
             hide-details="auto"
             :label="t('Value')"
-            variant="outlined"
             @keyup.enter="saveValue"
           />
         </v-card-text>

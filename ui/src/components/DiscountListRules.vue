@@ -24,7 +24,7 @@
           :text="t('Not saved')"
           variant="tonal"
         />
-        <v-checkbox
+        <app-switch
           v-if="ruleCount > 0"
           v-model="allOn"
           class="flex-grow-0"
@@ -79,7 +79,7 @@
       <tbody v-for="(group, g) in groups" :key="`group-${g}`">
         <tr class="group-row">
           <td>
-            <v-checkbox
+            <app-switch
               v-model="group.enabled"
               color="primary"
               density="compact"
@@ -147,7 +147,7 @@
           :class="{ 'rule-off': !group.enabled || !rule.enabled }"
         >
           <td>
-            <v-checkbox
+            <app-switch
               v-model="rule.enabled"
               color="primary"
               density="compact"
@@ -227,7 +227,6 @@
             hide-details
             :label="t('Name')"
             :placeholder="t('e.g. Exclusions, Winter sale')"
-            variant="outlined"
             @keyup.enter="applyGroup"
           />
         </v-card-text>
@@ -249,7 +248,6 @@
               density="compact"
               :label="t('Name')"
               :placeholder="t('e.g. Lady Turkey')"
-              variant="outlined"
             />
             <v-select
               v-if="groups.length > 1"
@@ -258,13 +256,12 @@
               :items="groups.map((group, g) => ({ title: group.name || t('Untitled group'), value: g }))"
               :label="t('Group')"
               style="max-width: 200px"
-              variant="outlined"
             />
           </div>
           <p class="text-body-2 text-medium-emphasis mb-3">
             {{ t('A product matches when it fits every box that has something in it; within a box, any one value is enough.') }}
           </p>
-          <v-checkbox
+          <app-switch
             v-model="form.allProducts"
             color="primary"
             density="compact"
@@ -280,7 +277,6 @@
               hide-details
               :label="t('Code starts with')"
               multiple
-              variant="outlined"
             />
             <v-combobox
               v-model="form.except_code_prefixes"
@@ -290,7 +286,6 @@
               hide-details
               :label="t('But not codes starting with')"
               multiple
-              variant="outlined"
             />
             <v-combobox
               v-model="form.name_words"
@@ -301,7 +296,6 @@
               :label="t('Name has the word')"
               multiple
               :placeholder="t('e.g. winter dress')"
-              variant="outlined"
             />
             <v-text-field
               v-model="form.overPrice"
@@ -312,7 +306,6 @@
               prefix="$"
               step="0.01"
               type="number"
-              variant="outlined"
             />
             <v-text-field
               v-model="form.maxPrice"
@@ -323,7 +316,6 @@
               prefix="$"
               step="0.01"
               type="number"
-              variant="outlined"
             />
             <v-combobox
               v-for="f in attributeFields"
@@ -336,7 +328,6 @@
               :items="valuesFor(f.attribute)"
               :label="t(f.label)"
               multiple
-              variant="outlined"
             />
           </div>
 
@@ -348,7 +339,6 @@
             :items="dealChoices"
             :label="t('Gives')"
             style="max-width: 280px"
-            variant="outlined"
           />
           <p v-if="form.dealId === NO_DISCOUNT" class="text-body-2 text-medium-emphasis mt-2">
             {{ t("These products sell at full price, with no discount and no deal, and the rules below don't apply to them: put this rule above the ones it should keep them out of.") }}
@@ -369,7 +359,6 @@
             style="max-width: 280px"
             suffix="%"
             type="number"
-            variant="outlined"
           />
           <div v-if="form.dealId === 0" class="d-flex flex-wrap ga-3 mt-4">
             <v-text-field
@@ -383,13 +372,12 @@
               style="max-width: 220px"
               suffix="%"
               type="number"
-              variant="outlined"
             />
           </div>
           <!-- What a line gets when it is sold as an option: a season the
                product asks, or, with the switch on, the stand it came from. -->
           <div v-if="form.dealId === 0" class="mt-4">
-            <v-checkbox
+            <app-switch
               v-model="form.ask"
               color="primary"
               density="compact"
@@ -408,7 +396,6 @@
                 hide-details
                 :items="optionNames"
                 :label="form.ask ? t('Stand') : t('Sold as')"
-                variant="outlined"
               />
               <v-select
                 v-model="row.dealId"
@@ -416,7 +403,6 @@
                 hide-details
                 :items="choiceGives"
                 :label="t('Gives')"
-                variant="outlined"
               />
               <v-text-field
                 v-if="row.dealId === 0"
@@ -428,7 +414,6 @@
                 min="0"
                 suffix="%"
                 type="number"
-                variant="outlined"
               />
               <span v-else />
               <v-btn

@@ -7,6 +7,7 @@
           <v-row>
             <v-col cols="6">
               <v-select
+                variant="filled"
                 v-model="fromInventoryId.value.value"
                 density="compact"
                 :error-messages="fromInventoryId.errorMessage.value"
@@ -18,6 +19,7 @@
             </v-col>
             <v-col cols="6">
               <v-select
+                variant="filled"
                 v-model="toInventoryId.value.value"
                 density="compact"
                 :error-messages="toInventoryId.errorMessage.value"
@@ -28,7 +30,7 @@
               />
             </v-col>
           </v-row>
-          <v-text-field v-model="note.value.value" density="compact" :label="t('Note (optional)')" />
+          <v-text-field variant="filled" v-model="note.value.value" density="compact" :label="t('Note (optional)')" />
 
           <v-card-actions class="px-0">
             <v-spacer />
@@ -71,6 +73,7 @@
         />
         <div v-if="canEdit && itemsTarget?.status === 'draft'" class="d-flex align-center mb-4" style="gap: 12px;">
           <v-autocomplete
+            variant="filled"
             v-model="itemVariantId"
             density="compact"
             hide-details
@@ -84,6 +87,7 @@
             @update:search="onSkuSearch"
           />
           <v-text-field
+            variant="filled"
             v-model.number="itemQuantity"
             density="compact"
             hide-details
@@ -109,6 +113,7 @@
               <td class="text-end">{{ item.quantity }}</td>
               <td class="text-end">
                 <v-text-field
+                  variant="filled"
                   v-if="canEdit"
                   v-model.number="item.received_quantity"
                   density="compact"

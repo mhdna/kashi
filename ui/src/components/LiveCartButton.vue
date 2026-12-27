@@ -35,7 +35,6 @@
           :items="branchItems"
           :label="t('Branch')"
           style="max-width: 240px"
-          variant="outlined"
         />
       </v-card-title>
 
@@ -105,7 +104,7 @@
                 {{ t('The till is on {mode}: only a plain sale can be changed.', { mode: cartOf(reg).mode === 'exchange' ? t('an exchange') : t('a settlement') }) }}
               </v-alert>
 
-              <v-checkbox
+              <app-switch
                 v-if="editable(reg)"
                 v-model="draftOf(reg).allDealsOff"
                 color="error"
@@ -192,7 +191,6 @@
                             prefix="$"
                             step="0.01"
                             type="number"
-                            variant="outlined"
                             @update:model-value="touch(reg)"
                           />
                         </td>
@@ -206,7 +204,6 @@
                             :placeholder="String(line.listDiscount || 0)"
                             suffix="%"
                             type="number"
-                            variant="outlined"
                             @update:model-value="touch(reg)"
                           />
                         </td>
@@ -218,7 +215,6 @@
                             hide-details
                             :items="unknownDealItems(line.unknownDealLabel)"
                             style="min-width: 150px"
-                            variant="outlined"
                             @update:model-value="touch(reg)"
                           />
                         </td>

@@ -177,6 +177,7 @@
 
 <style scoped>
 .rtools {
+  border-radius: var(--look-radius);
   padding: 8px 10px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   background: rgb(var(--v-theme-surface));

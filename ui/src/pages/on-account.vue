@@ -36,7 +36,6 @@
               hide-details
               :label="t('Start date')"
               type="date"
-              variant="outlined"
               @update:model-value="preset = ''"
             />
           </v-col>
@@ -48,7 +47,6 @@
               hide-details
               :label="t('End date')"
               type="date"
-              variant="outlined"
               @update:model-value="preset = ''"
             />
           </v-col>
@@ -63,7 +61,6 @@
               :items="branches"
               :label="t('Branch')"
               prepend-inner-icon="mdi-store-outline"
-              variant="outlined"
             />
           </v-col>
         </v-row>
@@ -97,7 +94,6 @@
             hide-details
             :placeholder="t('Search name or phone')"
             prepend-inner-icon="mdi-magnify"
-            variant="outlined"
           />
           <v-spacer />
           <v-btn

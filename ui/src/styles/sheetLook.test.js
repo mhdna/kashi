@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { LOOK_COLORS, lookDefaults } from '@/plugins/look'
 
 // The app looks like a spreadsheet: square corners everywhere but for these,
 // which draw something that is round in real life (a chat bubble, a card, a
@@ -10,9 +11,11 @@ const ROUND = new Set([
   'review.vue', 'dashboard.backup.vue', 'users copy.vue',
 ])
 const read = file => readFileSync(path.resolve('src', file), 'utf8')
-const look = read('styles/sheet-look.scss')
+// The PHP retro look: its variables and its rules (styles/looks.scss).
+const looks = read('styles/looks.scss')
+const look = looks.slice(looks.indexOf("html[data-look='retro'] {"), looks.indexOf("html[data-look='navidrome']")) + read('styles/looks/retro.scss')
 
-describe('spreadsheet look', () => {
+describe('PHP retro look', () => {
   it('has no rounded corners in any screen', () => {
     const files = readdirSync(path.resolve('src'), { recursive: true })
       .filter(f => f.endsWith('.vue') && !ROUND.has(path.basename(f)))
@@ -40,14 +43,15 @@ describe('spreadsheet look', () => {
       expect(look).toContain(`--sheet-${name}: `)
       expect(dark).toContain(`--sheet-${name}: `)
     }
-    expect(read('components/NavigationDrawer.vue')).toContain('background: var(--sheet-sheen-light)')
+    expect(/\.nav-rail \.nav-rail-btn[^{]*\{([^{}]*)/.exec(look)[1]).toContain('background: var(--sheet-sheen-light)')
   })
 
   it('gives tables a navy header and borders, and the top bar the same navy', () => {
     expect(look).toContain('--sheet-navy: #20365c')
     expect(look).toContain('background: var(--sheet-sheen) var(--sheet-navy)')
     expect(look).toContain('border-inline-end: 1px solid var(--sheet-line)')
-    expect(read('layouts/default.vue')).toMatch(/<v-app-bar[^>]*color="#20365C"/)
+    expect(read('layouts/default.vue')).toMatch(/<v-app-bar[^>]*color="topbar"/)
+    expect(LOOK_COLORS.retro.light.topbar).toBe('#20365C')
   })
 
   it('highlights in the report sheets\' yellow', () => {
@@ -57,18 +61,18 @@ describe('spreadsheet look', () => {
   })
 
   it('writes in DejaVu Sans, and Arabic in Noto Naskh, in the app, the sheets and the charts', () => {
-    for (const text of [look, read('styles/report-sheet.css'), read('components/reports/reportKit.js')]) {
+    for (const text of [read('styles/report-sheet.css'), read('components/reports/reportKit.js')]) {
       expect(text).toMatch(/['"]Noto Naskh Arabic['"], ['"]DejaVu Sans['"], Arial/)
     }
-    expect(read('main.js')).toContain('@/styles/sheet-look.scss')
+    expect(read('main.js')).toContain('@/styles/looks.scss')
   })
 
   it('nothing moves: no animation or transition anywhere, and the rule that stops Vuetify\'s comes first', () => {
     // In index.html: in a build Vuetify's stylesheet loads before the app's.
     const html = readFileSync(path.resolve('index.html'), 'utf8')
-    expect(html.slice(0, html.indexOf('</head>'))).toMatch(/@layer still \{[^}]*animation: none !important;\s*transition: none !important;/)
-    expect(read('plugins/vuetify.js')).toMatch(/VDialog: \{ transition: false \}/)
-    expect(read('plugins/echarts.js').match(/animation: false/g)).toHaveLength(2)
+    expect(html.slice(0, html.indexOf('</head>'))).toMatch(/@layer still \{\s*\[data-look="retro"\] \*,[^}]*animation: none !important;\s*transition: none !important;/)
+    expect(lookDefaults('retro').VDialog).toEqual({ transition: false })
+    expect(read('plugins/echarts.js').match(/animation: currentLook\(\) !== 'retro'/g)).toHaveLength(2)
     const moving = readdirSync(path.resolve('src'), { recursive: true })
       .filter(f => /\.(vue|scss)$/.test(f) && !ROUND.has(path.basename(f)))
       .filter(f => /@keyframes|<animate|<v-skeleton-loader|<TransitionGroup|<Transition\b/.test(read(f)))
@@ -76,7 +80,7 @@ describe('spreadsheet look', () => {
   })
 
   it('lets the top bar\'s words turn red: its own rule sets no colour', () => {
-    expect(/\.topbar-text \{([^}]*)\}/.exec(look)[1]).not.toMatch(/(^|\s)color:/)
+    expect(/\.topbar-text \{([^}]*)\}/.exec(looks)[1]).not.toMatch(/(^|\s)color:/)
   })
 
   it('has no status circles, spinners with pictures or sliding switches', () => {
@@ -103,7 +107,7 @@ describe('spreadsheet look', () => {
       .map(c => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
       .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0)
     const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05)
-    const red = /dark: true,[\s\S]*?error: '(#\w{6})'/.exec(read('plugins/vuetify.js'))[1]
+    const red = LOOK_COLORS.retro.dark.error
     const button = /\n\.v-theme--dark \{[\s\S]*?--sheet-button: (#\w{6})/.exec(look)[1]
     expect(contrast(red, '#212121')).toBeGreaterThan(4.5)
     expect(contrast(red, button)).toBeGreaterThan(4.5)

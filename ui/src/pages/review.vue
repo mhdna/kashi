@@ -86,7 +86,6 @@
             :label="rating >= 4 ? t('What stood out?') : t('What could we do better?')"
             maxlength="400"
             rows="3"
-            variant="outlined"
           />
         </v-expand-transition>
 

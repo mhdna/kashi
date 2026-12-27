@@ -85,7 +85,6 @@
           multiple
           persistent-placeholder
           :placeholder="t('All registers')"
-          variant="outlined"
         >
           <template #selection="{ item, index }">
             <span v-if="index === 0" class="text-truncate">{{ item.title }}</span>
@@ -104,10 +103,9 @@
           :label="t('Shift')"
           :loading="loadingShifts"
           :no-data-text="loadingShifts ? t('Loading…') : t('No shifts closed that day')"
-          variant="outlined"
         />
 
-        <v-checkbox
+        <app-switch
           v-model="splitByRegister"
           class="mt-n2 mb-2"
           color="primary"
@@ -130,7 +128,6 @@
           multiple
           :no-data-text="t('No one emailed yet')"
           persistent-hint
-          variant="outlined"
         />
 
         <!-- Hidden: the "Send to" people never see these addresses. -->
@@ -147,7 +144,6 @@
           multiple
           :no-data-text="t('No one emailed yet')"
           persistent-hint
-          variant="outlined"
         />
 
         <v-textarea
@@ -161,7 +157,6 @@
           persistent-counter
           :placeholder="t('Shown at the top of the email, above the totals')"
           rows="2"
-          variant="outlined"
         />
 
         <div class="preview mt-4 text-body-2">

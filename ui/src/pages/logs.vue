@@ -31,7 +31,6 @@
           hide-details
           :label="t('Search messages')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <v-select
           v-model="level"
@@ -40,7 +39,6 @@
           hide-details
           :items="levelOptions"
           :label="t('Level')"
-          variant="outlined"
         />
         <v-select
           v-model="source"
@@ -49,7 +47,6 @@
           hide-details
           :items="sourceOptions"
           :label="t('Source')"
-          variant="outlined"
         />
         <v-btn
           icon="mdi-refresh"

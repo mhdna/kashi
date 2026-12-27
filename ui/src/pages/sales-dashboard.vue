@@ -12,7 +12,6 @@
         :items="years"
         :label="t('Year')"
         style="max-width: 120px"
-        variant="outlined"
       />
       <v-select
         v-model="selectedMonth"
@@ -21,7 +20,6 @@
         :items="monthItems"
         :label="t('Month')"
         style="max-width: 130px"
-        variant="outlined"
       />
     </div>
 

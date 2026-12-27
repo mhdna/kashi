@@ -29,7 +29,6 @@
             :error-messages="problem(row)"
             :label="t('Gives back')"
             prefix="$"
-            variant="outlined"
           />
         </div>
         <v-textarea
@@ -38,7 +37,6 @@
           class="mt-2"
           :label="t('Reason (written on the return)')"
           rows="2"
-          variant="outlined"
         />
         <div class="refund-total" data-test="refund-total">
           {{ t('Total') }} {{ formatMoney(edit.oldTotal) }} → <strong>{{ formatMoney(edit.newTotal) }}</strong>

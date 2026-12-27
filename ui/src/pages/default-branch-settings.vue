@@ -71,7 +71,6 @@
                     min="0"
                     step="0.01"
                     type="number"
-                    variant="outlined"
                   />
                   <v-select
                     v-model="form.rounding_mode"
@@ -79,7 +78,6 @@
                     hide-details="auto"
                     :items="['half_up', 'up', 'down']"
                     :label="t('Rounding Mode')"
-                    variant="outlined"
                   />
                   <CurrencySelect
                     v-model="form.rounding_currency"
@@ -93,7 +91,7 @@
                     persistent-hint
                     variant="outlined"
                   />
-                  <v-checkbox
+                  <app-switch
                     v-model="form.split_primary_first"
                     color="primary"
                     density="compact"
@@ -110,7 +108,6 @@
                     :label="t('Split Step')"
                     persistent-hint
                     type="number"
-                    variant="outlined"
                   />
                   <v-text-field
                     v-model.number="form.exchange_rate"
@@ -118,7 +115,6 @@
                     hide-details="auto"
                     :label="t('Exchange Rate')"
                     type="number"
-                    variant="outlined"
                   />
                 </div>
               </section>
@@ -132,7 +128,6 @@
                     hide-details="auto"
                     :label="t('Exchange Window (hours)')"
                     type="number"
-                    variant="outlined"
                   />
                 </div>
               </section>
@@ -154,7 +149,6 @@
                       hide-details
                       :items="TRI_STATE"
                       :label="f.label"
-                      variant="outlined"
                     />
                     <v-text-field
                       v-else
@@ -167,7 +161,6 @@
                       :placeholder="t('Leave as is')"
                       :step="f.step"
                       type="number"
-                      variant="outlined"
                       @update:model-value="v => (form[f.key] = unscaledValue(v, f.scale))"
                     />
                   </template>
@@ -180,7 +173,7 @@
               <section class="dbs-section">
                 <div class="dbs-section-title">{{ t('Product search') }}</div>
                 <div class="dbs-switch-grid">
-                  <v-checkbox
+                  <app-switch
                     v-model="form.search_button_enabled"
                     color="primary"
                     density="compact"
@@ -200,7 +193,6 @@
                       hide-details
                       :items="TRI_STATE"
                       :label="f.label"
-                      variant="outlined"
                     />
                     <v-text-field
                       v-else
@@ -213,7 +205,6 @@
                       :placeholder="t('Leave as is')"
                       :step="f.step"
                       type="number"
-                      variant="outlined"
                       @update:model-value="v => (form[f.key] = unscaledValue(v, f.scale))"
                     />
                   </template>
@@ -234,7 +225,6 @@
                       hide-details
                       :items="TRI_STATE"
                       :label="f.label"
-                      variant="outlined"
                     />
                     <v-text-field
                       v-else
@@ -247,7 +237,6 @@
                       :placeholder="t('Leave as is')"
                       :step="f.step"
                       type="number"
-                      variant="outlined"
                       @update:model-value="v => (form[f.key] = unscaledValue(v, f.scale))"
                     />
                   </template>
@@ -257,28 +246,28 @@
               <section class="dbs-section">
                 <div class="dbs-section-title">{{ t('Pricing & discounts') }}</div>
                 <div class="dbs-switch-grid">
-                  <v-checkbox
+                  <app-switch
                     v-model="form.custom_item_discounts_enabled"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Custom per-line discounts')"
                   />
-                  <v-checkbox
+                  <app-switch
                     v-model="form.custom_item_prices_enabled"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Custom item prices')"
                   />
-                  <v-checkbox
+                  <app-switch
                     v-model="form.per_unit_item_prices_enabled"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Per-unit item pricing')"
                   />
-                  <v-checkbox
+                  <app-switch
                     v-model="form.price_change_manual_override_mode"
                     color="primary"
                     density="compact"
@@ -298,7 +287,6 @@
                       hide-details
                       :items="TRI_STATE"
                       :label="f.label"
-                      variant="outlined"
                     />
                     <v-text-field
                       v-else
@@ -311,7 +299,6 @@
                       :placeholder="t('Leave as is')"
                       :step="f.step"
                       type="number"
-                      variant="outlined"
                       @update:model-value="v => (form[f.key] = unscaledValue(v, f.scale))"
                     />
                   </template>
@@ -321,7 +308,7 @@
               <section class="dbs-section">
                 <div class="dbs-section-title">{{ t('Invoice rules') }}</div>
                 <div class="dbs-switch-grid">
-                  <v-checkbox
+                  <app-switch
                     v-model="form.client_required"
                     color="primary"
                     density="compact"
@@ -341,7 +328,6 @@
                       hide-details
                       :items="TRI_STATE"
                       :label="f.label"
-                      variant="outlined"
                     />
                     <v-text-field
                       v-else
@@ -354,7 +340,6 @@
                       :placeholder="t('Leave as is')"
                       :step="f.step"
                       type="number"
-                      variant="outlined"
                       @update:model-value="v => (form[f.key] = unscaledValue(v, f.scale))"
                     />
                   </template>
@@ -375,7 +360,6 @@
                       hide-details
                       :items="TRI_STATE"
                       :label="f.label"
-                      variant="outlined"
                     />
                     <v-text-field
                       v-else
@@ -388,7 +372,6 @@
                       :placeholder="t('Leave as is')"
                       :step="f.step"
                       type="number"
-                      variant="outlined"
                       @update:model-value="v => (form[f.key] = unscaledValue(v, f.scale))"
                     />
                   </template>
@@ -411,7 +394,6 @@
                     hide-details
                     :items="TILL_LANGUAGE_CHOICES"
                     :label="t('Language on the tills')"
-                    variant="outlined"
                   />
                   <template v-for="f in LOOK_FIELDS" :key="f.key">
                     <v-select
@@ -421,7 +403,6 @@
                       hide-details
                       :items="f.items"
                       :label="f.label"
-                      variant="outlined"
                     />
                     <v-text-field
                       v-else
@@ -435,7 +416,6 @@
                       :model-value="form.display_prefs[f.key]"
                       :placeholder="t('Leave as is')"
                       type="number"
-                      variant="outlined"
                       @update:model-value="v => (form.display_prefs[f.key] = unscaledValue(v, 1))"
                     />
                   </template>
@@ -448,7 +428,7 @@
                   />
                 </div>
                 <div class="dbs-switch-grid mt-3">
-                  <v-checkbox
+                  <app-switch
                     v-model="form.invoice_keyboard_mode"
                     color="primary"
                     density="compact"
@@ -468,7 +448,6 @@
                       hide-details
                       :items="TRI_STATE"
                       :label="f.label"
-                      variant="outlined"
                     />
                     <v-text-field
                       v-else
@@ -481,7 +460,6 @@
                       :placeholder="t('Leave as is')"
                       :step="f.step"
                       type="number"
-                      variant="outlined"
                       @update:model-value="v => (form[f.key] = unscaledValue(v, f.scale))"
                     />
                   </template>
@@ -499,7 +477,6 @@
                       hide-details
                       :items="f.items"
                       :label="f.label"
-                      variant="outlined"
                     />
                     <v-text-field
                       v-else
@@ -513,7 +490,6 @@
                       :model-value="form.display_prefs[f.key]"
                       :placeholder="t('Leave as is')"
                       type="number"
-                      variant="outlined"
                       @update:model-value="v => (form.display_prefs[f.key] = unscaledValue(v, 1))"
                     />
                   </template>
@@ -537,7 +513,6 @@
                       hide-details
                       :items="TRI_STATE"
                       :label="f.label"
-                      variant="outlined"
                     />
                     <v-text-field
                       v-else
@@ -550,7 +525,6 @@
                       :placeholder="t('Leave as is')"
                       :step="f.step"
                       type="number"
-                      variant="outlined"
                       @update:model-value="v => (form[f.key] = unscaledValue(v, f.scale))"
                     />
                   </template>
@@ -566,7 +540,6 @@
                   hide-details
                   :items="SHIFT_RECEIPT_UPLOAD_MODES"
                   :label="t('Close-shift receipt photo')"
-                  variant="outlined"
                 />
                 <p class="text-caption text-medium-emphasis mt-4 mb-2">
                   {{ t('"Leave as is" keeps each branch\'s own value when you apply to all.') }}
@@ -580,7 +553,6 @@
                       hide-details
                       :items="TRI_STATE"
                       :label="f.label"
-                      variant="outlined"
                     />
                     <v-text-field
                       v-else
@@ -593,7 +565,6 @@
                       :placeholder="t('Leave as is')"
                       :step="f.step"
                       type="number"
-                      variant="outlined"
                       @update:model-value="v => (form[f.key] = unscaledValue(v, f.scale))"
                     />
                   </template>
@@ -605,7 +576,7 @@
             <div v-show="sectionTab === 'printing'">
               <section class="dbs-section">
                 <div class="dbs-section-title">{{ t('Receipt look') }}</div>
-                <v-checkbox
+                <app-switch
                   color="primary"
                   density="compact"
                   hide-details
@@ -632,7 +603,6 @@
                     hide-details="auto"
                     :items="['58mm', '80mm']"
                     :label="t('Printer Size')"
-                    variant="outlined"
                   />
                   <v-text-field
                     v-model.number="form.receipt_width"
@@ -640,7 +610,6 @@
                     hide-details="auto"
                     :label="t('Receipt Width (mm)')"
                     type="number"
-                    variant="outlined"
                   />
                   <v-text-field
                     v-model.number="form.receipt_height"
@@ -648,7 +617,6 @@
                     hide-details="auto"
                     :label="t('Receipt Height (mm)')"
                     type="number"
-                    variant="outlined"
                   />
                   <v-select
                     v-model="form.receipt_font"
@@ -656,7 +624,6 @@
                     hide-details="auto"
                     :items="['Belleza', 'Helvetica', 'Times', 'Courier']"
                     :label="t('Title Font')"
-                    variant="outlined"
                   />
                   <v-select
                     v-model="form.receipt_body_font"
@@ -664,7 +631,6 @@
                     hide-details="auto"
                     :items="['Printer Font A', 'Courier', 'Helvetica', 'Times', 'Belleza']"
                     :label="t('Body Font')"
-                    variant="outlined"
                   />
                   <v-text-field
                     v-model.number="form.receipt_title_size"
@@ -672,7 +638,6 @@
                     hide-details="auto"
                     :label="t('Title Size')"
                     type="number"
-                    variant="outlined"
                   />
                   <v-text-field
                     v-model.number="form.receipt_body_size"
@@ -680,18 +645,17 @@
                     hide-details="auto"
                     :label="t('Body Size')"
                     type="number"
-                    variant="outlined"
                   />
                 </div>
                 <div class="dbs-switch-grid mt-3">
-                  <v-checkbox
+                  <app-switch
                     v-model="form.receipt_enabled"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Print receipt after checkout')"
                   />
-                  <v-checkbox
+                  <app-switch
                     v-model="form.receipt_cutoff"
                     color="primary"
                     density="compact"
@@ -715,7 +679,6 @@
                       hide-details
                       :items="TRI_STATE"
                       :label="f.label"
-                      variant="outlined"
                     />
                     <v-text-field
                       v-else
@@ -728,7 +691,6 @@
                       :placeholder="t('Leave as is')"
                       :step="f.step"
                       type="number"
-                      variant="outlined"
                       @update:model-value="v => (form[f.key] = unscaledValue(v, f.scale))"
                     />
                   </template>
@@ -751,25 +713,24 @@
                     :label="t('Duplicate interval (sec)')"
                     min="0"
                     type="number"
-                    variant="outlined"
                   />
                 </div>
                 <div class="dbs-switch-grid mt-3">
-                  <v-checkbox
+                  <app-switch
                     v-model="form.attendance_enabled"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Attendance enabled')"
                   />
-                  <v-checkbox
+                  <app-switch
                     v-model="form.attendance_cashier_history"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Cashiers can browse previous days')"
                   />
-                  <v-checkbox
+                  <app-switch
                     v-model="form.attendance_manager_approval_enabled"
                     color="primary"
                     density="compact"
@@ -788,35 +749,35 @@
               <section class="dbs-section">
                 <div class="dbs-section-title">{{ t('Page access (non-admin users)') }}</div>
                 <div class="dbs-switch-grid">
-                  <v-checkbox
+                  <app-switch
                     v-model="form.page_unlock_clients"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Clients')"
                   />
-                  <v-checkbox
+                  <app-switch
                     v-model="form.page_unlock_inventory"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Inventory')"
                   />
-                  <v-checkbox
+                  <app-switch
                     v-model="form.page_unlock_transfers"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Transfers')"
                   />
-                  <v-checkbox
+                  <app-switch
                     v-model="form.page_unlock_attendance"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Attendance')"
                   />
-                  <v-checkbox
+                  <app-switch
                     v-model="form.page_unlock_salespersons"
                     color="primary"
                     density="compact"
@@ -836,7 +797,6 @@
                       hide-details
                       :items="TRI_STATE"
                       :label="f.label"
-                      variant="outlined"
                     />
                     <v-text-field
                       v-else
@@ -849,7 +809,6 @@
                       :placeholder="t('Leave as is')"
                       :step="f.step"
                       type="number"
-                      variant="outlined"
                       @update:model-value="v => (form[f.key] = unscaledValue(v, f.scale))"
                     />
                   </template>

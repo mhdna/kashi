@@ -7,16 +7,19 @@
 // Composables
 import { createVuetify } from 'vuetify'
 import {
+  VCheckbox,
   VFileUpload,
   VFileUploadDropzone,
   VFileUploadItem,
   VFileUploadList,
   VIconBtn,
+  VSwitch,
 } from 'vuetify/components'
 import { VCommandPalette } from 'vuetify/labs/VCommandPalette'
 import { VHeatmap } from 'vuetify/labs/VHeatmap'
 
 import { aliases, mdi } from './icons'
+import { currentLook, LOOK_COLORS, lookDefaults } from './look'
 // Styles
 import 'vuetify/styles'
 
@@ -35,27 +38,22 @@ function getInitialTheme () {
   return 'system'
 }
 
+const look = currentLook()
+
+// Two sets of component defaults, prop by prop.
+function mergeDeep (a, b) {
+  const merged = { ...a }
+  for (const [name, props] of Object.entries(b)) {merged[name] = { ...merged[name], ...props }}
+  return merged
+}
+
 // https://vuetifyjs.com/en/introduction/why-vuetify/#feature-guides
 export default createVuetify({
   theme: {
     defaultTheme: getInitialTheme(),
     themes: {
-      light: {
-        colors: {
-          // Navy, as on the report sheets (styles/report-sheet.css). The rest of
-          // the spreadsheet look is styles/sheet-look.scss.
-          primary: '#20365C',
-          'surface-light': '#E8EFF7',
-        },
-      },
-      dark: {
-        dark: true,
-        colors: {
-          error: '#F2776D', // red is text here, so light enough to read
-          primary: '#5B82C4', // the same navy, light enough to read on black
-          'surface-light': '#2B3546',
-        },
-      },
+      light: { colors: LOOK_COLORS[look].light },
+      dark: { dark: true, colors: LOOK_COLORS[look].dark },
     },
   },
   // Kill native browser autofill/autocomplete app-wide. Vuetify's "suppress"
@@ -63,14 +61,7 @@ export default createVuetify({
   // is what actually stops Chrome/Brave from re-filling fields.
   // itemsPerPage here is only the fallback: layouts/default.vue overrides it
   // with Settings > General > Rows per table once the settings load.
-  // Nothing moves (see index.html); these ones animate from JavaScript.
-  defaults: {
-    global: { ripple: false },
-    VDialog: { transition: false },
-    VMenu: { transition: false },
-    VTooltip: { transition: false },
-    VSnackbar: { transition: false },
-    VWindow: { transition: false, reverseTransition: false },
+  defaults: mergeDeep(lookDefaults(look), {
     VDataTable: { disableSort: true, itemsPerPage: 15 },
     VDataTableServer: { disableSort: true, itemsPerPage: 15 },
     VDataTableVirtual: { disableSort: true },
@@ -82,7 +73,9 @@ export default createVuetify({
     VNumberInput: { autocomplete: 'suppress' },
     VOtpInput: { autocomplete: 'suppress' },
     VFileInput: { autocomplete: 'suppress' },
-  },
+  }),
+  // <app-switch>: a sliding switch, or a checkbox in the PHP retro look.
+  aliases: { AppSwitch: look === 'retro' ? VCheckbox : VSwitch },
   icons: {
     defaultSet: 'mdi',
     aliases,

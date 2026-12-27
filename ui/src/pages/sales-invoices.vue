@@ -7,6 +7,7 @@
           <v-row>
             <v-col cols="6" md="3">
               <v-select
+                variant="filled"
                 v-model="cashboxId.value.value"
                 density="compact"
                 :error-messages="cashboxId.errorMessage.value"
@@ -19,6 +20,7 @@
             </v-col>
             <v-col cols="6" md="3">
               <v-select
+                variant="filled"
                 v-model="cashboxAccountId.value.value"
                 density="compact"
                 :error-messages="cashboxAccountId.errorMessage.value"
@@ -30,6 +32,7 @@
             </v-col>
             <v-col cols="6" md="3">
               <v-select
+                variant="filled"
                 v-model="shiftId.value.value"
                 density="compact"
                 :error-messages="shiftId.errorMessage.value"
@@ -41,6 +44,7 @@
             </v-col>
             <v-col cols="6" md="3">
               <v-select
+                variant="filled"
                 v-model="inventoryId.value.value"
                 density="compact"
                 :error-messages="inventoryId.errorMessage.value"
@@ -52,6 +56,7 @@
             </v-col>
             <v-col cols="6" md="3">
               <v-select
+                variant="filled"
                 v-model="clientId.value.value"
                 density="compact"
                 :error-messages="clientId.errorMessage.value"
@@ -63,6 +68,7 @@
             </v-col>
             <v-col cols="6" md="3">
               <v-select
+                variant="filled"
                 v-model="salespersonId.value.value"
                 clearable
                 density="compact"
@@ -75,6 +81,7 @@
             </v-col>
             <v-col cols="6" md="3">
               <v-select
+                variant="filled"
                 v-model="priceListId.value.value"
                 clearable
                 density="compact"
@@ -86,6 +93,7 @@
             </v-col>
             <v-col cols="6" md="3">
               <v-text-field
+                variant="filled"
                 v-model.number="discount.value.value"
                 density="compact"
                 :error-messages="discount.errorMessage.value"
@@ -122,6 +130,7 @@
               <tr v-for="(line, idx) in lines" :key="line.key">
                 <td>
                   <v-autocomplete
+                    variant="filled"
                     v-model="line.variantId"
                     density="compact"
                     hide-details
@@ -135,9 +144,9 @@
                     @update:search="onSkuSearch"
                   />
                 </td>
-                <td><v-text-field v-model.number="line.quantity" density="compact" hide-details type="number" /></td>
-                <td><v-text-field v-model.number="line.unitPrice" density="compact" hide-details type="number" /></td>
-                <td><v-text-field v-model.number="line.discount" density="compact" hide-details type="number" /></td>
+                <td><v-text-field variant="filled" v-model.number="line.quantity" density="compact" hide-details type="number" /></td>
+                <td><v-text-field variant="filled" v-model.number="line.unitPrice" density="compact" hide-details type="number" /></td>
+                <td><v-text-field variant="filled" v-model.number="line.discount" density="compact" hide-details type="number" /></td>
                 <td class="text-end">{{ lineTotal(line) }}</td>
                 <td>
                   <v-icon-btn icon="mdi-delete" size="small" variant="text" @click="lines.splice(idx, 1)" />
@@ -254,7 +263,6 @@
             hide-details
             :label="t('Search invoice code or salesperson')"
             prepend-inner-icon="mdi-magnify"
-            variant="outlined"
           />
         </template>
         <template v-else>
@@ -266,7 +274,6 @@
             hide-details
             :label="t('Search wholesale invoices')"
             prepend-inner-icon="mdi-magnify"
-            variant="outlined"
           />
           <v-btn
             v-if="canEdit"

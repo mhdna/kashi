@@ -1,7 +1,7 @@
 // The faces of the report sheets: DejaVu Sans for Latin text and Noto Naskh
 // Arabic for Arabic, each only its own letters (licenses beside the files in
 // assets/fonts). DejaVu is wide for its size, so it is drawn at 92%, as in
-// styles/sheet-look.scss. The same @font-face rules go into
+// styles/looks.scss. The same @font-face rules go into
 // the page and into the print frame the PDF is made from.
 
 import latinBold from '@/assets/fonts/dejavu-sans/latin-700.woff2?url'

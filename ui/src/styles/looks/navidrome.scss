@@ -1,0 +1,149 @@
+// Navidrome's look: Material Design 2 as Navidrome 0.66 has it (colours and
+// sizes only, none of its code). Page and surface colours are in
+// plugins/look.js. A blue 48px bar, a 240px menu with no background, 4px
+// corners, surfaces on a soft shadow with no border, compact tables with a line
+// under every row, filled inputs, buttons in capitals.
+$shadow-1: 0 2px 1px -1px rgba(0, 0, 0, 0.2), 0 1px 1px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.12);
+$shadow-4: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px rgba(0, 0, 0, 0.14), 0 1px 10px rgba(0, 0, 0, 0.12);
+
+// ---- Bar and menu -----------------------------------------------------
+.app-topbar {
+  box-shadow: $shadow-4;
+}
+
+// Status colours on the blue bar, light enough to read there.
+.app-topbar,
+.app-topbar [class*='v-theme--'] {
+  --v-theme-error: 255, 205, 210;
+  --v-theme-success: 200, 230, 201;
+  --v-theme-info: 255, 255, 255;
+  --v-theme-warning: 255, 224, 130;
+}
+
+.nav-drawer {
+  border: 0;
+  background: rgb(var(--v-theme-background));
+}
+
+// On a phone it slides over the page.
+.nav-drawer.v-navigation-drawer--temporary {
+  box-shadow: $shadow-4;
+}
+
+.nav-tree .nav-tree-pages {
+  padding: 0;
+  background: none;
+
+  .v-list-item {
+    min-height: 36px;
+    margin: 0;
+    padding-inline: 32px 12px;
+    border-radius: 0;
+    color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  }
+
+  .v-list-item__prepend > .v-icon {
+    opacity: 1;
+  }
+
+  .v-list-item__spacer {
+    width: 16px;
+  }
+
+  .v-list-item-title {
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+
+  // The page you are on: bold, in the main text colour. No fill, no line.
+  .v-list-item--active {
+    color: rgb(var(--v-theme-on-surface));
+
+    > .v-list-item__overlay {
+      opacity: 0;
+    }
+
+    .v-list-item-title {
+      font-weight: 700;
+    }
+  }
+}
+
+// ---- Surfaces ---------------------------------------------------------
+.v-card--variant-elevated:not(.v-card--flat),
+.v-card--variant-outlined,
+.v-card--variant-tonal {
+  border: 0;
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-on-surface));
+  box-shadow: $shadow-1;
+}
+
+.v-card--variant-tonal > .v-card__underlay {
+  display: none;
+}
+
+.v-card-title {
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0.0075em;
+}
+
+.v-menu > .v-overlay__content > :is(.v-list, .v-card) {
+  box-shadow: $shadow-4;
+}
+
+// ---- Buttons ----------------------------------------------------------
+.v-btn:not(.v-btn--icon) {
+  font-weight: 500;
+  letter-spacing: 0.02857em;
+  text-transform: uppercase;
+}
+
+// A quiet button is only its words; the main one is filled.
+.v-btn--variant-tonal > .v-btn__underlay,
+.v-chip--variant-tonal > .v-chip__underlay {
+  display: none;
+}
+
+.v-chip--variant-tonal {
+  padding-inline: 0;
+  margin-inline-end: 8px;
+}
+
+.v-btn--variant-outlined {
+  border-color: rgba(var(--v-theme-on-surface), 0.23);
+}
+
+// A list of tabs down the side stays in small letters: capitals don't fit.
+.v-tabs--vertical .v-tab.v-btn {
+  text-transform: none;
+}
+
+// An alert is a surface like the others; its icon has the colour.
+.v-alert--variant-tonal {
+  background: rgb(var(--v-theme-surface));
+  box-shadow: $shadow-1;
+
+  > .v-alert__underlay {
+    display: none;
+  }
+
+  > .v-alert__content {
+    color: rgb(var(--v-theme-on-surface));
+  }
+}
+
+// ---- Tables -----------------------------------------------------------
+.v-table > .v-table__wrapper > table {
+  font-variant-numeric: tabular-nums;
+
+  > thead > tr > th {
+    font-weight: 500;
+  }
+
+  > thead > tr > th,
+  > tbody > tr > td {
+    border-bottom: 1px solid var(--sheet-line);
+  }
+}

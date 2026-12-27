@@ -88,14 +88,12 @@
           v-model="form.name"
           density="compact"
           :label="t('Name (printed on the receipt)')"
-          variant="outlined"
         />
         <v-select
           v-model="form.kind"
           density="compact"
           :items="KINDS"
           :label="t('Kind')"
-          variant="outlined"
         />
         <div class="d-flex flex-wrap ga-3">
           <v-text-field
@@ -105,7 +103,6 @@
             min="1"
             style="max-width: 150px"
             type="number"
-            variant="outlined"
           />
           <v-text-field
             v-if="form.kind === 'buy_get'"
@@ -115,7 +112,6 @@
             min="1"
             style="max-width: 150px"
             type="number"
-            variant="outlined"
           />
           <v-text-field
             v-if="form.kind !== 'bundle_price'"
@@ -129,7 +125,6 @@
             style="max-width: 150px"
             suffix="%"
             type="number"
-            variant="outlined"
           />
           <v-text-field
             v-else
@@ -140,7 +135,6 @@
             prefix="$"
             style="max-width: 170px"
             type="number"
-            variant="outlined"
           />
         </div>
         <v-text-field
@@ -156,9 +150,8 @@
           style="max-width: 220px"
           suffix="%"
           type="number"
-          variant="outlined"
         />
-        <v-checkbox
+        <app-switch
           v-if="form.kind === 'buy_get' && Number(form.fallback_percent) > 0"
           v-model="form.fallback_only_without_set"
           color="primary"

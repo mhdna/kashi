@@ -9,6 +9,7 @@
               <v-icon :color="pickedColor" :icon="pickedIcon" size="26" />
             </v-avatar>
             <v-text-field
+              variant="filled"
               v-model="form.name"
               density="compact"
               :error-messages="nameError"
@@ -61,7 +62,7 @@
             />
           </div>
 
-          <v-checkbox
+          <app-switch
             v-model="form.is_active"
             color="primary"
             density="compact"

@@ -10,7 +10,6 @@
           hide-details
           :placeholder="t('Name, phone or what they wrote…')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
       </div>
       <div class="wi__scroll">

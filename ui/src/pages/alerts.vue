@@ -93,7 +93,6 @@
             :label="t('Threshold')"
             min="0"
             type="number"
-            variant="outlined"
             @keyup.enter="saveDefaultThreshold"
           />
         </v-card-text>
@@ -129,7 +128,6 @@
             :label="t('Low-stock threshold')"
             min="0"
             type="number"
-            variant="outlined"
           />
           <div class="text-caption text-medium-emphasis mt-2">
             {{ editHasOverride

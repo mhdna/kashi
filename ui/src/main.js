@@ -8,7 +8,7 @@ import { registerPlugins } from '@/plugins'
 import App from './App.vue'
 
 import '@/styles/global.scss'
-import '@/styles/sheet-look.scss'
+import '@/styles/looks.scss'
 
 installClientLogger()
 

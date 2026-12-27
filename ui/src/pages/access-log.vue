@@ -15,7 +15,6 @@
           item-value="id"
           :items="branches"
           :label="t('Branch')"
-          variant="outlined"
         />
       </v-card-title>
 
@@ -40,7 +39,6 @@
           hide-details
           :items="rangeItems"
           :label="t('Days')"
-          variant="outlined"
         />
         <template v-if="rangePick === 'custom'">
           <v-text-field
@@ -52,7 +50,6 @@
             :label="t('From')"
             :max="today()"
             type="date"
-            variant="outlined"
           />
           <v-text-field
             v-model="customTo"
@@ -63,7 +60,6 @@
             :label="t('To')"
             :max="today()"
             type="date"
-            variant="outlined"
           />
         </template>
         <v-text-field
@@ -75,7 +71,6 @@
           hide-details
           :label="t('Search by name')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
       </div>
       <v-divider />
@@ -560,6 +555,7 @@
   gap: 12px;
 }
 .access-card {
+  border-radius: var(--look-radius);
   display: flex;
   flex-direction: column;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

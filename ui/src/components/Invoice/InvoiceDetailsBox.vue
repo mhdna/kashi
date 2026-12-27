@@ -11,6 +11,7 @@
           <v-menu>
             <template #activator="{ props }">
               <v-select
+                variant="filled"
                 density="compact"
                 :items="['California', 'Colorado', 'Florida', 'Georgia', 'Texas', 'Wyoming']"
                 :label="t('Select')"
@@ -24,6 +25,7 @@
             {{ t('Currency:') }}
           </div>
           <v-select
+            variant="filled"
             density="compact"
             :items="['USD', 'LBP']"
             :label="t('Select')"
@@ -38,6 +40,7 @@
           <v-menu>
             <template #activator="{ props }">
               <v-text-field
+                variant="filled"
                 v-bind="props"
                 v-model="currentDate"
                 density="compact"
@@ -52,6 +55,7 @@
             {{ t('Supplier Invoice:') }}
           </div>
           <v-text-field
+            variant="filled"
             v-bind="props"
             v-model="supplierInvoice"
             density="compact"

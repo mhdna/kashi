@@ -11,7 +11,6 @@
         hide-details
         :items="RANGE_OPTIONS"
         style="max-width: 170px"
-        variant="outlined"
       />
       <v-select
         v-model="selectedBranchIds"
@@ -23,7 +22,6 @@
         :label="t('Branches')"
         multiple
         style="min-width: 220px; max-width: 340px"
-        variant="outlined"
       >
         <template #prepend-item>
           <v-list-item :title="t('All branches')" @click="selectedBranchIds = []" />
@@ -661,6 +659,7 @@
    height -- a flex-grown height feeds back into echarts' autoresize and the
    card grows without bound. */
 .chart-card {
+  border-radius: var(--look-radius);
   padding: 12px 14px 4px;
   margin-bottom: 8px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));

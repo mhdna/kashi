@@ -14,7 +14,6 @@
           hide-details
           :label="t('Search currencies')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <v-text-field
           v-if="tab === 'methods'"
@@ -25,7 +24,6 @@
           hide-details
           :label="t('Search payment methods')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <v-btn
           v-if="canEdit && tab === 'currencies'"
@@ -97,7 +95,7 @@
                   <v-chip v-if="item.is_default" color="primary" size="small">{{ t('Default') }}</v-chip>
                 </template>
                 <template #item.is_active="{ item }">
-                  <v-checkbox
+                  <app-switch
                     color="primary"
                     density="compact"
                     :disabled="!canEdit || item.is_default"
@@ -136,7 +134,7 @@
                   <v-chip v-if="item.reserved" size="small" variant="tonal">{{ t('System') }}</v-chip>
                 </template>
                 <template #item.is_active="{ item }">
-                  <v-checkbox
+                  <app-switch
                     color="primary"
                     density="compact"
                     :disabled="!canEdit || item.reserved"
@@ -170,6 +168,7 @@
         <v-card-title>{{ editingCode ? t('Edit Currency') : t('Add a New Currency') }}</v-card-title>
         <v-card-text>
           <v-text-field
+            variant="filled"
             v-model="currencyForm.code"
             density="compact"
             :disabled="!!editingCode"
@@ -177,22 +176,26 @@
             :label="t('Code')"
           />
           <v-text-field
+            variant="filled"
             v-model="currencyForm.name"
             density="compact"
             :label="t('Name')"
           />
           <v-text-field
+            variant="filled"
             v-model="currencyForm.symbol"
             density="compact"
             :label="t('Symbol')"
           />
           <v-text-field
+            variant="filled"
             v-model.number="currencyForm.valueInDefaultCurrency"
             density="compact"
             :label="t('Value in Default Currency')"
             type="number"
           />
           <v-text-field
+            variant="filled"
             v-model.number="currencyForm.unitsPerUsd"
             density="compact"
             :disabled="editingIsDefault"
@@ -204,6 +207,7 @@
             type="number"
           />
           <v-text-field
+            variant="filled"
             v-model.number="currencyForm.cashRoundingUnit"
             class="mt-3"
             density="compact"
@@ -297,7 +301,6 @@
             hide-details="auto"
             :label="t('Name')"
             :placeholder="t('Cash / Card / Transfer')"
-            variant="outlined"
           />
           <CurrencySelect v-model="methodForm.currencyCode" class="mt-3" />
           <v-text-field
@@ -307,7 +310,6 @@
             hide-details="auto"
             :label="t('Order')"
             type="number"
-            variant="outlined"
           />
           <v-text-field
             v-model="methodForm.color"
@@ -316,7 +318,6 @@
             hide-details="auto"
             :label="t('Accent color (optional)')"
             placeholder="#4CAF50"
-            variant="outlined"
           >
             <template #append-inner>
               <div class="swatch" :style="{ backgroundColor: isValidHex(methodForm.color) ? methodForm.color : 'transparent' }" />
@@ -758,6 +759,7 @@
   flex: 0 1 320px;
 }
 .swatch {
+  border-radius: var(--look-radius);
   width: 18px;
   height: 18px;
   border: 1px solid rgba(128, 128, 128, 0.6);

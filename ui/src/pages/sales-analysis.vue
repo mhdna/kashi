@@ -12,7 +12,6 @@
         :items="years"
         :label="t('Year')"
         style="max-width: 120px"
-        variant="outlined"
       />
       <div class="text-caption text-medium-emphasis">{{ t('Jan through') }}</div>
       <v-select
@@ -21,7 +20,6 @@
         hide-details
         :items="monthItems"
         style="max-width: 130px"
-        variant="outlined"
       />
     </div>
 

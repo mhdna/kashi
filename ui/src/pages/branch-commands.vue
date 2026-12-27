@@ -114,7 +114,6 @@
               :items="typeOptions"
               :placeholder="t('Any type')"
               style="max-width: 200px"
-              variant="outlined"
             />
             <v-select
               v-if="activeBranch"
@@ -127,7 +126,6 @@
               :items="registerOptions"
               :placeholder="t('Any register')"
               style="max-width: 200px"
-              variant="outlined"
             />
           </div>
 
@@ -209,7 +207,6 @@
             hide-details
             :items="SENDABLE_TYPES"
             :label="t('Command')"
-            variant="outlined"
           />
 
           <template v-if="sendForm.type === 'sync_now'">
@@ -224,7 +221,6 @@
               item-value="id"
               :items="[{ id: 0, label: t('Every register') }, ...registerOptions]"
               :label="t('Register')"
-              variant="outlined"
             />
           </template>
 
@@ -242,7 +238,6 @@
               :label="t('Closed shift')"
               :loading="pickerLoading"
               :no-data-text="t('No closed shifts reported yet')"
-              variant="outlined"
             />
           </template>
 
@@ -259,7 +254,6 @@
               item-value="id"
               :items="registerOptions"
               :label="t('Register')"
-              variant="outlined"
             />
             <div class="d-flex ga-3 mb-3">
               <v-select
@@ -269,7 +263,6 @@
                 :items="balanceAccountOptions"
                 :label="t('From')"
                 :loading="pickerLoading"
-                variant="outlined"
               />
               <v-select
                 v-model="sendForm.toAccount"
@@ -278,7 +271,6 @@
                 :items="balanceAccountOptions.filter(name => name !== sendForm.fromAccount)"
                 :label="t('To')"
                 :loading="pickerLoading"
-                variant="outlined"
               />
             </div>
             <v-text-field
@@ -290,7 +282,6 @@
               prefix="$"
               step="0.01"
               type="number"
-              variant="outlined"
             />
             <v-checkbox
               v-if="canTransferNegative"
@@ -325,7 +316,6 @@
               :loading="pickerLoading"
               :no-data-text="t('No matching invoices')"
               no-filter
-              variant="outlined"
             />
           </template>
         </v-card-text>
@@ -716,6 +706,7 @@
   gap: 12px;
 }
 .bc-stat {
+  border-radius: var(--look-radius);
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   padding: 12px 14px;
 }
@@ -739,6 +730,7 @@
   color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .bc-json {
+  border-radius: var(--look-radius);
   font-size: 0.75rem;
   white-space: pre-wrap;
   word-break: break-word;

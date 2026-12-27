@@ -51,7 +51,6 @@
         :items="options"
         :label="t('Location')"
         max-width="260"
-        variant="outlined"
       />
 
       <v-spacer />
@@ -81,6 +80,7 @@
       <v-card-title>{{ t('Add Location') }}</v-card-title>
       <v-card-text>
         <v-text-field
+          variant="filled"
           v-model="newName"
           autofocus
           density="compact"

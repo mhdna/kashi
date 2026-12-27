@@ -14,7 +14,6 @@
           hide-details
           :label="t('Search code')"
           prepend-inner-icon="mdi-magnify"
-          variant="outlined"
         />
         <v-btn-toggle
           v-if="tab === 'coupons'"
@@ -214,6 +213,7 @@
         <v-card-text>
           <form @submit.prevent="submit">
             <v-text-field
+              variant="filled"
               v-model="form.code"
               density="compact"
               :disabled="!!editingCode"
@@ -221,6 +221,7 @@
               :label="t('Code')"
             />
             <v-select
+              variant="filled"
               v-model="form.typeId"
               density="compact"
               :error-messages="formErrors.typeId"
@@ -230,6 +231,7 @@
               :label="t('Coupon Type')"
             />
             <v-select
+              variant="filled"
               v-model="form.categoryId"
               clearable
               density="compact"
@@ -239,6 +241,7 @@
               :label="t('Category')"
             />
             <v-select
+              variant="filled"
               v-model="form.clientId"
               clearable
               density="compact"
@@ -248,6 +251,7 @@
               :label="t('Client (optional)')"
             />
             <v-select
+              variant="filled"
               v-model="form.status"
               density="compact"
               :items="['active', 'inactive']"
@@ -288,6 +292,7 @@
         <v-card-text>
           <form @submit.prevent="submitType">
             <v-text-field
+              variant="filled"
               v-model="typeForm.name"
               density="compact"
               :error-messages="typeFormErrors.name"
@@ -296,6 +301,7 @@
             <v-row>
               <v-col cols="8">
                 <v-text-field
+                  variant="filled"
                   v-model.number="typeForm.valueAmount"
                   density="compact"
                   :error-messages="typeFormErrors.value"
@@ -307,6 +313,7 @@
               </v-col>
               <v-col cols="4">
                 <v-text-field
+                  variant="filled"
                   v-model="typeForm.currencyCode"
                   density="compact"
                   :label="t('Currency')"
@@ -314,6 +321,7 @@
               </v-col>
             </v-row>
             <v-select
+              variant="filled"
               v-model="typeForm.categoryId"
               clearable
               density="compact"
@@ -371,12 +379,14 @@
           <v-card-text>
             <form @submit.prevent="submitList">
               <v-text-field
+                variant="filled"
                 v-model="listForm.name"
                 density="compact"
                 :error-messages="listFormErrors.name"
                 :label="t('Campaign name')"
               />
               <v-select
+                variant="filled"
                 v-model="listForm.typeId"
                 density="compact"
                 :error-messages="listFormErrors.typeId"
@@ -386,6 +396,7 @@
                 :label="t('Coupon Type')"
               />
               <v-text-field
+                variant="filled"
                 v-model.number="listForm.count"
                 density="compact"
                 :error-messages="listFormErrors.count"
@@ -414,6 +425,7 @@
           </v-card-title>
           <v-card-text>
             <v-textarea
+              variant="filled"
               auto-grow
               density="compact"
               :label="t('Codes')"

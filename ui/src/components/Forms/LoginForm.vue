@@ -15,7 +15,6 @@
         density="compact"
         :placeholder="t('Username')"
         prepend-inner-icon="mdi-account-outline"
-        variant="outlined"
         @keyup.enter="submit"
       />
 
@@ -41,7 +40,6 @@
         :placeholder="t('Enter your password')"
         prepend-inner-icon="mdi-lock-outline"
         :type="visible ? 'text' : 'password'"
-        variant="outlined"
         @click:append-inner="visible = !visible"
         @keyup.enter="submit"
       />

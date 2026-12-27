@@ -135,7 +135,6 @@
                 :loading="variantSearchLoading"
                 no-filter
                 return-object
-                variant="outlined"
                 @update:search="onVariantSearch"
               />
               <v-select
@@ -147,7 +146,6 @@
                 :items="saleOptionChoices"
                 :label="t('Sold as')"
                 style="max-width: 150px;"
-                variant="outlined"
               />
               <v-select
                 v-if="kind === 'discount'"
@@ -157,7 +155,6 @@
                 :items="dealChoices"
                 :label="t('Gives')"
                 style="max-width: 190px;"
-                variant="outlined"
               />
               <v-text-field
                 v-if="addDealId === 0"
@@ -169,7 +166,6 @@
                 style="max-width: 140px;"
                 :suffix="cfg.suffix"
                 type="number"
-                variant="outlined"
                 @keyup.enter="addItem"
               />
               <v-btn
@@ -204,7 +200,6 @@
               hide-details
               :label="t('Search products in this list')"
               prepend-inner-icon="mdi-magnify"
-              variant="outlined"
             />
 
             <BulkDeleteBar
@@ -263,7 +258,7 @@
       <v-card>
         <v-card-title>{{ editingList ? (kind === 'price' ? t('Edit Price List') : t('Edit Discount List')) : (kind === 'price' ? t('Add Price List') : t('Add Discount List')) }}</v-card-title>
         <v-card-text>
-          <v-text-field v-model="listForm.name" density="compact" :label="t('Name')" variant="outlined" />
+          <v-text-field v-model="listForm.name" density="compact" :label="t('Name')" />
           <v-row>
             <v-col cols="6">
               <DateField
@@ -283,21 +278,21 @@
             </v-col>
           </v-row>
           <div class="d-flex ga-6">
-            <v-checkbox
+            <app-switch
               v-model="listForm.isActive"
               color="primary"
               density="compact"
               hide-details
               :label="t('Active')"
             />
-            <v-checkbox
+            <app-switch
               v-model="listForm.isDefault"
               color="primary"
               density="compact"
               hide-details
               :label="t('Default')"
             />
-            <v-checkbox
+            <app-switch
               v-model="listForm.isSpecial"
               color="amber-darken-2"
               density="compact"
@@ -339,7 +334,6 @@
             hide-details
             :label="t('Codes or barcodes')"
             rows="5"
-            variant="outlined"
           />
           <div class="d-flex ga-3 mt-3">
             <v-select
@@ -349,7 +343,6 @@
               :items="dealChoices"
               :label="t('Gives')"
               style="max-width: 200px;"
-              variant="outlined"
             />
             <v-text-field
               v-if="bulkDealId === 0"
@@ -360,7 +353,6 @@
               style="max-width: 160px;"
               suffix="%"
               type="number"
-              variant="outlined"
             />
             <v-select
               v-if="bulkDealId === 0"
@@ -370,7 +362,6 @@
               :items="saleOptionChoices"
               :label="t('Only when sold as')"
               style="max-width: 200px;"
-              variant="outlined"
             />
           </div>
           <p v-if="bulkSaleOptionId" class="text-caption text-medium-emphasis mt-1">
@@ -419,7 +410,6 @@
             hide-details
             :items="dealChoices"
             :label="t('Gives')"
-            variant="outlined"
           />
           <v-text-field
             v-if="editItemDealId === 0"
@@ -431,7 +421,6 @@
             :prefix="cfg.prefix"
             :suffix="cfg.suffix"
             type="number"
-            variant="outlined"
             @keyup.enter="saveEditItem"
           />
         </v-card-text>
@@ -472,7 +461,6 @@
             hide-details
             :label="t('Codes or barcodes')"
             rows="5"
-            variant="outlined"
           />
           <v-select
             v-model="optionsSelected"
@@ -483,7 +471,6 @@
             :items="saleOptionChoices.filter(o => o.value)"
             :label="t('Options to ask')"
             multiple
-            variant="outlined"
           />
           <v-alert
             v-if="optionsUnmatched.length > 0"
