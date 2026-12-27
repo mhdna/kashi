@@ -92,7 +92,7 @@ describe('spreadsheet look', () => {
     const red = /dark: true,[\s\S]*?error: '(#\w{6})'/.exec(read('plugins/vuetify.js'))[1]
     const button = /\n\.v-theme--dark \{[\s\S]*?--sheet-button: (#\w{6})/.exec(look)[1]
     expect(contrast(red, '#212121')).toBeGreaterThan(4.5)
-    expect(contrast(red, button)).toBeGreaterThan(4)
+    expect(contrast(red, button)).toBeGreaterThan(4.5)
   })
 
   it('separates with commas, not dots or long dashes', () => {
