@@ -1,7 +1,7 @@
 <template>
   <v-dialog max-width="620" :model-value="modelValue" @update:model-value="emit('update:modelValue', $event)">
     <v-card>
-      <v-card-title class="pt-5 px-6">{{ t('Edit refund · {code}', { code: invoice?.branch_invoice_code }) }}</v-card-title>
+      <v-card-title class="pt-5 px-6">{{ t('Edit refund, {code}', { code: invoice?.branch_invoice_code }) }}</v-card-title>
       <v-card-text class="px-6">
         <p class="text-body-2 text-medium-emphasis mb-4">
           {{ t('Set how much each returned item gives back. The till changes the return, its total and the cash in its drawer, and notes why.') }}
@@ -18,7 +18,7 @@
           <div class="refund-name">
             <div class="text-body-1">{{ row.name }}</div>
             <div class="text-caption text-medium-emphasis">
-              {{ t('{code} · was {credit} · at most {max}', { code: row.code, credit: formatMoney(row.credit), max: formatMoney(row.max) }) }}
+              {{ t('{code}, was {credit}, at most {max}', { code: row.code, credit: formatMoney(row.credit), max: formatMoney(row.max) }) }}
             </div>
           </div>
           <v-text-field
@@ -43,9 +43,9 @@
         <div class="refund-total" data-test="refund-total">
           {{ t('Total') }} {{ formatMoney(edit.oldTotal) }} → <strong>{{ formatMoney(edit.newTotal) }}</strong>
           <span v-if="edit.moved < 0" class="text-medium-emphasis">
-            {{ t('· {amount} more back to the customer', { amount: formatMoney(-edit.moved) }) }}</span>
+            {{ t(', {amount} more back to the customer', { amount: formatMoney(-edit.moved) }) }}</span>
           <span v-else-if="edit.moved > 0" class="text-medium-emphasis">
-            {{ t('· {amount} less back', { amount: formatMoney(edit.moved) }) }}</span>
+            {{ t(', {amount} less back', { amount: formatMoney(edit.moved) }) }}</span>
         </div>
       </v-card-text>
       <v-card-actions class="px-6 pb-4">

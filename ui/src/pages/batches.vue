@@ -36,7 +36,7 @@
                 {{ b.code || `Batch #${b.id}` }}
               </v-list-item-title>
               <v-list-item-subtitle>
-                {{ nullableString(b.supplier_name) || nullableString(b.purchase_code) || '—' }}
+                {{ nullableString(b.supplier_name) || nullableString(b.purchase_code) || '-' }}
               </v-list-item-subtitle>
               <template #append>
                 <v-chip size="x-small" variant="tonal">{{ b.item_count }} SKU{{ b.item_count === 1 ? '' : 's' }}</v-chip>
@@ -79,8 +79,8 @@
                   <span v-if="nullableString(selectedBatch?.purchase_code)">
                     From purchase {{ nullableString(selectedBatch?.purchase_code) }}
                   </span>
-                  <span v-if="nullableString(selectedBatch?.supplier_name)"> — {{ nullableString(selectedBatch?.supplier_name) }}</span>
-                  <span v-if="nullableString(selectedBatch?.inventory_name)"> — {{ nullableString(selectedBatch?.inventory_name) }}</span>
+                  <span v-if="nullableString(selectedBatch?.supplier_name)">: {{ nullableString(selectedBatch?.supplier_name) }}</span>
+                  <span v-if="nullableString(selectedBatch?.inventory_name)">: {{ nullableString(selectedBatch?.inventory_name) }}</span>
                 </div>
               </div>
               <v-spacer />
@@ -150,8 +150,8 @@
                     </thead>
                     <tbody>
                       <tr v-for="it in sortedItems" :key="it.batch_item_id">
-                        <td>{{ it.product_code }} — {{ it.product_name }}</td>
-                        <td class="text-medium-emphasis">{{ it.variant_barcode || '—' }}</td>
+                        <td>{{ it.product_code }}: {{ it.product_name }}</td>
+                        <td class="text-medium-emphasis">{{ it.variant_barcode || '-' }}</td>
                         <td class="text-end">{{ it.quantity_bought }}</td>
                         <td class="text-end">{{ it.quantity_sold }}</td>
                         <td class="text-end">{{ it.remaining_quantity }}</td>
@@ -183,7 +183,7 @@
                         <div class="font-weight-medium">{{ topRevenue.product_name }}</div>
                         <div class="text-success">${{ formatMoney(topRevenue.revenue) }}</div>
                       </template>
-                      <div v-else class="text-medium-emphasis">—</div>
+                      <div v-else class="text-medium-emphasis">-</div>
                     </v-sheet>
 
                     <v-sheet class="insight-card" color="surface-light">
@@ -195,7 +195,7 @@
                         <div class="font-weight-medium">{{ bestSeller.product_name }}</div>
                         <div>{{ bestSeller.quantity_sold }} sold</div>
                       </template>
-                      <div v-else class="text-medium-emphasis">—</div>
+                      <div v-else class="text-medium-emphasis">-</div>
                     </v-sheet>
                   </div>
 
@@ -427,7 +427,7 @@
 
   function purchaseLabel (p) {
     const supplier = nullableString(p.supplier_name)
-    return supplier ? `${p.code} — ${supplier}` : p.code
+    return supplier ? `${p.code}: ${supplier}` : p.code
   }
 
   async function runPurchaseSearch (q) {

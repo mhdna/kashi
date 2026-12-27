@@ -129,7 +129,7 @@
 
   <v-dialog v-model="stockDialog" max-width="820">
     <v-card class="px-4">
-      <v-card-title>{{ t('Stock — {name}', { name: stockTarget?.name }) }}</v-card-title>
+      <v-card-title>{{ t('Stock: {name}', { name: stockTarget?.name }) }}</v-card-title>
       <v-card-text>
         <v-text-field
           v-model="stockSearch"
@@ -154,7 +154,7 @@
           <tbody>
             <tr v-for="row in stockRows" :key="row.variant_id">
               <td>
-                {{ row.product_code }} — {{ row.product_name }}
+                {{ row.product_code }}: {{ row.product_name }}
                 <span v-if="row.color_name || row.size_name" class="text-medium-emphasis">
                   ({{ [row.color_name, row.size_name].filter(Boolean).join(' / ') }})
                 </span>

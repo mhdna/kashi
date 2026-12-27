@@ -25,7 +25,7 @@ describe('which lines kashi can change', () => {
     expect(lockedLineText(oldTillUnknown)).toBe('Update this till to set unknown items')
     expect(canSetLine({ ...shirt, qty: -1 })).toBe(false)
     expect(canSetLine({ ...shirt, barcode: '' })).toBe(false)
-    expect(lockedLineText({ ...shirt, qty: -1 })).toBe('—')
+    expect(lockedLineText({ ...shirt, qty: -1 })).toBe('-')
   })
 })
 
@@ -75,7 +75,7 @@ describe('the override sent to the till', () => {
 
 describe('deal choices', () => {
   it("name the till's deal", () => {
-    expect(unknownDealItems('B1G1').map(c => c.title)).toEqual(['As rung', 'B1G1 · else 30%', 'B1G1 · else 20%', 'No deal'])
+    expect(unknownDealItems('B1G1').map(c => c.title)).toEqual(['As rung', 'B1G1, else 30%', 'B1G1, else 20%', 'No deal'])
     expect(unknownDealItems('').map(c => c.value)).toEqual(['', 'b2g1_30', 'b2g1_20', 'none'])
   })
 })

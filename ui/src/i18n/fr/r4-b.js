@@ -9,7 +9,7 @@ export default {
   'Not counted: no hours worked on record.': 'Non compté : aucune heure travaillée enregistrée.',
   'Not counted: nobody ranked to compare with.': 'Non compté : aucune personne classée à comparer.',
   '{value} ÷ {compare} = {pct}, then min({pct}, {cap}) ÷ {cap} × {weight} = {points}': '{value} ÷ {compare} = {pct}, puis min({pct}, {cap}) ÷ {cap} × {weight} = {points}',
-  "{value} against the team's {compare}: (1 − {value} ÷ (2 × {compare})) × {weight} = {points}": "{value} face à {compare} pour l'équipe : (1 − {value} ÷ (2 × {compare})) × {weight} = {points}",
+  "{value} against the team's {compare}: (1 - {value} ÷ (2 × {compare})) × {weight} = {points}": "{value} face à {compare} pour l'équipe : (1 − {value} ÷ (2 × {compare})) × {weight} = {points}",
   "{value} ÷ the team's {compare} = {ratio}, then min({ratio}, {cap}) ÷ {cap} × {weight} = {points}": "{value} ÷ {compare} de l'équipe = {ratio}, puis min({ratio}, {cap}) ÷ {cap} × {weight} = {points}",
 
   // composables/useClientTiers.js

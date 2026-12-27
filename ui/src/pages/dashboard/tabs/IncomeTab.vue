@@ -159,21 +159,19 @@
   min-width: 110px;
 }
 
-/* The year's sum, top right: a tinted card in the primary colour. */
+/* The year's sum, top right: in a plain box. */
 .year-total {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   padding: 4px 14px;
-  background: rgba(var(--v-theme-primary), 0.14);
+  border: 1px solid var(--sheet-line);
   color: rgb(var(--v-theme-primary));
   line-height: 1.2;
 }
 
 .year-total__label {
   font-size: 0.7rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   opacity: 0.85;
 }
 

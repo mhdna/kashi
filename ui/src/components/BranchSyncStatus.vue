@@ -32,9 +32,9 @@
       <v-expansion-panel v-for="r in registers" :key="r.register_id" :value="r.register_id">
         <v-expansion-panel-title>
           <div class="d-flex flex-wrap align-center ga-2">
-            <span class="font-weight-medium">{{ r.branch_name }} · {{ r.register_code }}</span>
+            <span class="font-weight-medium">{{ r.branch_name }}, {{ r.register_code }}</span>
             <span class="text-caption text-medium-emphasis">
-              {{ r.app_version ? `v${r.app_version} · ` : '' }}{{ t('seen {ago}', { ago: r.last_seen_at ? ago(r.last_seen_at) : t('never') }) }}
+              {{ r.app_version ? `v${r.app_version}, ` : '' }}{{ t('seen {ago}', { ago: r.last_seen_at ? ago(r.last_seen_at) : t('never') }) }}
             </span>
             <v-chip :color="STATES[registerState(r)].color" size="x-small" variant="tonal">
               {{ registerSummary(r) }}
@@ -70,9 +70,9 @@
                     {{ t(STATES[e.state].title) }}
                   </v-chip>
                 </td>
-                <td>{{ e.last_pull_at ? ago(e.last_pull_at) : '—' }}</td>
-                <td>{{ e.items_sent > 0 ? e.items_sent : '—' }}</td>
-                <td>{{ e.latest_change_at ? ago(e.latest_change_at) : '—' }}</td>
+                <td>{{ e.last_pull_at ? ago(e.last_pull_at) : '-' }}</td>
+                <td>{{ e.items_sent > 0 ? e.items_sent : '-' }}</td>
+                <td>{{ e.latest_change_at ? ago(e.latest_change_at) : '-' }}</td>
                 <td class="sync-detail">{{ detail(e) }}</td>
               </tr>
             </tbody>

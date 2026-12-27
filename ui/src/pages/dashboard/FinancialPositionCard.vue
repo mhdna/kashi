@@ -3,7 +3,7 @@
     <div class="d-flex flex-wrap align-center ga-6">
       <!-- Headline + state -->
       <div style="flex: 1 1 220px; min-width: 0">
-        <div class="d-flex align-center text-subtitle-2 text-uppercase text-medium-emphasis mb-1">
+        <div class="d-flex align-center text-subtitle-2 text-medium-emphasis mb-1">
           <v-icon class="me-2" color="primary" :icon="stateIcon" size="20" />
           {{ t('Financial Position') }}
         </div>
@@ -75,7 +75,7 @@
   const stateIcon = computed(() => (isLoss.value ? 'mdi-trending-down' : 'mdi-trending-up'))
 
   const headline = computed(() =>
-    current.value == null ? '—' : formatCompactMoney(current.value),
+    current.value == null ? '-' : formatCompactMoney(current.value),
   )
 
   // Period-over-period change in the net. Undefined when there's no prior
@@ -91,7 +91,7 @@
   const deltaClass = computed(() => (deltaUp.value ? 'text-success' : 'text-error'))
   const deltaText = computed(() => {
     if (deltaPct.value == null) return 'No prior period to compare'
-    const sign = deltaPct.value >= 0 ? '+' : '−'
+    const sign = deltaPct.value >= 0 ? '+' : '-'
     return `${sign}${Math.abs(deltaPct.value).toFixed(1)}% vs. previous period`
   })
 
@@ -109,7 +109,7 @@
       { label: t('Purchases'), value: `$${formatMoney(s.purchases ?? 0)}` },
       {
         label: t('Margin'),
-        value: marginPct.value == null ? '—' : `${marginPct.value.toFixed(1)}%`,
+        value: marginPct.value == null ? '-' : `${marginPct.value.toFixed(1)}%`,
       },
     ]
   })

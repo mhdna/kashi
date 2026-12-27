@@ -65,7 +65,7 @@
       <v-row dense>
         <v-col cols="12" md="8">
           <v-card class="chart-card" variant="flat">
-            <div class="chart-card__title">{{ t('Daily footfall — customers in') }}</div>
+            <div class="chart-card__title">{{ t('Daily footfall, customers in') }}</div>
             <div ref="heatWrapRef" class="ff-heat-wrap">
               <table class="ff-heat" @mouseleave="heatHoverCol = null">
                 <thead>
@@ -135,7 +135,7 @@
         </v-col>
         <v-col cols="12" md="5">
           <v-card class="chart-card" variant="flat">
-            <div class="chart-card__title">{{ t('Branch comparison — total customers in') }}</div>
+            <div class="chart-card__title">{{ t('Branch comparison, total customers in') }}</div>
             <v-chart autoresize class="chart" :option="branchOption" />
           </v-card>
         </v-col>
@@ -398,12 +398,12 @@
       { label: t('Avg in / day'), value: Math.round(totalIn.value / activeDayCount).toLocaleString() },
       {
         label: t('Busiest day'),
-        value: busiestDay.value ? String(busiestDay.value.n) : '—',
+        value: busiestDay.value ? String(busiestDay.value.n) : '-',
         hint: busiestDay.value ? new Date(`${busiestDay.value.day}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '',
       },
       {
         label: t('Busiest branch'),
-        value: busiestBranch.value ? String(busiestBranch.value.n) : '—',
+        value: busiestBranch.value ? String(busiestBranch.value.n) : '-',
         hint: busiestBranch.value ? branchName(busiestBranch.value.id) : '',
       },
     ]

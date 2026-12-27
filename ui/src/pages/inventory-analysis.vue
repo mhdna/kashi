@@ -115,7 +115,7 @@
               <template #item.units_sold_30d="{ item }">{{ item.units_sold_30d.toLocaleString() }}</template>
               <template #item.days_of_inventory="{ item }">
                 <span v-if="item.days_of_inventory != null">{{ item.days_of_inventory }}</span>
-                <span v-else class="text-disabled">—</span>
+                <span v-else class="text-disabled">-</span>
               </template>
             </v-data-table>
           </v-card>
@@ -126,7 +126,7 @@
       <v-window-item value="low-stock">
         <v-container class="pa-4 pt-2" fluid>
           <div class="text-caption text-medium-emphasis mb-2">
-            {{ t('Total on-hand across every location, company-wide — not filterable by branch.') }}
+            {{ t('Total on-hand across every location, company-wide, not filterable by branch.') }}
           </div>
           <v-row dense>
             <v-col cols="6" md="3">
@@ -192,7 +192,7 @@
       <v-window-item value="slow-movers">
         <v-container class="pa-4 pt-2" fluid>
           <div class="text-caption text-medium-emphasis mb-2">
-            {{ t('Carrying stock company-wide — not filterable by branch.') }}
+            {{ t('Carrying stock company-wide, not filterable by branch.') }}
           </div>
           <v-row dense>
             <v-col cols="6" md="3">
@@ -243,7 +243,7 @@
               <template #item.units_sold_90d="{ item }">{{ item.units_sold_90d.toLocaleString() }}</template>
               <template #item.days_of_inventory="{ item }">
                 <span v-if="item.days_of_inventory != null">{{ item.days_of_inventory }}</span>
-                <span v-else class="text-disabled">—</span>
+                <span v-else class="text-disabled">-</span>
               </template>
               <template #item.category="{ item }">
                 <v-chip :color="item.category === 'dead' ? 'error' : 'warning'" size="small" variant="tonal">{{ item.category }}</v-chip>
@@ -364,7 +364,7 @@
   })
 
   const statusColor = computed(() => ({ healthy: 'success', warning: 'warning', critical: 'error' }[overview.value?.status] || 'grey'))
-  const statusLabel = computed(() => ({ healthy: t('Healthy'), warning: t('Needs Attention'), critical: t('Critical') }[overview.value?.status] || '—'))
+  const statusLabel = computed(() => ({ healthy: t('Healthy'), warning: t('Needs Attention'), critical: t('Critical') }[overview.value?.status] || '-'))
 
   const locationOptions = computed(() =>
     locations.value
@@ -379,7 +379,7 @@
     if (!src) return []
     const daysOfInventory = selectedLocation.value ? selectedLocation.value.days_of_inventory : overview.value.days_of_inventory
     const base = [
-      { label: t('Days of inventory'), value: daysOfInventory == null ? '—' : String(daysOfInventory) },
+      { label: t('Days of inventory'), value: daysOfInventory == null ? '-' : String(daysOfInventory) },
       { label: t('Inventory value'), value: formatMoney(src.inventory_value) },
       { label: t('Units on hand'), value: (src.total_units ?? 0).toLocaleString() },
       { label: t('Units sold (30d)'), value: (src.units_sold_30d ?? 0).toLocaleString() },

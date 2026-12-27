@@ -83,7 +83,7 @@
               </span>
             </v-card-title>
             <v-card-subtitle v-if="hasSale(reg)">
-              {{ cartOf(reg).client || t('No client yet') }} · {{ cartOf(reg).salesperson || t('No salesperson yet') }}
+              {{ cartOf(reg).client || t('No client yet') }}, {{ cartOf(reg).salesperson || t('No salesperson yet') }}
             </v-card-subtitle>
           </v-card-item>
 
@@ -147,17 +147,17 @@
                         <span class="font-weight-medium">{{ line.name }}</span>
                       </div>
                       <div class="text-caption text-medium-emphasis">
-                        <span v-if="line.unknown && line.unknownDeal" class="me-1">{{ unknownDealText(line) }} ·</span>{{ line.code }}<span v-if="line.variant"> · {{ line.variant }}</span><span v-if="line.saleOption"> · {{ line.saleOption }}</span>
+                        <span v-if="line.unknown && line.unknownDeal" class="me-1">{{ unknownDealText(line) }},</span>{{ line.code }}<span v-if="line.variant">, {{ line.variant }}</span><span v-if="line.saleOption">, {{ line.saleOption }}</span>
                       </div>
                     </td>
                     <td class="text-end">{{ line.qty }}</td>
                     <td class="text-end text-no-wrap">
                       {{ money(line.listPriceCents) }}
-                      <span v-if="line.listDiscount" class="text-error"> −{{ line.listDiscount }}%</span>
+                      <span v-if="line.listDiscount" class="text-error"> -{{ line.listDiscount }}%</span>
                     </td>
                     <td class="text-end text-no-wrap">
                       {{ money(line.priceCents) }}
-                      <span v-if="line.discount" class="text-error"> −{{ line.discount }}%</span>
+                      <span v-if="line.discount" class="text-error"> -{{ line.discount }}%</span>
                       <v-chip
                         v-if="line.deal"
                         class="ms-1"
@@ -239,10 +239,10 @@
               <div class="d-flex align-center mt-3 ga-2 flex-wrap">
                 <div>
                   <div v-if="cartOf(reg).invoiceDiscountCents" class="text-caption">
-                    {{ cartOf(reg).invoiceDiscountName || t('Invoice discount') }}: −{{ money(cartOf(reg).invoiceDiscountCents) }}
+                    {{ cartOf(reg).invoiceDiscountName || t('Invoice discount') }}: -{{ money(cartOf(reg).invoiceDiscountCents) }}
                   </div>
                   <div class="text-h6">
-                    {{ t('Total {amount}', { amount: cartOf(reg).totalCents == null ? '—' : money(cartOf(reg).totalCents) }) }}
+                    {{ t('Total {amount}', { amount: cartOf(reg).totalCents == null ? '-' : money(cartOf(reg).totalCents) }) }}
                   </div>
                 </div>
                 <v-spacer />

@@ -120,7 +120,7 @@
                   :title="t('Not a recognizable phone number')"
                 />
                 <span v-else-if="countryFlag(item.phone_country)">{{ countryFlag(item.phone_country) }}</span>
-                {{ item.phone || '—' }}
+                {{ item.phone || '-' }}
               </div>
             </div>
 
@@ -203,7 +203,7 @@
                     :title="t('Not a recognizable phone number')"
                   />
                   <span v-else-if="countryFlag(detailClient.phone_country)">{{ countryFlag(detailClient.phone_country) }}</span>
-                  {{ detailClient.phone || '—' }}
+                  {{ detailClient.phone || '-' }}
                 </span>
               </template>
             </v-list-item>
@@ -453,9 +453,9 @@
   }
 
   function formatDate (value) {
-    if (!value) return '—'
+    if (!value) return '-'
     const d = new Date(value)
-    return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString()
+    return Number.isNaN(d.getTime()) ? '-' : d.toLocaleDateString()
   }
 
   const search = ref('')
@@ -598,11 +598,11 @@
    client_phone_cleanup.go's phone_valid) -- not a foreign number, which is
    valid and just gets its flag instead. */
 .client-row-bad-phone {
-  background-color: rgba(var(--v-theme-error), 0.08);
+  background: var(--sheet-yellow);
 }
 
 .client-row-bad-phone:hover {
-  background-color: rgba(var(--v-theme-error), 0.14);
+  background: var(--sheet-yellow);
 }
 
 .client-row-main {

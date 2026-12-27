@@ -205,7 +205,7 @@ export function describeBranchActivity (message, branchName) {
 
     case 'branch_attendance_event': {
       return {
-        text: `${branch}: attendance${message.label ? ` — ${message.label}` : ''}`,
+        text: `${branch}: attendance${message.label ? `: ${message.label}` : ''}`,
         shortText: `${branch}: attendance`,
         color: 'info',
         icon: 'mdi-fingerprint',
@@ -236,7 +236,7 @@ export function describeBranchActivity (message, branchName) {
         rejected: 'time change no',
       }[message.kind] ?? 'attendance change'
       return {
-        text: `${branch}: ${verb}${message.label ? ` — ${message.label}` : ''}`,
+        text: `${branch}: ${verb}${message.label ? `: ${message.label}` : ''}`,
         shortText: `${branch}: ${shortVerb}`,
         color: message.kind === 'rejected' ? 'warning' : 'info',
         icon: attendanceChangeIcon(message.kind),
@@ -252,7 +252,7 @@ export function describeBranchActivity (message, branchName) {
       const soFar = message.amount ?? 0
       const trendIcon = isOut ? 'mdi-account-arrow-left' : 'mdi-account-arrow-right'
       return {
-        text: `${branch}: customer ${word} — ${soFar} ${word} today`,
+        text: `${branch}: customer ${word}: ${soFar} ${word} today`,
         shortText: `${branch}: ${soFar} ${word}`,
         // "in" reads as an arrival and gets the warm orange accent; "out"
         // stays the neutral info blue.

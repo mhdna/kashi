@@ -189,7 +189,7 @@
   function money (cents) {
     const n = Number(cents || 0) / 100
     const abs = Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    return `${n < 0 ? '−' : ''}$${abs}`
+    return `${n < 0 ? '-' : ''}$${abs}`
   }
 </script>
 

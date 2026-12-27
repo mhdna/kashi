@@ -316,9 +316,9 @@
                       </v-avatar>
                     </template>
                     <v-list-item-title class="font-weight-medium">{{ item.description }}</v-list-item-title>
-                    <v-list-item-subtitle>{{ prettyDate(item.created_at) }} · {{ categoryLabel(item.category_id) }}</v-list-item-subtitle>
+                    <v-list-item-subtitle>{{ prettyDate(item.created_at) }}, {{ categoryLabel(item.category_id) }}</v-list-item-subtitle>
                     <template #append>
-                      <span class="text-error font-weight-medium">−{{ money(item.amount) }} {{ item.currency_code }}</span>
+                      <span class="text-error font-weight-medium">-{{ money(item.amount) }} {{ item.currency_code }}</span>
                     </template>
                   </v-list-item>
                   <v-divider v-if="i < filteredExpenses.length - 1" />
@@ -395,7 +395,7 @@
                     </template>
                     <v-list-item-title class="font-weight-medium" :class="{ 'text-decoration-line-through': isCancelled(item) }">{{ item.description }}</v-list-item-title>
                     <v-list-item-subtitle>
-                      {{ prettyDate(item.occurred_at) }} · {{ branchName(item.branch_id) }} · {{ categoryLabel(item.category_id) }}
+                      {{ prettyDate(item.occurred_at) }}, {{ branchName(item.branch_id) }}, {{ categoryLabel(item.category_id) }}
                     </v-list-item-subtitle>
                     <template #append>
                       <v-chip
@@ -406,7 +406,7 @@
                         size="small"
                         variant="tonal"
                       >
-                        From central · من المركزي
+                        From central, من المركزي
                       </v-chip>
                       <v-chip
                         v-if="isCancelled(item)"
@@ -418,7 +418,7 @@
                       <span
                         class="font-weight-medium"
                         :class="isCancelled(item) ? 'text-medium-emphasis text-decoration-line-through' : 'text-error'"
-                      >−{{ money(item.amount) }} {{ item.currency_code }}</span>
+                      >-{{ money(item.amount) }} {{ item.currency_code }}</span>
                       <!-- Only a till's own expense: one entered here has no shift to keep it out of. -->
                       <v-icon-btn
                         v-if="canEdit && !isCancelled(item) && item.branch_cashbox_account_id !== 0"

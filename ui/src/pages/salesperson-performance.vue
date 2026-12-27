@@ -215,7 +215,7 @@
             <li><strong>{{ t('Net sales') }}</strong> {{ t('= what was sold minus what came back. A return or exchange counts for whoever made the sale.') }}</li>
             <li><strong>{{ t('Target reached') }}</strong> {{ t('= net sales ÷ their target (the branch target shared by hours worked), up to 150%: points = min(reached, 150%) ÷ 150% × {target}.', { target: weight('target') }) }}</li>
             <li><strong>{{ t('Sales per hour, average sale, items per sale') }}</strong> {{ t('are compared with the team, up to 1.5 times it: points = min(theirs ÷ team, 1.5) ÷ 1.5 × weight.') }}</li>
-            <li><strong>{{ t('Return rate') }}</strong>{{ t(', lower is better: points = (1 − theirs ÷ (2 × team)) × {returnRate}, never under 0.', { returnRate: weight('returnRate') }) }}</li>
+            <li><strong>{{ t('Return rate') }}</strong>{{ t(', lower is better: points = (1 - theirs ÷ (2 × team)) × {returnRate}, never under 0.', { returnRate: weight('returnRate') }) }}</li>
             <li>{{ t("Discounts don't count: most come from the discount list, not the salesperson, and selling at a discount already lowers net sales against the target and per hour.") }}</li>
             <li>{{ t('Ranked with at least {minInvoices} invoices and {minHours} hours worked. A part with no data (no target, no hours) is left out and the score is out of the rest.', { minInvoices: SCORE_RULE.minInvoices, minHours: SCORE_RULE.minHours }) }}</li>
             <li>{{ t('Grades: A from 85, B from 70, C from 55, D under 55.') }}</li>
@@ -366,7 +366,7 @@
                 <span class="font-weight-medium" :class="item.type === 'Discount' ? 'text-warning' : 'text-error'">{{ t(item.type) }}</span>
               </template>
               <template #item.date="{ item }">{{ formatDate(item.date) }}</template>
-              <template #item.originalPrice="{ item }">{{ item.originalPrice == null ? '—' : formatUSD(item.originalPrice) }}</template>
+              <template #item.originalPrice="{ item }">{{ item.originalPrice == null ? '-' : formatUSD(item.originalPrice) }}</template>
               <template #item.finalPrice="{ item }">{{ formatUSD(item.finalPrice) }}</template>
               <template #item.amount="{ item }"><strong>{{ formatUSD(item.amount) }}</strong></template>
             </v-data-table>
@@ -507,7 +507,7 @@
         id: `${invoice.id}-${item.id ?? index}`,
         date: invoice.occurred_at || invoice.created_at || invoice.received_at,
         invoiceCode: invoice.branch_invoice_code || invoice.invoice_code || `#${invoice.id}`,
-        product: item.product_name || item.product_code || t('Product #{id}', { id: item.branch_product_id ?? item.product_id ?? '—' }),
+        product: item.product_name || item.product_code || t('Product #{id}', { id: item.branch_product_id ?? item.product_id ?? '-' }),
         quantity: Math.abs(Number(item.quantity) || 0),
         finalPrice: Number(item.unit_price) || 0,
       }
@@ -529,7 +529,7 @@
           id: `${common.id}-override`,
           type: 'Price override',
           originalPrice: originalUnitPrice(item),
-          percentage: '—',
+          percentage: '-',
           amount: overrideAmount,
         })
       }
@@ -646,7 +646,7 @@
 
   function formatDate (value) {
     const date = new Date(value)
-    return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString()
+    return Number.isNaN(date.getTime()) ? '-' : date.toLocaleString()
   }
   function initials (name) {
     return name.split(/\s+/).map(part => part[0]).slice(0, 2).join('').toUpperCase()
@@ -784,7 +784,7 @@
   .performance-page { max-width: 1500px; }
   .formula-card { border-inline-start: 4px solid rgb(var(--v-theme-primary)); }
   .performance-row { cursor: pointer; transition: background-color .15s ease; }
-  .performance-row:hover, .performance-row:focus-visible { background: rgba(var(--v-theme-primary), .04); outline: none; }
+  .performance-row:hover, .performance-row:focus-visible { background: var(--sheet-yellow); outline: none; }
   .performance-row + .performance-row { border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity)); }
   .performance-table :deep(tbody tr) { cursor: pointer; }
   .adjustments-dialog-card {

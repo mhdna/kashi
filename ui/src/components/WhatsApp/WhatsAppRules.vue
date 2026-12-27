@@ -112,10 +112,10 @@
           <span v-if="testResult.rule_index >= 0">
             {{ t('decided by') }} <strong>{{ testResult.rule_index + 1 }}. {{ testResult.rule_name }}</strong>
           </span>
-          <span v-else class="text-medium-emphasis">{{ t('no rule matches — the default applies') }}</span>
+          <span v-else class="text-medium-emphasis">{{ t('no rule matches, the default applies') }}</span>
           <span v-if="testResult.action !== 'skip'" class="text-medium-emphasis">
             {{ t('template') }} <code>{{ testResult.template_name || t('(none set)') }}</code>
-            ({{ testResult.template_lang }}) {{ t('filled with') }} <code>{{ testResult.template_params || '—' }}</code>
+            ({{ testResult.template_lang }}) {{ t('filled with') }} <code>{{ testResult.template_params || '-' }}</code>
           </span>
           <span v-if="testResult.last_sent_at" class="text-caption text-medium-emphasis">
             {{ t('this number was last messaged') }} {{ new Date(testResult.last_sent_at).toLocaleDateString() }}
@@ -297,7 +297,7 @@
               v-model="rule.messaged_within_days"
               density="compact"
               :disabled="!canEdit"
-              :hint="t('Matches a client already messaged this recently — use with Don\'t send to avoid spamming.')"
+              :hint="t('Matches a client already messaged this recently, use with Don\'t send to avoid spamming.')"
               :label="t('Client was messaged in the last … days')"
               min="0"
               persistent-hint
@@ -546,7 +546,7 @@
     const min = cents(rule.min_total)
     const max = cents(rule.max_total)
     const or = t('or')
-    if (min != null && max != null) parts.push(t('the total is {min}–{max}', { min: `$${min / 100}`, max: `$${max / 100}` }))
+    if (min != null && max != null) parts.push(t('the total is {min} to {max}', { min: `$${min / 100}`, max: `$${max / 100}` }))
     else if (min != null) parts.push(t('the total is at least {amount}', { amount: `$${min / 100}` }))
     else if (max != null) parts.push(t('the total is at most {amount}', { amount: `$${max / 100}` }))
     if (rule.branch_ids.length > 0) parts.push(t("it's at {branches}", { branches: rule.branch_ids.map(id => branchName(id)).join(` ${or} `) }))
@@ -589,7 +589,7 @@
   function clientLabel (digits) {
     const c = knownClients.get(digits)
       ?? [...knownClients.values()].find(k => k.digits.slice(-8) === digits.slice(-8))
-    return c ? `${c.name} · ${formatPhone(digits)}` : formatPhone(digits)
+    return c ? `${c.name}, ${formatPhone(digits)}` : formatPhone(digits)
   }
 
   let searchTimer = 0
@@ -616,7 +616,7 @@
     const items = new Map()
     for (const digits of rule.client_phones) items.set(digits, { digits, label: clientLabel(digits) })
     for (const c of searchResults.value) {
-      if (!items.has(c.digits)) items.set(c.digits, { digits: c.digits, label: `${c.name} · ${formatPhone(c.digits)}` })
+      if (!items.has(c.digits)) items.set(c.digits, { digits: c.digits, label: `${c.name}, ${formatPhone(c.digits)}` })
     }
     const typed = searchText.value.replaceAll(/\D/g, '')
     if (typed.length >= 8 && !items.has(typed)) {
@@ -693,7 +693,7 @@
 }
 .wr-rule--hit {
   border-color: rgb(var(--v-theme-primary));
-  background: rgba(var(--v-theme-primary), 0.06);
+  background: var(--sheet-yellow);
 }
 .wr-rule--off {
   opacity: 0.6;

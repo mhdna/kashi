@@ -91,15 +91,15 @@
               <template #item.invoice_count="{ item }">{{ item.invoice_count.toLocaleString() }}</template>
               <template #item.category="{ item }">
                 <span v-if="item.category">{{ item.category }}</span>
-                <span v-else class="text-disabled">—</span>
+                <span v-else class="text-disabled">-</span>
               </template>
               <template #item.subcategory="{ item }">
                 <span v-if="item.subcategory">{{ item.subcategory }}</span>
-                <span v-else class="text-disabled">—</span>
+                <span v-else class="text-disabled">-</span>
               </template>
               <template #item.brand="{ item }">
                 <span v-if="item.brand">{{ item.brand }}</span>
-                <span v-else class="text-disabled">—</span>
+                <span v-else class="text-disabled">-</span>
               </template>
             </v-data-table>
           </v-card>
@@ -174,16 +174,16 @@
     { label: t('Products sold'), value: props.products.length.toLocaleString() },
     {
       label: t('Avg revenue / unit'),
-      value: totalQuantity.value > 0 ? formatMoney(Math.round(totalRevenue.value / totalQuantity.value)) : '—',
+      value: totalQuantity.value > 0 ? formatMoney(Math.round(totalRevenue.value / totalQuantity.value)) : '-',
     },
     {
       label: t('Top product'),
-      value: topProduct.value ? formatMoney(topProduct.value.revenue) : '—',
+      value: topProduct.value ? formatMoney(topProduct.value.revenue) : '-',
       hint: topProduct.value?.product_name ?? '',
     },
     {
       label: t('Top category'),
-      value: topCategory.value ? formatMoney(topCategory.value.value) : '—',
+      value: topCategory.value ? formatMoney(topCategory.value.value) : '-',
       hint: topCategory.value?.name ?? '',
     },
   ])

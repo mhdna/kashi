@@ -390,7 +390,7 @@
   background: rgba(var(--v-theme-on-surface), 0.04);
 }
 .wi__chat--open {
-  background: rgba(var(--v-theme-primary), 0.1);
+  background: var(--sheet-yellow);
 }
 .wi__title,
 .wi__preview {
@@ -494,7 +494,6 @@
   border-radius: 7px;
   font-size: 0.7rem;
   text-align: center;
-  text-transform: uppercase;
   color: #54656f;
   background: #ffffffd9;
 }

@@ -63,7 +63,7 @@
         <v-col cols="12" md="4">
           <v-card class="chart-card" variant="flat">
             <div class="chart-card__title">{{ t('Sales by Category') }}</div>
-            <div class="chart-card__subtitle">{{ t('Top five · mark is the same months last year') }}</div>
+            <div class="chart-card__subtitle">{{ t('Top five, mark is the same months last year') }}</div>
             <v-chart autoresize class="chart" :option="productOption" />
           </v-card>
         </v-col>
@@ -204,11 +204,11 @@
     const costHint = coverage != null && coverage < 100 ? t('{pct}% of sales have a known cost', { pct: Math.round(coverage) }) : ''
     return [
       { label: t('Sales'), value: money(r?.sales), delta: r?.sales_change_pct ?? null },
-      { label: t('Sales Target'), value: r?.target == null ? '—' : money(r.target), hint: r?.target == null ? t('No branch targets set') : '' },
-      { label: t('Target Achievement'), value: r?.target_pct == null ? '—' : '', progress: r?.target_pct == null ? null : Math.round(r.target_pct) },
+      { label: t('Sales Target'), value: r?.target == null ? '-' : money(r.target), hint: r?.target == null ? t('No branch targets set') : '' },
+      { label: t('Target Achievement'), value: r?.target_pct == null ? '-' : '', progress: r?.target_pct == null ? null : Math.round(r.target_pct) },
       { label: t('Sales Last Year'), value: money(r?.sales_last_year) },
       { label: t('Gross Profit'), value: money(r?.gross_profit), hint: costHint },
-      { label: t('Gross Profit Margin'), value: r?.gross_margin_pct == null ? '—' : `${Math.round(r.gross_margin_pct)}%`, hint: costHint },
+      { label: t('Gross Profit Margin'), value: r?.gross_margin_pct == null ? '-' : `${Math.round(r.gross_margin_pct)}%`, hint: costHint },
     ]
   })
 
@@ -295,7 +295,7 @@
     }
     return {
       grid: { top: 16, right: 12, bottom: 24, left: 44 },
-      tooltip: { trigger: 'axis', appendTo: 'body', valueFormatter: v => (v == null ? '—' : '$' + v.toLocaleString('en-US')) },
+      tooltip: { trigger: 'axis', appendTo: 'body', valueFormatter: v => (v == null ? '-' : '$' + v.toLocaleString('en-US')) },
       xAxis: { type: 'category', data: months.value, ...catAxis.value },
       yAxis: { type: 'value', ...valAxis.value },
       series: [
@@ -381,7 +381,7 @@
 
   const growthOption = computed(() => ({
     grid: { top: 24, right: 12, bottom: 24, left: 40 },
-    tooltip: { trigger: 'axis', appendTo: 'body', valueFormatter: v => (v == null ? '—' : `${v}%`) },
+    tooltip: { trigger: 'axis', appendTo: 'body', valueFormatter: v => (v == null ? '-' : `${v}%`) },
     xAxis: { type: 'category', data: months.value, ...catAxis.value },
     yAxis: {
       type: 'value',
@@ -458,8 +458,6 @@
 .chart-card__title {
   font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   opacity: 0.7;
 }
 

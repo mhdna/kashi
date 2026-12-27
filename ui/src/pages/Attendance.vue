@@ -90,7 +90,7 @@
           <v-chip
             :color="item.type?.toLowerCase().includes('out') ? 'deep-orange' : 'green'"
             size="x-small"
-            :text="item.type || '—'"
+            :text="item.type || '-'"
           />
         </template>
         <!-- A punch an approved change created (a missed punch added, or a
@@ -104,7 +104,7 @@
             :title="item.change_note"
             variant="tonal"
           >
-            {{ t('{note} · by {by}', { note: item.change_note || t('Changed'), by: item.changed_by }) }}
+            {{ t('{note}, by {by}', { note: item.change_note || t('Changed'), by: item.changed_by }) }}
           </v-chip>
           <span v-else>{{ item.status }}</span>
         </template>

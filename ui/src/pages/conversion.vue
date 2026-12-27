@@ -67,7 +67,7 @@
           <v-card class="chart-card" variant="flat">
             <div class="chart-card__title">{{ t('Conversion rate by month') }}</div>
             <div v-if="tooManyBranchesForTrend" class="chart-card__subtitle">
-              {{ activeBranchIds.length }} branches selected — showing the combined rate. Narrow the branch filter to compare individual lines.
+              {{ activeBranchIds.length }} branches selected, showing the combined rate. Narrow the branch filter to compare individual lines.
             </div>
             <v-chart autoresize class="chart" :option="monthlyOption" />
           </v-card>
@@ -90,7 +90,7 @@
         </v-col>
         <v-col cols="12" md="5">
           <v-card class="chart-card" variant="flat">
-            <div class="chart-card__title">{{ t('Branch comparison — conversion rate') }}</div>
+            <div class="chart-card__title">{{ t('Branch comparison, conversion rate') }}</div>
             <v-chart autoresize class="chart" :option="branchOption" />
           </v-card>
         </v-col>
@@ -100,7 +100,7 @@
       <v-row dense>
         <v-col cols="12">
           <v-card class="chart-card" variant="flat">
-            <div class="chart-card__title">{{ t('Conversion rate — month × branch') }}</div>
+            <div class="chart-card__title">{{ t('Conversion rate, month × branch') }}</div>
             <div class="table-scroll">
               <v-table density="compact">
                 <thead>
@@ -340,7 +340,7 @@
     return `${(x * 100).toFixed(1)}%`
   }
   function pctOrDash (x) {
-    return x == null ? '—' : pct(x)
+    return x == null ? '-' : pct(x)
   }
   const rate = (invoices, visitors) => (visitors > 0 ? invoices / visitors : null)
 
@@ -422,7 +422,7 @@
     return [
       {
         label: t('Conversion rate'),
-        value: overallRate.value == null ? '—' : pct(overallRate.value),
+        value: overallRate.value == null ? '-' : pct(overallRate.value),
         delta,
         hint: t('invoices ÷ visitors'),
       },
@@ -430,12 +430,12 @@
       { label: t('Invoices'), value: totalInvoices.value.toLocaleString() },
       {
         label: t('Avg invoice'),
-        value: totalInvoices.value > 0 ? money(totalRevenue.value / totalInvoices.value) : '—',
+        value: totalInvoices.value > 0 ? money(totalRevenue.value / totalInvoices.value) : '-',
         hint: t('revenue ÷ invoices'),
       },
       {
         label: t('Revenue / visitor'),
-        value: totalVisitors.value > 0 ? money(totalRevenue.value / totalVisitors.value) : '—',
+        value: totalVisitors.value > 0 ? money(totalRevenue.value / totalVisitors.value) : '-',
       },
       { label: t('Revenue'), value: money(totalRevenue.value) },
     ]
@@ -500,7 +500,7 @@
       tooltip: {
         trigger: 'axis',
         appendTo: 'body',
-        valueFormatter: v => (v == null ? '—' : `${v}%`),
+        valueFormatter: v => (v == null ? '-' : `${v}%`),
       },
       legend: series.length > 1 ? { ...legendBase.value, data: series.map(s => s.name) } : undefined,
       xAxis: { type: 'category', data: months.value.map(m => monthLabel(m)), ...catAxis.value },
@@ -524,7 +524,7 @@
     })
     return {
       grid: { top: 16, right: 12, bottom: 24, left: 40 },
-      tooltip: { trigger: 'axis', appendTo: 'body', valueFormatter: v => (v == null ? '—' : `${v}%`) },
+      tooltip: { trigger: 'axis', appendTo: 'body', valueFormatter: v => (v == null ? '-' : `${v}%`) },
       xAxis: { type: 'category', data: LABELS, ...catAxis.value },
       yAxis: { type: 'value', axisLabel: { ...valAxis.value.axisLabel, formatter: v => `${Math.round(v)}%` }, splitLine: valAxis.value.splitLine },
       series: [{

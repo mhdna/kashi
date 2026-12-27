@@ -97,8 +97,8 @@
         <v-row no-gutters>
           <v-col cols="12" md="8">
             <v-card border class="fill-height" flat tile>
-              <v-card-title class="text-caption text-uppercase text-grey py-1 px-3">
-                {{ t('Hour by hour — net income & customers in') }}
+              <v-card-title class="text-caption text-grey py-1 px-3">
+                {{ t('Hour by hour, net income & customers in') }}
               </v-card-title>
               <v-divider />
               <v-chart autoresize class="chart" :option="hourlyOption" />
@@ -109,7 +109,7 @@
           </v-col>
           <v-col v-if="!branchId && branchRows.length > 1" cols="12">
             <v-card border class="fill-height" flat tile>
-              <v-card-title class="text-caption text-uppercase text-grey py-1 px-3">{{ t('Branches') }}</v-card-title>
+              <v-card-title class="text-caption text-grey py-1 px-3">{{ t('Branches') }}</v-card-title>
               <v-divider />
               <v-data-table
                 density="compact"
@@ -120,11 +120,11 @@
                 :mobile="smAndDown"
               >
                 <template #item.net_total="{ item }">{{ money(item.net_total) }}</template>
-                <template #item.avg_ticket="{ item }">{{ item.avg_ticket == null ? '—' : money(item.avg_ticket) }}</template>
+                <template #item.avg_ticket="{ item }">{{ item.avg_ticket == null ? '-' : money(item.avg_ticket) }}</template>
                 <template #item.return_total="{ item }">
-                  {{ item.return_count ? `${item.return_count} · ${money(item.return_total)}` : '—' }}
+                  {{ item.return_count ? `${item.return_count}, ${money(item.return_total)}` : '-' }}
                 </template>
-                <template #item.conversion="{ item }">{{ item.conversion == null ? '—' : `${item.conversion}%` }}</template>
+                <template #item.conversion="{ item }">{{ item.conversion == null ? '-' : `${item.conversion}%` }}</template>
               </v-data-table>
             </v-card>
           </v-col>
@@ -146,7 +146,7 @@
       <!-- Invoices -->
       <v-window-item value="invoices">
         <v-card border flat tile>
-          <v-card-title class="text-caption text-uppercase text-grey py-1 px-3">
+          <v-card-title class="text-caption text-grey py-1 px-3">
             {{ t('Invoices') }} ({{ summary.invoices.length }})
           </v-card-title>
           <v-divider />
@@ -163,8 +163,8 @@
               </v-chip>
             </template>
             <template #item.grand_total="{ item }">{{ money(item.grand_total) }}</template>
-            <template #item.salesperson_name="{ item }">{{ item.salesperson_name || '—' }}</template>
-            <template #item.discount="{ item }">{{ item.discount ? `${item.discount}%` : '—' }}</template>
+            <template #item.salesperson_name="{ item }">{{ item.salesperson_name || '-' }}</template>
+            <template #item.discount="{ item }">{{ item.discount ? `${item.discount}%` : '-' }}</template>
           </v-data-table>
         </v-card>
       </v-window-item>
@@ -307,11 +307,11 @@
   function money (cents) {
     const n = Number(cents || 0) / 100
     const abs = Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    return `${n < 0 ? '−' : ''}$${abs}`
+    return `${n < 0 ? '-' : ''}$${abs}`
   }
   function signedMoney (cents) {
     const n = Number(cents || 0)
-    const sign = n > 0 ? '+' : (n < 0 ? '−' : '')
+    const sign = n > 0 ? '+' : (n < 0 ? '-' : '')
     return sign + money(Math.abs(n))
   }
   function currencyAmount (cents, code) {
@@ -319,7 +319,7 @@
     return `${(Number(cents || 0) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${code}`
   }
   function timeOf (ts) {
-    if (!ts) return '—'
+    if (!ts) return '-'
     return new Date(ts).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
   }
   function pct (value, total) {
@@ -397,7 +397,7 @@
     return rows.map(p => ({
       key: p.product_id,
       label: p.product_name || t('Unknown product'),
-      sub: `${p.product_code ? `${p.product_code} · ` : ''}${t('{n} sold', { n: p.quantity })}`,
+      sub: `${p.product_code ? `${p.product_code}, ` : ''}${t('{n} sold', { n: p.quantity })}`,
       value: money(p.revenue),
       pct: pct(p.revenue, total),
     }))
@@ -405,8 +405,8 @@
 
   const shiftRows = computed(() => (summary.value?.shifts ?? []).map(s => ({
     key: s.id,
-    label: `${s.closing_person_name || t('Unknown')} · ${s.branch_name}`,
-    sub: `${timeOf(s.opened_at)} – ${timeOf(s.closed_at)} · ${t('counted {amount}', { amount: money(s.counted_usd) })}`,
+    label: `${s.closing_person_name || t('Unknown')}, ${s.branch_name}`,
+    sub: `${timeOf(s.opened_at)} to ${timeOf(s.closed_at)}, ${t('counted {amount}', { amount: money(s.counted_usd) })}`,
     value: t('{amount} variance', { amount: signedMoney(s.variance_usd) }),
     shift: s,
   })))
@@ -422,7 +422,7 @@
     printingShiftId.value = shift.id
     try {
       await printBranchShift(shift)
-      notify.success(t('Sent to {branch} — it prints within a few seconds if the till is online.', { branch: shift.branch_name }))
+      notify.success(t('Sent to {branch}, it prints within a few seconds if the till is online.', { branch: shift.branch_name }))
     } catch (error) {
       notify.error(error.message)
     } finally {
@@ -433,7 +433,7 @@
   const expenseRows = computed(() => (summary.value?.expenses ?? []).map(e => ({
     key: e.id,
     label: e.description || e.category_name || t('Expense'),
-    sub: `${timeOf(e.occurred_at)} · ${e.branch_name}${e.category_name ? ` · ${e.category_name}` : ''}`,
+    sub: `${timeOf(e.occurred_at)}, ${e.branch_name}${e.category_name ? `, ${e.category_name}` : ''}`,
     value: currencyAmount(e.amount, e.currency_code),
   })))
 

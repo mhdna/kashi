@@ -295,7 +295,7 @@ describe('hours and explanations', () => {
     const show = (key, v) => (key === 'itemsPerSale' ? v.toFixed(2) : (key.endsWith('Rate') ? `${(v * 100).toFixed(1)}%` : `$${(v / 100).toFixed(2)}`))
     expect(explainPart(part(rana, 'target'), show)).toBe('$90.00 ÷ $156.25 = 57.6%, then min(57.6%, 150%) ÷ 150% × 40 = 15.36')
     expect(explainPart(part(rana, 'perHour'), show)).toBe('$1.80 ÷ the team\'s $2.50 = 0.72, then min(0.72, 1.5) ÷ 1.5 × 25 = 12')
-    expect(explainPart(part(rana, 'returnRate'), show)).toBe('33.3% against the team\'s 27.3%: (1 − 33.3% ÷ (2 × 27.3%)) × 5 = 1.94')
+    expect(explainPart(part(rana, 'returnRate'), show)).toBe('33.3% against the team\'s 27.3%: (1 - 33.3% ÷ (2 × 27.3%)) × 5 = 1.94')
     const bare = person(fixture({ hours: new Map(), branchTargets: [] }), RANA)
     expect(explainPart(part(bare, 'target'), show)).toBe('Not counted: no target for this period.')
     expect(explainPart(part(bare, 'perHour'), show)).toBe('Not counted: no hours worked on record.')

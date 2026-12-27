@@ -290,7 +290,7 @@
   function cellText (mi, day) {
     if (loading.value || !isOpenable(mi, day)) return ''
     const v = get(mi, day)
-    return v ? format(v) : '–'
+    return v ? format(v) : '-'
   }
 
   function cellStyle (v) {
@@ -464,8 +464,8 @@
 .sticky-foot {
   position: sticky;
   bottom: 0;
-  background: #ffc107;
-  color: #212121;
+  background: var(--sheet-yellow);
+  color: rgb(var(--v-theme-on-surface));
   z-index: 2;
 }
 

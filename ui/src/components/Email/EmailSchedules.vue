@@ -43,7 +43,7 @@
       <template #item.name="{ item }">
         <div class="font-weight-medium">{{ item.name || t('Untitled') }}</div>
         <div class="text-caption text-medium-emphasis">
-          {{ item.period_label }} · {{ registersLabel(item) }} · {{ (item.format || 'csv').toUpperCase() }}
+          {{ item.period_label }}, {{ registersLabel(item) }}, {{ (item.format || 'csv').toUpperCase() }}
         </div>
       </template>
       <template #item.when="{ item }">

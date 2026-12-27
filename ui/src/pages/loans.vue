@@ -182,7 +182,7 @@
                         <tbody>
                           <tr v-for="p in paymentsFor(item.id).list" :key="p.id">
                             <td>{{ formatMoney(p.amount) }} {{ p.currency_code }}</td>
-                            <td>{{ p.note || '—' }}</td>
+                            <td>{{ p.note || '-' }}</td>
                             <td>{{ formatDate(p.paid_at) }}</td>
                             <td class="text-end">
                               <v-icon-btn
@@ -391,7 +391,7 @@
   // branch_id is a nullable column, so the API sends it as {Int64, Valid}.
   function branchName (value) {
     const id = value?.Valid === false ? null : (value?.Int64 ?? value)
-    return branches.value.find(b => b.id === id)?.name ?? (id ? `Branch #${id}` : '—')
+    return branches.value.find(b => b.id === id)?.name ?? (id ? `Branch #${id}` : '-')
   }
 
   function formatMoney (cents) {
@@ -423,7 +423,7 @@
   }
 
   function formatDate (value) {
-    if (!value) return '—'
+    if (!value) return '-'
     const d = new Date(value)
     return Number.isNaN(d.getTime()) ? value : d.toLocaleString()
   }
@@ -757,6 +757,6 @@
   flex: 0 1 320px;
 }
 .loans-expanded td {
-  background: rgba(var(--v-theme-primary), 0.03);
+  background: var(--sheet-pale);
 }
 </style>

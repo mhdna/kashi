@@ -7,7 +7,7 @@
     >
       {{ initials || '·' }}
     </v-avatar>
-    <span v-if="showName" class="ms-2 text-body-2 text-truncate">{{ name || '—' }}</span>
+    <span v-if="showName" class="ms-2 text-body-2 text-truncate">{{ name || '-' }}</span>
   </div>
 </template>
 

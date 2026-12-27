@@ -23,7 +23,7 @@
           variant="text"
           @click="defaultDialog = true"
         >
-          {{ t('Default threshold: {n}', { n: defaultThresholdSaved ?? '—' }) }}
+          {{ t('Default threshold: {n}', { n: defaultThresholdSaved ?? '-' }) }}
         </v-btn>
       </v-card-title>
       <v-divider />
@@ -134,7 +134,7 @@
           <div class="text-caption text-medium-emphasis mt-2">
             {{ editHasOverride
               ? t('Custom threshold set for this product.')
-              : t('Currently using the default ({n}).', { n: defaultThresholdSaved ?? '—' }) }}
+              : t('Currently using the default ({n}).', { n: defaultThresholdSaved ?? '-' }) }}
           </div>
         </v-card-text>
         <v-card-actions>

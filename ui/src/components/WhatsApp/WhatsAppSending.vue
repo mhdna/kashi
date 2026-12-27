@@ -105,9 +105,9 @@
                   />
                 </v-list-item-title>
                 <v-list-item-subtitle>
-                  {{ n.phone ? `+${n.phone}` : t('Not linked yet') }} ·
+                  {{ n.phone ? `+${n.phone}` : t('Not linked yet') }},
                   <span :class="`text-${STATE[n.state]?.color || 'medium-emphasis'}`">{{ STATE[n.state]?.label || n.state }}</span>
-                  <span v-if="n.queued"> · {{ t('{n} waiting to send', { n: n.queued }) }}</span>
+                  <span v-if="n.queued">, {{ t('{n} waiting to send', { n: n.queued }) }}</span>
                 </v-list-item-subtitle>
                 <template v-if="canEdit" #append>
                   <v-btn
@@ -358,7 +358,7 @@
               />
               <template v-if="fieldsBranchRow">
                 <span v-if="fieldsBranchRow.hidden_fields" class="text-caption">
-                  {{ t('Its own choice') }} ·
+                  {{ t('Its own choice') }},
                   <a class="text-primary cursor-pointer" @click="fieldsBranchRow.hidden_fields = null">{{ t('use the default') }}</a>
                 </span>
                 <span v-else class="text-caption text-medium-emphasis">{{ t('Follows the default until you change one') }}</span>
@@ -879,7 +879,7 @@
   const fieldsBranchOptions = computed(() => [
     { title: t('All branches (default)'), value: 0 },
     ...(draft.value?.branches ?? []).map(b => ({
-      title: b.hidden_fields ? t('{branch} · own choice', { branch: b.branch_name }) : b.branch_name,
+      title: b.hidden_fields ? t('{branch}, own choice', { branch: b.branch_name }) : b.branch_name,
       value: b.branch_id,
     })),
   ])
@@ -985,7 +985,7 @@
     try {
       const res = await sendTest({ phone: testPhone.value.trim(), branch_id: testBranch.value })
       testResult.value = res.sent
-        ? { ok: true, text: res.from ? t('Queued from "{from}", it arrives in about 20–45 seconds.', { from: res.from }) : t('Queued, it arrives in about 20–45 seconds.') }
+        ? { ok: true, text: res.from ? t('Queued from "{from}", it arrives in about 20 to 45 seconds.', { from: res.from }) : t('Queued, it arrives in about 20 to 45 seconds.') }
         : { ok: false, text: res.reason || t('Not sent.') }
       await reloadNumbers()
     } catch (error) {

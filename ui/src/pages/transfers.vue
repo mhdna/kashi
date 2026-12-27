@@ -49,7 +49,7 @@
       <v-card-text>
         <div v-if="itemsTarget?.branch_name" class="text-body-2 text-medium-emphasis mb-2">
           {{ t('Requested by') }} <strong>{{ itemsTarget.branch_name }}</strong>
-          <span v-if="itemsTarget.note"> — {{ itemsTarget.note }}</span>
+          <span v-if="itemsTarget.note">: {{ itemsTarget.note }}</span>
         </div>
         <div class="text-body-2 mb-2">
           <v-chip v-if="itemsTarget?.confirmed_at" color="success" size="small" variant="tonal">
@@ -104,7 +104,7 @@
           </thead>
           <tbody>
             <tr v-for="item in items" :key="item.id">
-              <td>{{ item.product_code }} — {{ item.product_name }}</td>
+              <td>{{ item.product_code }}: {{ item.product_name }}</td>
               <td>{{ item.variant_barcode }}</td>
               <td class="text-end">{{ item.quantity }}</td>
               <td class="text-end">
@@ -122,7 +122,7 @@
                   v-else
                   :class="{ 'text-warning': item.received_quantity != null && item.received_quantity !== item.quantity }"
                 >
-                  {{ item.received_quantity ?? '—' }}
+                  {{ item.received_quantity ?? '-' }}
                 </span>
               </td>
             </tr>
@@ -210,7 +210,7 @@
             :show-search-icon="false"
           >
             <template #item.branch_name="{ item }">
-              {{ item.branch_name || '—' }}
+              {{ item.branch_name || '-' }}
             </template>
             <template #item.status="{ item }">
               <v-chip :color="statusColor(item.status)" size="small">{{ item.status }}</v-chip>

@@ -20,7 +20,7 @@ export function printOnTillPayload (invoice) {
 
 export function printOnTillSentMessage (invoice, branchName) {
   const code = invoice?.branch_invoice_code || 'The invoice'
-  return `${code} sent to ${branchName || 'the till'} — it prints within a few seconds if the till is online.`
+  return `${code} sent to ${branchName || 'the till'}, it prints within a few seconds if the till is online.`
 }
 
 export const PRINT_ON_TILL_TITLE = 'Print this receipt on the till that rang it up'

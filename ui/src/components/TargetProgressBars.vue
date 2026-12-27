@@ -5,7 +5,7 @@
         <div class="target-fill" :style="{ width: target.progressPct + '%', background: target.color || undefined }" />
       </div>
       <div class="target-meta">
-        <span class="target-range">{{ formatDate(target.date_from) }} – {{ formatDate(target.date_to) }}</span>
+        <span class="target-range">{{ formatDate(target.date_from) }} to {{ formatDate(target.date_to) }}</span>
         <span class="target-amounts">{{ formatMoney(target.achieved) }} / {{ formatMoney(target.target_amount) }}
           ({{ Math.round(target.progressPct) }}%)</span>
       </div>

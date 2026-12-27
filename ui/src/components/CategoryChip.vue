@@ -5,7 +5,7 @@
     </v-avatar>
     <span>{{ category.name }}</span>
   </span>
-  <span v-else class="text-medium-emphasis">—</span>
+  <span v-else class="text-medium-emphasis">-</span>
 </template>
 
 <script setup>

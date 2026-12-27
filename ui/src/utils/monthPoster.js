@@ -44,7 +44,7 @@ const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() ==
 function rangeText (start, end) {
   const opts = { month: 'short', day: 'numeric' }
   if (sameDay(start, end)) {return start.toLocaleDateString('en', { weekday: 'short', ...opts })}
-  return `${start.toLocaleDateString('en', opts)} – ${end.toLocaleDateString('en', opts)}`
+  return `${start.toLocaleDateString('en', opts)} to ${end.toLocaleDateString('en', opts)}`
 }
 
 export function drawMonthPoster ({ logo, month, events, colorToHex }) {
@@ -123,7 +123,7 @@ export function drawMonthPoster ({ logo, month, events, colorToHex }) {
     ctx.fillStyle = '#7a7a75'
     ctx.font = `500 28px ${FONT}`
     const days = Math.round((new Date(event.end.getFullYear(), event.end.getMonth(), event.end.getDate()) - new Date(event.start.getFullYear(), event.start.getMonth(), event.start.getDate())) / 86_400_000) + 1
-    ctx.fillText(days > 1 ? `${rangeText(event.start, event.end)}  ·  ${days} days` : rangeText(event.start, event.end), textX, y + 90)
+    ctx.fillText(days > 1 ? `${rangeText(event.start, event.end)}, ${days} days` : rangeText(event.start, event.end), textX, y + 90)
   }
 
   return canvas

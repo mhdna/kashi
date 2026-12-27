@@ -4,7 +4,7 @@
       <v-card-title class="page-heading d-flex flex-wrap align-center ga-3 px-4 py-3">
         <v-icon icon="mdi-help-box-outline" />
         <span>{{ t('Unknown items') }}</span>
-        <v-chip v-if="pending > 0" color="warning" size="small" variant="flat">{{ t('{n} to resolve', { n: pending }) }}</v-chip>
+        <v-chip v-if="pending > 0" color="warning" size="small" variant="text">{{ t('{n} to resolve', { n: pending }) }}</v-chip>
         <v-spacer />
         <v-btn-toggle
           v-model="view"
@@ -74,7 +74,7 @@
                   class="ms-2"
                   color="warning"
                   size="x-small"
-                  variant="flat"
+                  variant="text"
                 >{{ t('asked for help') }}</v-chip>
               </v-list-item-title>
               <v-list-item-subtitle>
@@ -125,7 +125,7 @@
             <div class="px-3 py-2">
               <div class="d-flex justify-space-between ga-2">
                 <span class="font-weight-medium text-body-2">{{ item.branch_name }}</span>
-                <span class="text-body-2">{{ formatAmount(item.unit_price) }}<span v-if="item.discount"> −{{ item.discount }}%</span></span>
+                <span class="text-body-2">{{ formatAmount(item.unit_price) }}<span v-if="item.discount"> -{{ item.discount }}%</span></span>
               </div>
               <div class="text-caption text-medium-emphasis">
                 {{ item.branch_invoice_code }}, {{ formatWhen(item.occurred_at) }}

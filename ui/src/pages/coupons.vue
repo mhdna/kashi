@@ -114,7 +114,7 @@
                     <CategoryChip :category="categoryFor(nullValue(item.category_id))" />
                   </template>
                   <template #item.type_name="{ item }">
-                    {{ nullValue(item.type_name) || '—' }}
+                    {{ nullValue(item.type_name) || '-' }}
                   </template>
                   <template #item.status="{ item }">
                     <v-chip :color="statusColor(item.status)" size="small">
@@ -537,7 +537,7 @@
   }
 
   function formatDate (value) {
-    if (!value) return '—'
+    if (!value) return '-'
     const d = new Date(value)
     return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString()
   }

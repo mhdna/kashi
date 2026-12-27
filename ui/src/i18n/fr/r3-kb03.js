@@ -60,7 +60,7 @@ export default {
   'are compared with the team, up to 1.5 times it: points = min(theirs ÷ team, 1.5) ÷ 1.5 × weight.':
     'sont comparés à l’équipe, jusqu’à 1,5 fois celle-ci : points = min(les leurs ÷ équipe, 1,5) ÷ 1,5 × pondération.',
   'Return rate': 'Taux de retour',
-  ', lower is better: points = (1 − theirs ÷ (2 × team)) × {returnRate}, never under 0.':
+  ', lower is better: points = (1 - theirs ÷ (2 × team)) × {returnRate}, never under 0.':
     ', plus il est bas, mieux c’est : points = (1 − les leurs ÷ (2 × équipe)) × {returnRate}, jamais en dessous de 0.',
   "Discounts don't count: most come from the discount list, not the salesperson, and selling at a discount already lowers net sales against the target and per hour.":
     'Les remises ne comptent pas : la plupart viennent de la liste des remises et non du vendeur, et vendre avec une remise réduit déjà les ventes nettes par rapport à l’objectif et par heure.',

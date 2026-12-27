@@ -5,7 +5,7 @@
         <section class="home-hero text-center">
           <AppLogo class="mx-auto mb-3" />
           <p v-if="appVersion || appCommit" class="mt-0 mb-0 text-caption text-disabled build-info">
-            {{ [appVersion, appCommit && `commit: ${appCommit}`].filter(Boolean).join(' · ') }}
+            {{ [appVersion, appCommit && `commit: ${appCommit}`].filter(Boolean).join(', ') }}
           </p>
           <h1 class="mt-1 font-weight-medium" :class="xs ? 'text-h6' : 'text-h5'">{{ t('Welcome to Kashi Cloud') }}</h1>
           <p class="mt-2 mb-0 text-body-2 text-medium-emphasis">{{ t('Take a look at the latest updates.') }}</p>
@@ -16,7 +16,6 @@
           <p class="mt-1 mb-0 text-caption text-disabled">{{ t('Feed counts cover the last week.') }}</p>
           -->
         </section>
-
 
       </div>
 
@@ -197,7 +196,7 @@
                             <span class="person-initials">{{ initialsOf(item.person) }}</span>
                           </v-avatar>
                           <span class="font-weight-medium text-high-emphasis text-no-wrap" :title="item.person">{{ firstNameOf(item.person) }}</span>
-                          <span>·</span>
+                          <span>,</span>
                         </template>
                         <span class="text-truncate">{{ activityContext(item) }}</span>
                       </v-list-item-subtitle>
@@ -217,7 +216,7 @@
                         <!-- Last in the row, so the checks line up down the
                              urgent rows whatever the amount's width. Only for
                              whoever may resolve; everyone else just sees the
-                             row tinted. An open row's outline check resolves
+                             row in bold. An open row's outline check resolves
                              it, a resolved row's filled one reopens it. -->
                         <v-btn
                           v-if="canResolveUrgent && (item.pinned || item.resolved)"
@@ -296,7 +295,7 @@
                         {{ item.title }}
                       </v-list-item-title>
                       <v-list-item-subtitle class="text-caption">
-                        {{ [latestVisual(item).subtitleLabel === false ? '' : latestVisual(item).label, item.subtitle].filter(Boolean).join(' · ') }}
+                        {{ [latestVisual(item).subtitleLabel === false ? '' : latestVisual(item).label, item.subtitle].filter(Boolean).join(', ') }}
                       </v-list-item-subtitle>
                       <template #append>
                         <div class="text-right">
@@ -339,7 +338,6 @@
       :can-resolve="canResolveUrgent"
       :item="detail"
       :resolving="!!detail && resolvingKey === activityKey(detail)"
-      :severity="detail ? rowSeverity(detail) : null"
       :title="detail ? activityTitle(detail) : ''"
       @open-photo="openLatest"
       @resolve="resolveFromDetail"
@@ -364,7 +362,7 @@
               label
               size="small"
               :text="kashiTag(kashiDetail).label"
-              variant="flat"
+              variant="text"
             />
           </div>
           <v-spacer />
@@ -405,7 +403,7 @@
           <v-list-item v-if="kashiDetail.method !== 'RELEASE'">
             <v-list-item-subtitle class="text-caption">{{ t('Made through') }}</v-list-item-subtitle>
             <v-list-item-title class="text-body-2 text-medium-emphasis">
-              {{ kashiDetail.method }} {{ kashiDetail.route }}<template v-if="kashiDetail.entity_id?.Valid"> · #{{ kashiDetail.entity_id.Int64 }}</template>
+              {{ kashiDetail.method }} {{ kashiDetail.route }}<template v-if="kashiDetail.entity_id?.Valid">, #{{ kashiDetail.entity_id.Int64 }}</template>
             </v-list-item-title>
           </v-list-item>
         </v-list>
@@ -517,7 +515,6 @@
   const appVersion = import.meta.env.VITE_APP_VERSION
   const appCommit = import.meta.env.VITE_APP_COMMIT
 
-
   // Recent activity: a read-only glance at the latest branch-sync activity
   // (/home/activities, newest received first). The panel fills the bottom
   // of the (non-scrolling) home page and scrolls internally, and a click on
@@ -574,7 +571,7 @@
       const extras = [`${usd(now.expenses)} in expenses`]
       if (now.new_clients > 0) extras.push(`${now.new_clients} new client${now.new_clients === 1 ? '' : 's'}`)
       if (now.targets_pct != null) extras.push(`targets at ${now.targets_pct}%`)
-      monthSummary.value = `${text}. ${extras.join(' · ')}.`
+      monthSummary.value = `${text}. ${extras.join(', ')}.`
     } catch {
       monthSummary.value = ''
     }
@@ -692,7 +689,7 @@
   }
 
   function resolvedTitle (item) {
-    return item.resolved_by ? `Resolved by ${item.resolved_by} · click to reopen` : 'Resolved · click to reopen'
+    return item.resolved_by ? `Resolved by ${item.resolved_by}, click to reopen` : 'Resolved, click to reopen'
   }
 
   async function resolveFromDetail (item) {
@@ -832,7 +829,7 @@
   // Just the count ("33,184 synced"); the one-week window is spelled out once,
   // under the month summary.
   function recentLabel (count, kind) {
-    const n = count?.toLocaleString() ?? '—'
+    const n = count?.toLocaleString() ?? '-'
     if (kind === 'changes') return `${n} change${count === 1 ? '' : 's'}`
     return `${n} ${kind}`
   }
@@ -1135,7 +1132,7 @@
   // "5h ago" for the first 48 hours, then "Oct 7th" (year added when it
   // isn't this one).
   function timeAgo (value) {
-    if (!value) return '—'
+    if (!value) return '-'
     const date = new Date(value)
     const seconds = Math.max(0, Math.round((Date.now() - date.getTime()) / 1000))
     if (seconds < 60) return 'just now'
@@ -1168,8 +1165,8 @@
     const details = (item.details || '')
       .split(' · ')
       .filter(part => part !== item.person && !DATE_PART.test(part) && !TIME_PART.test(part))
-      .join(' · ')
-    return [item.branch_name, details].filter(Boolean).join(' · ') || '—'
+      .join(', ')
+    return [item.branch_name, details].filter(Boolean).join(', ') || '-'
   }
 
   function hasAmount (item) {
@@ -1183,7 +1180,7 @@
   }
 
   function dateTime (value) {
-    return value ? new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'
+    return value ? new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '-'
   }
 
   // Unknown items (tills selling something with no code): a card shows up
@@ -1326,12 +1323,8 @@
     flex: 0 1 auto;
   }
 
-
-
   .activity-tag {
-    letter-spacing: 0.02em;
   }
-
 
   .home-activities-card {
     display: flex;
@@ -1351,21 +1344,15 @@
     cursor: pointer;
   }
 
+  /* A row that needs someone is written in bold. */
+  .activity-row--high :deep(.v-list-item-title),
+  .activity-row--medium :deep(.v-list-item-title) {
+    font-weight: 700;
+  }
+
   .kashi-detail-title {
     min-width: 0;
     white-space: normal;
-  }
-
-  .activity-row--high {
-    background-color: rgba(var(--v-theme-error), 0.24);
-  }
-
-  .activity-row--medium {
-    background-color: rgba(255, 109, 0, 0.2);
-  }
-
-  .activity-row--low {
-    background-color: rgba(255, 193, 7, 0.12);
   }
 
   .person-initials {

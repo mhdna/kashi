@@ -26,9 +26,9 @@
       <v-divider />
 
       <p class="text-body-2 text-medium-emphasis px-4 pt-3">
-        {{ t('A reusable template for the operational settings every branch shares — pricing, behaviour, page access, printing and attendance. Branch identity (name, storefront contact details), per-device fields (printer/COM ids, Akuvox IP) and secrets are never part of this template and stay branch-specific; edit those from') }}
+        {{ t('A reusable template for the operational settings every branch shares: pricing, behaviour, page access, printing and attendance. Branch identity (name, storefront contact details), per-device fields (printer/COM ids, Akuvox IP) and secrets are never part of this template and stay branch-specific; edit those from') }}
         <RouterLink to="/branch-settings">{{ t('Branch Settings') }}</RouterLink>
-        {{ t('instead. Saving here only updates the template — nothing is pushed to a branch until you click "Apply to all branches".') }}
+        {{ t('instead. Saving here only updates the template. Nothing is pushed to a branch until you click "Apply to all branches".') }}
       </p>
 
       <PreparingState
@@ -734,7 +734,7 @@
                   </template>
                 </div>
                 <p class="text-caption text-medium-emphasis mt-3">
-                  {{ t('Physical device identifiers (printer name, receipt printer, customer-screen COM port) are specific to one till and are never part of this template — set those per branch from Branch Settings.') }}
+                  {{ t('Physical device identifiers (printer name, receipt printer, customer-screen COM port) are specific to one till and are never part of this template. Set those per branch from Branch Settings.') }}
                 </p>
               </section>
 
@@ -778,7 +778,7 @@
                   />
                 </div>
                 <p class="text-caption text-medium-emphasis mt-3">
-                  {{ t('The Akuvox device IP/username and its device password are per-machine and never part of this template — set those per branch from Branch Settings.') }}
+                  {{ t('The Akuvox device IP/username and its device password are per-machine and never part of this template. Set those per branch from Branch Settings.') }}
                 </p>
               </section>
 
@@ -866,7 +866,7 @@
       <v-card>
         <v-card-title class="text-subtitle-1">{{ t('Apply to all branches?') }}</v-card-title>
         <v-card-text>
-          {{ t('This sends the saved template as a remote command to every branch ({n} total). Each branch applies it on its own within a few seconds if online, or on its next sync otherwise — nothing here writes to a branch directly. Save your changes first if you\'ve edited anything above.', { n: branches.length }) }}
+          {{ t('This sends the saved template as a remote command to every branch ({n} total). Each branch applies it on its own within a few seconds if online, or on its next sync otherwise. Nothing here writes to a branch directly. Save your changes first if you\'ve edited anything above.', { n: branches.length }) }}
         </v-card-text>
         <v-card-actions>
           <v-spacer />
@@ -1103,7 +1103,7 @@
     applying.value = true
     try {
       const count = await applyDefaultBranchSettingsToAll()
-      notify.success(t('Queued for {count} branch(es) — each applies it within a few seconds if online.', { count }))
+      notify.success(t('Queued for {count} branch(es), each applies it within a few seconds if online.', { count }))
       confirmApplyOpen.value = false
     } catch (error) {
       notify.error(error.message)
@@ -1145,8 +1145,6 @@
 .dbs-section-title {
   font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: rgba(var(--v-theme-on-surface), 0.6);
   margin-bottom: 12px;
 }

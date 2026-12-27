@@ -20,6 +20,22 @@
           animation: none !important;
           transition: none !important;
         }
+
+        /* Text is spaced as the font has it, and initials and pictures sit
+           on one pale grey, not a colour each. */
+        body *:not(.review-wrap *) {
+          letter-spacing: normal !important;
+        }
+
+        /* An alert is black on white; its icon has the colour. */
+        .v-alert--variant-tonal .v-alert__content {
+          color: rgb(var(--v-theme-on-surface)) !important;
+        }
+
+        .v-avatar {
+          background: #e4e6ea !important;
+          color: #222 !important;
+        }
       }
     </style>
   </head>

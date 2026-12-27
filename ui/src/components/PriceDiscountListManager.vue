@@ -78,7 +78,7 @@
                 :text="t('Special')"
               />
               <span class="text-medium-emphasis text-body-2">
-                {{ formatDate(selectedList.valid_from) }} – {{ formatDate(selectedList.valid_to) }}
+                {{ formatDate(selectedList.valid_from) }} to {{ formatDate(selectedList.valid_to) }}
               </span>
               <v-spacer />
               <v-btn
@@ -404,10 +404,10 @@
     <v-dialog v-model="editItemDialog" max-width="420">
       <v-card>
         <v-card-title>
-          {{ editItemTarget?.product_code }} — {{ editItemTarget?.product_name }}
+          {{ editItemTarget?.product_code }}: {{ editItemTarget?.product_name }}
           <div class="text-caption text-medium-emphasis">
-            {{ variantText(editItemTarget) }} · {{ editItemTarget?.barcode }}
-            <template v-if="editItemTarget?.sale_option"> · {{ t('sold as {option}', { option: editItemTarget.sale_option }) }}</template>
+            {{ variantText(editItemTarget) }}, {{ editItemTarget?.barcode }}
+            <template v-if="editItemTarget?.sale_option">, {{ t('sold as {option}', { option: editItemTarget.sale_option }) }}</template>
           </div>
         </v-card-title>
         <v-card-text>
@@ -703,7 +703,7 @@
 
   // color_name/size_name arrive as nullable strings from the join.
   function variantText (item) {
-    return [item?.color_name, item?.size_name].filter(Boolean).join(' / ') || '—'
+    return [item?.color_name, item?.size_name].filter(Boolean).join(' / ') || '-'
   }
 
   const selectedListId = ref(null)
@@ -997,7 +997,7 @@
   const branchesDialog = ref(false)
 
   function formatDate (value) {
-    return value ? new Date(value).toLocaleDateString() : '—'
+    return value ? new Date(value).toLocaleDateString() : '-'
   }
 </script>
 

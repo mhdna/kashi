@@ -1,10 +1,10 @@
 <template>
   <v-dialog v-model="detailsDialog" max-width="640">
     <v-card v-if="detailsTarget">
-      <v-card-title>{{ detailsTarget.entity_type }} #{{ detailsTarget.entity_id }} — {{ detailsTarget.action }}</v-card-title>
+      <v-card-title>{{ detailsTarget.entity_type }} #{{ detailsTarget.entity_id }}: {{ detailsTarget.action }}</v-card-title>
       <v-card-text>
         <v-row density="compact">
-          <v-col cols="6"><span class="text-caption">{{ t('Actor') }}</span><div>{{ detailsTarget.actor_name || '—' }}</div></v-col>
+          <v-col cols="6"><span class="text-caption">{{ t('Actor') }}</span><div>{{ detailsTarget.actor_name || '-' }}</div></v-col>
           <v-col cols="6"><span class="text-caption">{{ t('When') }}</span><div>{{ new Date(detailsTarget.created_at).toLocaleString() }}</div></v-col>
         </v-row>
         <v-divider class="my-2" />
@@ -71,7 +71,7 @@
               <v-chip :color="actionColor(item.action)" size="small">{{ item.action }}</v-chip>
             </template>
             <template #item.actor_name="{ item }">
-              {{ item.actor_name || '—' }}
+              {{ item.actor_name || '-' }}
             </template>
             <template #item.created_at="{ item }">
               {{ new Date(item.created_at).toLocaleString() }}
@@ -116,7 +116,7 @@
   }
 
   function formatJSON (raw) {
-    if (!raw) return '—'
+    if (!raw) return '-'
     try {
       return JSON.stringify(typeof raw === 'string' ? JSON.parse(raw) : raw, null, 2)
     } catch {

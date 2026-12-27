@@ -1,5 +1,5 @@
 <template>
-  <span v-if="!imageId" class="text-medium-emphasis">—</span>
+  <span v-if="!imageId" class="text-medium-emphasis">-</span>
 
   <v-menu
     v-else

@@ -52,7 +52,7 @@ export default {
   'item': 'article',
   'items': 'articles',
   'Subtotal': 'Sous-total',
-  'Paid · {account}': 'Payé : {account}',
+  'Paid, {account}': 'Payé : {account}',
 
   // components/Forms/NewProductForm.vue
   'New Product': 'Nouveau produit',

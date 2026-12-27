@@ -46,12 +46,16 @@
   --sheet-navy: #20365c;
   --sheet-line: #c3c6d4;
   --sheet-pale: #e8eff7;
+  --sheet-button: #efefef;
+  --sheet-button-line: #8c8c8c;
   --sheet-yellow: #fff2cc; // highlight: what you are on, picked or should look at
 }
 
 .v-theme--dark {
   --sheet-line: #4a4e5a;
   --sheet-pale: #232b38;
+  --sheet-button: #3a3d44;
+  --sheet-button-line: #6b6f7a;
   --sheet-yellow: #4d4321;
 }
 
@@ -348,4 +352,32 @@ button.topbar-text {
   &:hover {
     text-decoration: underline;
   }
+}
+
+// ---- No colour washes -------------------------------------------------
+// Vuetify's "tonal" lays the text's own colour thinly behind it. Here a
+// button is a grey box, a chip or an icon is only its words or drawing, and
+// a card or an alert is a line around.
+.v-btn--variant-tonal > .v-btn__underlay,
+.v-chip--variant-tonal > .v-chip__underlay,
+.v-avatar--variant-tonal > .v-avatar__underlay,
+.v-card--variant-tonal > .v-card__underlay,
+.v-alert--variant-tonal > .v-alert__underlay {
+  display: none;
+}
+
+.v-btn--variant-tonal {
+  background: var(--sheet-button);
+  border: 1px solid var(--sheet-button-line);
+}
+
+.v-card--variant-tonal,
+.v-alert--variant-tonal {
+  border: 1px solid var(--sheet-line);
+}
+
+.v-chip--variant-tonal,
+.v-chip--variant-text {
+  padding-inline: 0;
+  margin-inline-end: 8px;
 }

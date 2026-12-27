@@ -256,7 +256,7 @@
   const registers = ref([])
   const registerIds = ref([])
   const registerOptions = computed(() => registers.value.map(r => ({
-    title: `${r.branch_name} · ${r.code}`,
+    title: `${r.branch_name}, ${r.code}`,
     value: r.id,
   })))
 
@@ -300,9 +300,9 @@
     return value ? new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '?'
   }
   const shiftOptions = computed(() => shifts.value.map(s => ({
-    title: [s.branch_name, s.register_code, s.closing_person_name, `${clock(s.opened_at)}–${clock(s.closed_at || s.occurred_at)}`]
+    title: [s.branch_name, s.register_code, s.closing_person_name, `${clock(s.opened_at)} to ${clock(s.closed_at || s.occurred_at)}`]
       .filter(Boolean)
-      .join(' · '),
+      .join(', '),
     value: s.id,
   })))
   watch([open, scope, from], async () => {
@@ -379,7 +379,7 @@
   function money (cents) {
     const n = Number(cents || 0) / 100
     const abs = Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    return `${n < 0 ? '−' : ''}$${abs}`
+    return `${n < 0 ? '-' : ''}$${abs}`
   }
 </script>
 

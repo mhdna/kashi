@@ -151,7 +151,7 @@
                   height="14"
                   :model-value="t.baseShare * 100"
                 />
-                <div class="comp-value">{{ t.members.toLocaleString() }} · {{ pct(t.baseShare) }}</div>
+                <div class="comp-value">{{ t.members.toLocaleString() }}, {{ pct(t.baseShare) }}</div>
               </div>
             </div>
 
@@ -183,7 +183,7 @@
               <div>
                 <div class="chart-card__title">{{ t('Close to leveling up') }}</div>
                 <div class="chart-card__subtitle">
-                  Clients within reach of their next tier — a nudge here moves them up
+                  Clients within reach of their next tier, a nudge here moves them up
                 </div>
               </div>
               <v-spacer />
@@ -303,7 +303,7 @@
     if (!b) return 'All time'
     const fmt = d => d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
     const lastDay = new Date(b.to.getFullYear(), b.to.getMonth(), b.to.getDate() - 1)
-    return b.from.getTime() === lastDay.getTime() ? fmt(b.from) : `${fmt(b.from)} – ${fmt(lastDay)}`
+    return b.from.getTime() === lastDay.getTime() ? fmt(b.from) : `${fmt(b.from)} to ${fmt(lastDay)}`
   })
 
   const overview = shallowRef({ tiers: [], joins: [], rising: [] })
@@ -399,7 +399,7 @@
     { label: t('Points outstanding'), value: totalPoints.value.toLocaleString(), hint: 'unredeemed balance' },
     {
       label: t('Avg spend / active member'),
-      value: activeMembers.value ? formatCompactMoney(totalRevenue.value / activeMembers.value) : '—',
+      value: activeMembers.value ? formatCompactMoney(totalRevenue.value / activeMembers.value) : '-',
     },
     { label: `${topTier.value?.label ?? 'Top'} revenue share`, value: pct(topTierRevShare.value) },
   ])

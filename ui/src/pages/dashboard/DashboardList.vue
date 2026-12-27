@@ -5,7 +5,7 @@
     <v-card class="dash-card" variant="outlined">
       <div class="dash-card-header d-flex align-center px-2 py-1">
         <v-icon class="me-2 text-medium-emphasis" :icon="icon" size="18" />
-        <span class="text-caption font-weight-medium text-uppercase text-medium-emphasis">
+        <span class="text-caption font-weight-medium text-medium-emphasis">
           {{ title }}
         </span>
         <v-spacer />

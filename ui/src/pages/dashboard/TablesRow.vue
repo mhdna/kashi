@@ -134,10 +134,10 @@
     return formatAmount(cents, displayCurrencyCode(currency))
   }
   function dateChip (value) {
-    return value ? new Date(value).toLocaleDateString([], { day: '2-digit', month: 'short' }) : '—'
+    return value ? new Date(value).toLocaleDateString([], { day: '2-digit', month: 'short' }) : '-'
   }
   function dateFull (value) {
-    return value ? new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '—'
+    return value ? new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '-'
   }
 </script>
 

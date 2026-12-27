@@ -8,7 +8,7 @@
         <div class="flex-grow-1 min-w-0">
           <div class="font-weight-medium text-truncate">{{ message?.client_name || formatPhone(message?.client_phone) || '…' }}</div>
           <div class="text-caption wc__sub text-truncate">
-            {{ formatPhone(message?.client_phone) }}<template v-if="message?.branch_name"> · {{ message.branch_name }}</template>
+            {{ formatPhone(message?.client_phone) }}<template v-if="message?.branch_name">, {{ message.branch_name }}</template>
           </div>
         </div>
         <v-btn icon="mdi-close" size="small" variant="text" @click="close" />
@@ -109,7 +109,7 @@
               <span>{{ t('Sent') }}</span><span>{{ new Date(message.created_at).toLocaleString() }}</span>
               <span>{{ t('Outcome') }}</span>
               <span>
-                {{ STATUS[message.status]?.label ?? message.status }}<template v-if="message.reason"> · {{ message.reason }}</template>
+                {{ STATUS[message.status]?.label ?? message.status }}<template v-if="message.reason">, {{ message.reason }}</template>
                 <v-chip v-if="message.is_test" class="ms-1" size="x-small" variant="tonal">{{ t('Test') }}</v-chip>
               </span>
               <span>{{ t('Rule') }}</span><span>{{ message.rule_name || t('Default') }}</span>
@@ -135,8 +135,8 @@
               <div class="wc__facts">
                 <span>{{ t('Invoice') }}</span><span>{{ invoice.code }}</span>
                 <span>{{ t('When') }}</span><span>{{ new Date(invoice.occurred_at).toLocaleString() }}</span>
-                <span>{{ t('Branch') }}</span><span>{{ message.branch_name || '—' }}</span>
-                <span>{{ t('Salesperson') }}</span><span>{{ invoice.salesperson || '—' }}</span>
+                <span>{{ t('Branch') }}</span><span>{{ message.branch_name || '-' }}</span>
+                <span>{{ t('Salesperson') }}</span><span>{{ invoice.salesperson || '-' }}</span>
               </div>
 
               <div class="wc__side-title mt-5">{{ invoice.items.length }} {{ invoice.items.length === 1 ? t('item') : t('items') }}</div>
@@ -144,10 +144,10 @@
                 <div class="flex-grow-1 min-w-0">
                   <div class="text-body-2 font-weight-medium">{{ it.product_name || t('Unknown product') }}</div>
                   <div class="text-caption text-medium-emphasis">
-                    {{ [it.product_code, it.color_name, it.size_name].filter(Boolean).join(' · ') }}
+                    {{ [it.product_code, it.color_name, it.size_name].filter(Boolean).join(', ') }}
                   </div>
                   <div class="text-caption text-medium-emphasis">
-                    {{ it.quantity }} × {{ formatDollars(it.unit_price) }}<template v-if="it.discount"> · −{{ it.discount }}%</template>
+                    {{ it.quantity }} × {{ formatDollars(it.unit_price) }}<template v-if="it.discount">, -{{ it.discount }}%</template>
                   </div>
                 </div>
                 <div class="text-body-2 font-weight-medium">{{ formatDollars(it.line_total) }}</div>
@@ -156,11 +156,11 @@
               <div class="wc__totals">
                 <span>{{ t('Subtotal') }}</span><span>{{ formatDollars(invoice.subtotal) }}</span>
                 <template v-if="invoice.discount">
-                  <span>{{ t('Discount') }}</span><span>−{{ invoice.discount }}%</span>
+                  <span>{{ t('Discount') }}</span><span>-{{ invoice.discount }}%</span>
                 </template>
                 <strong>{{ t('Total') }}</strong><strong>{{ formatDollars(invoice.grand_total) }}</strong>
                 <template v-for="p in invoice.payments" :key="p.id">
-                  <span class="text-medium-emphasis">{{ t('Paid · {account}', { account: p.account_name }) }}</span>
+                  <span class="text-medium-emphasis">{{ t('Paid, {account}', { account: p.account_name }) }}</span>
                   <span class="text-medium-emphasis">{{ formatDollars(p.amount) }}</span>
                 </template>
               </div>
@@ -323,8 +323,6 @@
 .wc__side-title {
   font-size: 0.75rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: rgb(var(--v-theme-on-surface), 0.6);
   margin-bottom: 8px;
 }
@@ -454,7 +452,6 @@
   background: #ffffffd9;
 }
 .wc__day {
-  text-transform: uppercase;
   font-size: 0.7rem;
 }
 .wc__note {

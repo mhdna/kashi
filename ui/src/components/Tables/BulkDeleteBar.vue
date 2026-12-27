@@ -70,7 +70,7 @@
 
 <style scoped>
 .bulk-bar {
-  background: rgba(var(--v-theme-primary), 0.06);
+  background: var(--sheet-pale);
   border: 1px solid rgba(var(--v-theme-primary), 0.2);
 }
 </style>

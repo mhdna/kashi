@@ -73,4 +73,28 @@ describe('spreadsheet look', () => {
     expect(round).toEqual(['WhatsAppSending.vue', 'live-view.vue'])
     expect(files.filter(f => /<v-switch|<v-badge[^>]*\sinline/.test(read(f)))).toEqual([])
   })
+
+  it('has no colour washes: nothing sits on a thin red, orange, green or primary', () => {
+    for (const part of ['btn', 'chip', 'avatar', 'card', 'alert']) {
+      expect(look).toMatch(new RegExp(`\\.v-${part}--variant-tonal > \\.v-${part}__underlay[^{}]*\\{\\s*display: none`))
+    }
+    const washed = readdirSync(path.resolve('src'), { recursive: true })
+      .filter(f => f.endsWith('.vue') && !ROUND.has(path.basename(f)))
+      .filter(f => /background(-color)?: (rgba\(var\(--v-theme-(error|warning|success|info|primary)\)|rgba\(255, (109|193))/.test(read(f)))
+    expect(washed).toEqual([])
+  })
+
+  it('separates with commas, not dots or long dashes', () => {
+    // Two labels quote what an email really says; two lines read stored text.
+    const allowed = /Sales Report — …|Main · CT1|split\(' · '\)|kept\.join|'·'/
+    const found = []
+    for (const f of readdirSync(path.resolve('src'), { recursive: true })) {
+      if (!f.endsWith('.vue') || ['dashboard.backup.vue', 'users copy.vue'].includes(path.basename(f))) continue
+      const shown = read(f).replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(^|\s)\/\/.*$/gm, '')
+      for (const line of shown.split('\n')) {
+        if (/[·—–−]|[a-z] -- [a-z]/.test(line) && !allowed.test(line)) found.push(`${f}: ${line.trim()}`)
+      }
+    }
+    expect(found).toEqual([])
+  })
 })

@@ -100,7 +100,7 @@
           <tbody>
             <tr v-for="item in items" :key="item.id">
               <td>{{ purchaseItemSku(item) }}</td>
-              <td>{{ nullableString(item.variant_barcode) || '—' }}</td>
+              <td>{{ nullableString(item.variant_barcode) || '-' }}</td>
               <td class="text-end">{{ item.quantity }}</td>
               <td class="text-end">{{ item.unit_price }}</td>
             </tr>
@@ -169,7 +169,7 @@
         @row-click="openItems"
       >
         <template #item.inventory_name="{ item }">
-          {{ nullableString(item.inventory_name) || '—' }}
+          {{ nullableString(item.inventory_name) || '-' }}
         </template>
         <template #item.status="{ item }">
           <v-chip :color="statusColor(item.status)" size="small">{{ item.status }}</v-chip>
@@ -235,7 +235,7 @@
   function purchaseItemSku (item) {
     const code = nullableString(item.product_code)
     const name = nullableString(item.product_name)
-    return [code, name].filter(Boolean).join(' — ') || '—'
+    return [code, name].filter(Boolean).join(', ') || '-'
   }
 
   const tableRef = ref(null)

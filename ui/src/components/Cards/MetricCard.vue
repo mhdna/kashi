@@ -2,7 +2,7 @@
   <v-card class="metric-card" variant="outlined" width="100%">
     <div class="metric-card-head">
       <v-icon color="primary" :icon="props.icon" size="18" />
-      <span class="metric-card-title text-label-small text-uppercase text-medium-emphasis">
+      <span class="metric-card-title text-label-small text-medium-emphasis">
         {{ props.title }}
       </span>
     </div>
@@ -17,7 +17,7 @@
     />
     <template v-else>
       <div class="metric-value text-headline-small font-weight-bold">
-        <span v-if="props.unit === '$' && display !== '—'">{{ props.unit }}</span>{{ display }}
+        <span v-if="props.unit === '$' && display !== '-'">{{ props.unit }}</span>{{ display }}
       </div>
 
       <div class="metric-card-foot text-body-small">
@@ -73,7 +73,7 @@
   })
 
   function fmt (v) {
-    if (v == null || Number.isNaN(v)) return '—'
+    if (v == null || Number.isNaN(v)) return '-'
     if (props.unit === '$') return formatMoney(v)
     if (props.unit === '%') return `${v.toLocaleString()}%`
     return v.toLocaleString()
@@ -82,7 +82,7 @@
   const display = computed(() => fmt(props.value))
   const prevDisplay = computed(() => {
     const v = fmt(props.prevValue)
-    return props.unit === '$' && v !== '—' ? `${props.unit}${v}` : v
+    return props.unit === '$' && v !== '-' ? `${props.unit}${v}` : v
   })
 
   const deltaPct = computed(() => {
@@ -96,7 +96,7 @@
   })
   const deltaText = computed(() => {
     if (deltaPct.value == null) return ''
-    const sign = deltaPct.value >= 0 ? '+' : '−'
+    const sign = deltaPct.value >= 0 ? '+' : '-'
     const abs = Math.abs(deltaPct.value)
     // Off a tiny base (2 → 2,392) the percentage is noise; cap it.
     if (abs >= 1000) return `${sign}999%+`
@@ -124,7 +124,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    letter-spacing: 0.04em;
   }
 
   .metric-value {

@@ -111,7 +111,7 @@
                     <td class="text-end">{{ percent(b.delivered, b.sent) }}</td>
                     <td class="text-end">{{ percent(b.read, b.sent) }}</td>
                     <td class="text-end">{{ percent(b.answers, b.polls) }}</td>
-                    <td class="text-end">{{ b.answers ? `★ ${b.average.toFixed(1)}` : '—' }}</td>
+                    <td class="text-end">{{ b.answers ? `★ ${b.average.toFixed(1)}` : '-' }}</td>
                     <td class="text-end" :class="{ 'text-error': b.failed }">{{ b.failed }}</td>
                   </tr>
                 </tbody>
@@ -289,7 +289,7 @@
 
   // ---- helpers -------------------------------------------------------------
   function percent (n, of) {
-    return of ? `${Math.round((n / of) * 100)}%` : '—'
+    return of ? `${Math.round((n / of) * 100)}%` : '-'
   }
   function delta (now, before) {
     if (!before) return null
@@ -341,7 +341,7 @@
       { label: t('Delivered'), value: percent(tot.delivered, tot.sent), hint: t('{n} messages', { n: tot.delivered.toLocaleString() }) },
       { label: t('Read'), value: percent(tot.read, tot.sent), hint: t('{n} messages', { n: tot.read.toLocaleString() }) },
       { label: t('Answered the poll'), value: percent(r.answers, r.polls), hint: t('{answers} of {polls}', { answers: r.answers, polls: r.polls }) },
-      { label: t('Average answer'), value: r.answers ? `★ ${r.average.toFixed(1)}` : '—', hint: t('out of 5') },
+      { label: t('Average answer'), value: r.answers ? `★ ${r.average.toFixed(1)}` : '-', hint: t('out of 5') },
       {
         label: t('To call back'),
         value: lowest.toLocaleString(),
@@ -449,7 +449,7 @@
           connectNulls: true,
           symbolSize: 6,
           itemStyle: { color: colors.value.rating },
-          tooltip: { valueFormatter: v => (v == null ? '—' : `★ ${v.toFixed(1)}`) },
+          tooltip: { valueFormatter: v => (v == null ? '-' : `★ ${v.toFixed(1)}`) },
           data: days.map(d => answers[d]?.average ?? null),
         },
       ].filter(Boolean),
