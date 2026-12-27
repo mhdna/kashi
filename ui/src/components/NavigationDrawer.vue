@@ -12,30 +12,21 @@
     <div class="nav-shell">
       <!-- The rail: one icon per section, always there. -->
       <nav :aria-label="t('Sections')" class="nav-rail" data-test="nav-rail">
-        <v-tooltip
+        <button
           v-for="section in sections"
           :key="section.key"
-          :disabled="railLabel(section) === section.title"
-          location="end"
-          :text="section.title"
+          :aria-current="section.key === openKey ? 'true' : undefined"
+          :aria-label="section.title"
+          class="nav-rail-btn"
+          :class="{ 'nav-rail-btn--open': section.key === openKey }"
+          :data-test="`rail-${section.key}`"
+          type="button"
+          @click="openSection(section.key)"
         >
-          <template #activator="{ props: tip }">
-            <button
-              v-bind="tip"
-              :aria-current="section.key === openKey ? 'true' : undefined"
-              :aria-label="section.title"
-              class="nav-rail-btn"
-              :class="{ 'nav-rail-btn--open': section.key === openKey }"
-              :data-test="`rail-${section.key}`"
-              type="button"
-              @click="openSection(section.key)"
-            >
-              <v-icon :icon="section.icon" size="22" />
-              <span class="nav-rail-label" :data-test="`rail-label-${section.key}`">{{ railLabel(section) }}</span>
-              <span v-if="needsAttention(section)" class="nav-rail-dot" :data-test="`rail-dot-${section.key}`" />
-            </button>
-          </template>
-        </v-tooltip>
+          <v-icon :icon="section.icon" size="22" />
+          <span class="nav-rail-label" :data-test="`rail-label-${section.key}`">{{ railLabel(section) }}</span>
+          <span v-if="needsAttention(section)" class="nav-rail-dot" :data-test="`rail-dot-${section.key}`" />
+        </button>
       </nav>
 
       <!-- The open section's pages. -->

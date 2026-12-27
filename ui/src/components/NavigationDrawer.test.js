@@ -54,6 +54,19 @@ const find = sel => wrapper.find(`[data-test="${sel}"]`)
 const pageLinks = () => wrapper.findAll('[data-test^="nav-/"]').map(l => l.attributes('data-test').slice(4))
 
 describe('NavigationDrawer', () => {
+  it('the reported case: hovering a section shows no tooltip over the pages', async () => {
+    await open('/')
+    for (const s of navSections) {
+      const button = find(`rail-${s.key}`)
+      await button.trigger('mouseenter')
+      await button.trigger('focus')
+      expect(button.attributes('title')).toBeUndefined()
+    }
+    await new Promise(resolve => setTimeout(resolve, 50))
+    expect(document.querySelector('.v-tooltip')).toBeNull()
+    expect(wrapper.findComponent({ name: 'VTooltip' }).exists()).toBe(false)
+  })
+
   it('the reported case: a rail of sections, and only the open section\'s pages beside it', async () => {
     await open('/receipt-designer')
     expect(navSections.every(s => find(`rail-${s.key}`).exists())).toBe(true)
