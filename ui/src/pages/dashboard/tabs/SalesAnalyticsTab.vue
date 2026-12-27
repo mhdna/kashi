@@ -9,7 +9,7 @@
         md="6"
       >
         <v-card border class="d-flex flex-column fill-height" flat tile>
-          <v-card-title class="text-caption text-uppercase text-grey py-1 px-3">{{ panel.title }}</v-card-title>
+          <v-card-title class="text-caption text-grey py-1 px-3">{{ panel.title }}</v-card-title>
           <v-divider />
           <v-list class="pa-0 flex-grow-1" density="compact">
             <v-list-item v-for="row in tableItems(panel.key)" :key="row.label" class="px-3">

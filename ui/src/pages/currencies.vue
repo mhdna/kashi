@@ -130,7 +130,7 @@
                     <div class="swatch" :style="{ backgroundColor: item.color }" />
                     <span class="text-caption">{{ item.color }}</span>
                   </div>
-                  <span v-else class="text-disabled">—</span>
+                  <span v-else class="text-disabled">-</span>
                 </template>
                 <template #item.reserved="{ item }">
                   <v-chip v-if="item.reserved" size="small" variant="tonal">{{ t('System') }}</v-chip>
@@ -490,7 +490,7 @@
 
   // Trailing zeros from the fixed-point scale are noise: 90000, not 90000.000000.
   function formatUnitsPerUsd (micros) {
-    if (!micros) return '—'
+    if (!micros) return '-'
     return String(Number((micros / MICROS_PER_UNIT).toFixed(6)))
   }
 

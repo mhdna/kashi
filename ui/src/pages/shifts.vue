@@ -243,7 +243,7 @@
           <span>{{ t('Close-shift receipt') }}</span>
           <v-spacer />
           <span v-if="receiptShift" class="text-caption text-medium-emphasis">
-            {{ branchName(receiptShift.branch_id) }} · {{ receiptShift.closing_person_name || '—' }}
+            {{ branchName(receiptShift.branch_id) }}, {{ receiptShift.closing_person_name || '-' }}
           </span>
         </v-card-title>
         <v-divider />
@@ -355,7 +355,7 @@
   })))
 
   function branchName (id) {
-    return branches.value.find(b => b.id === id)?.name ?? (id ? t('Branch #{id}', { id }) : '—')
+    return branches.value.find(b => b.id === id)?.name ?? (id ? t('Branch #{id}', { id }) : '-')
   }
 
   // ServerSideTable merges these into every request and refetches from page 1
@@ -393,7 +393,7 @@
     printingShiftId.value = item.id
     try {
       await printBranchShift(item)
-      notify.success(t('Sent to {branch} — it prints within a few seconds if the till is online.', { branch: branchName(item.branch_id) }))
+      notify.success(t('Sent to {branch}, it prints within a few seconds if the till is online.', { branch: branchName(item.branch_id) }))
     } catch (error) {
       notify.error(error.message)
     } finally {
@@ -523,10 +523,10 @@
   function formatDate (value) {
     // closed_at / opened_at come back as Go's sql.NullTime -> { Time, Valid }.
     if (value && typeof value === 'object') {
-      if (!value.Valid) return '—'
+      if (!value.Valid) return '-'
       value = value.Time
     }
-    if (!value) return '—'
+    if (!value) return '-'
     const d = new Date(value)
     return Number.isNaN(d.getTime()) ? value : d.toLocaleString()
   }

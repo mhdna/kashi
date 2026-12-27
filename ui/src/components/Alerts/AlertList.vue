@@ -3,7 +3,7 @@
     <div class="d-flex flex-wrap align-center ga-2 px-4 pt-3 pb-2">
       <v-icon :color="color" :icon="icon" size="24" />
       <span class="text-h6 font-weight-medium">{{ title }}</span>
-      <span class="text-subtitle-1 text-medium-emphasis">· {{ total }}</span>
+      <span class="text-subtitle-1 text-medium-emphasis">({{ total }})</span>
       <v-spacer />
       <v-text-field
         v-model="search"
@@ -41,7 +41,7 @@
           </template>
           <v-list-item-title class="font-weight-medium">{{ item.name }}</v-list-item-title>
           <v-list-item-subtitle>
-            {{ item.code }} · {{ t('On hand: {n}', { n: item.on_hand }) }} · {{ t('Threshold: {n}', { n: thresholdLabel(item) }) }}
+            {{ item.code }}, {{ t('On hand: {n}', { n: item.on_hand }) }}, {{ t('Threshold: {n}', { n: thresholdLabel(item) }) }}
           </v-list-item-subtitle>
           <template #append>
             <v-icon class="text-disabled" icon="mdi-chevron-right" size="20" />
@@ -90,7 +90,7 @@
   }
 
   function thresholdLabel (item) {
-    return nullableInt(item.low_stock_threshold) ?? item.effective_threshold ?? '—'
+    return nullableInt(item.low_stock_threshold) ?? item.effective_threshold ?? '-'
   }
 
   onMounted(reload)

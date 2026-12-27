@@ -51,7 +51,7 @@
                   <div class="d-flex flex-wrap align-center ga-2 px-4 pt-3 pb-2">
                     <v-icon color="error" icon="mdi-skull-outline" size="24" />
                     <span class="text-h6 font-weight-medium">{{ t('Dead Stock') }}</span>
-                    <span class="text-subtitle-1 text-medium-emphasis">· {{ deadCount }}</span>
+                    <span class="text-subtitle-1 text-medium-emphasis">({{ deadCount }})</span>
                     <v-spacer />
                     <v-text-field
                       v-model="deadSearch"
@@ -84,7 +84,7 @@
                           </v-avatar>
                         </template>
                         <v-list-item-title class="font-weight-medium">{{ item.name }}</v-list-item-title>
-                        <v-list-item-subtitle>{{ item.code }} · {{ t('On hand: {n}', { n: item.on_hand }) }}</v-list-item-subtitle>
+                        <v-list-item-subtitle>{{ item.code }}, {{ t('On hand: {n}', { n: item.on_hand }) }}</v-list-item-subtitle>
                         <template #append>
                           <span class="text-caption text-medium-emphasis">{{ t('Never sold') }}</span>
                         </template>
@@ -93,7 +93,7 @@
                     </template>
                   </v-virtual-scroll>
                   <div v-else class="text-medium-emphasis text-center pa-6">
-                    {{ deadSearch ? t('No matches.') : t('No dead stock -- everything active is selling.') }}
+                    {{ deadSearch ? t('No matches.') : t('No dead stock, everything active is selling.') }}
                   </div>
                 </v-card>
               </v-col>
@@ -102,7 +102,7 @@
                   <div class="d-flex flex-wrap align-center ga-2 px-4 pt-3 pb-2">
                     <v-icon color="warning" icon="mdi-tray-full" size="24" />
                     <span class="text-h6 font-weight-medium">{{ t('Overstocked') }}</span>
-                    <span class="text-subtitle-1 text-medium-emphasis">· {{ overCount }}</span>
+                    <span class="text-subtitle-1 text-medium-emphasis">({{ overCount }})</span>
                     <v-spacer />
                     <v-text-field
                       v-model="overSearch"
@@ -135,7 +135,7 @@
                           </v-avatar>
                         </template>
                         <v-list-item-title class="font-weight-medium">{{ item.name }}</v-list-item-title>
-                        <v-list-item-subtitle>{{ item.code }} · {{ t('On hand: {n}', { n: item.on_hand }) }} · {{ t('Sold 90d: {n}', { n: item.units_sold_90d }) }}</v-list-item-subtitle>
+                        <v-list-item-subtitle>{{ item.code }}, {{ t('On hand: {n}', { n: item.on_hand }) }}, {{ t('Sold 90d: {n}', { n: item.units_sold_90d }) }}</v-list-item-subtitle>
                         <template #append>
                           <span class="text-caption text-medium-emphasis">{{ t('{n} j de stock', { n: item.days_of_inventory }) }}</span>
                         </template>
@@ -221,9 +221,9 @@
   }
 
   const statusColor = computed(() => ({ healthy: 'success', warning: 'warning', critical: 'error' }[health.value.status] || 'grey'))
-  const statusLabel = computed(() => ({ healthy: t('Healthy'), warning: t('Needs Attention'), critical: t('Critical') }[health.value.status] || '—'))
+  const statusLabel = computed(() => ({ healthy: t('Healthy'), warning: t('Needs Attention'), critical: t('Critical') }[health.value.status] || '-'))
 
-  const daysLabel = computed(() => health.value.days_of_inventory ?? '—')
+  const daysLabel = computed(() => health.value.days_of_inventory ?? '-')
 
   // Client-side filter over the already-loaded (capped) lists -- keeps the
   // columns snappy without another round-trip per keystroke.

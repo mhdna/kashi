@@ -1,14 +1,12 @@
 <template>
   <v-dialog max-width="560" :model-value="modelValue" scrollable @update:model-value="emit('update:modelValue', $event)">
     <v-card v-if="item">
-      <!-- The header carries the row's severity colour, so an urgent row
-           reads as one before anything in it is read. -->
-      <v-card-title class="detail-head px-4 py-3" :class="severity && `detail-head--${severity}`">
+      <v-card-title class="px-4 py-3">
         <div class="d-flex align-center ga-2">
           <div class="min-w-0">
             <div class="text-subtitle-1 font-weight-medium">{{ title }}</div>
             <div class="text-caption text-medium-emphasis text-truncate">
-              {{ [item.branch_name, register].filter(Boolean).join(' · ') }}
+              {{ [item.branch_name, register].filter(Boolean).join(', ') }}
             </div>
           </div>
           <v-spacer />
@@ -44,7 +42,7 @@
               <Fact :label="t('Closed by')" :value="data.shift.closing_person_name" />
               <Fact :label="t('Opened')" :value="dateTime(nullTime(data.shift.opened_at))" />
               <Fact :label="t('Closed')" :value="dateTime(nullTime(data.shift.closed_at))" />
-              <Fact :label="t('Opening float')" :value="`${formatAmount(data.shift.opening_float_usd)} · ${formatLBP(data.shift.opening_float_lbp)}`" />
+              <Fact :label="t('Opening float')" :value="`${formatAmount(data.shift.opening_float_usd)}, ${formatLBP(data.shift.opening_float_lbp)}`" />
             </div>
             <v-table class="mt-3" density="compact">
               <thead>
@@ -61,7 +59,7 @@
                   <td class="text-end">{{ method.format(data.shift[`expected_${method.key}`]) }}</td>
                   <td class="text-end">{{ method.format(data.shift[`counted_${method.key}`]) }}</td>
                   <td class="text-end font-weight-medium" :class="amountClass(data.shift[`variance_${method.key}`])">
-                    {{ data.shift[`variance_${method.key}`] ? method.format(data.shift[`variance_${method.key}`]) : '—' }}
+                    {{ data.shift[`variance_${method.key}`] ? method.format(data.shift[`variance_${method.key}`]) : '-' }}
                   </td>
                 </tr>
               </tbody>
@@ -151,7 +149,7 @@
               <Fact :label="t('Date')" :value="data.event.event_date" />
               <Fact :label="t('Time')" :value="data.event.event_time" />
               <Fact :label="t('Status')" :value="data.event.status" />
-              <Fact v-if="data.event.changed_by" :label="t('Changed by')" :value="`${data.event.changed_by}${data.event.change_note ? ` · ${data.event.change_note}` : ''}`" />
+              <Fact v-if="data.event.changed_by" :label="t('Changed by')" :value="`${data.event.changed_by}${data.event.change_note ? `, ${data.event.change_note}` : ''}`" />
             </div>
           </template>
 
@@ -222,8 +220,6 @@
     // The feed row: activity, id, branch_name, amount, synced_at...
     item: { type: Object, default: null },
     title: { type: String, default: '' },
-    // 'high' | 'medium' | 'low' | null, as the feed tints the row.
-    severity: { type: String, default: null },
     canResolve: { type: Boolean, default: false },
     resolving: { type: Boolean, default: false },
   })
@@ -316,7 +312,7 @@
     if (change.action === 'add') return t('Add {type} {time}', { type: change.requested_type, time: change.requested_time })
     if (change.action === 'delete') return t('Delete {time}', { time: change.original_time })
     if (change.original_time || change.requested_time) {
-      return `${change.original_time || '—'} → ${[change.requested_type, change.requested_time].filter(Boolean).join(' ')}`
+      return `${change.original_time || '-'} → ${[change.requested_type, change.requested_time].filter(Boolean).join(' ')}`
     }
     return ''
   }
@@ -363,15 +359,6 @@
 </script>
 
 <style scoped>
-.detail-head--high {
-  background-color: rgba(var(--v-theme-error), 0.24);
-}
-.detail-head--medium {
-  background-color: rgba(255, 109, 0, 0.2);
-}
-.detail-head--low {
-  background-color: rgba(255, 193, 7, 0.16);
-}
 .min-w-0 {
   min-width: 0;
 }
@@ -386,16 +373,14 @@
 }
 :deep(.section-label) {
   margin: 16px 0 6px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 0.875rem;
+  font-weight: 700;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 :deep(.payment) {
   padding: 4px 10px;
   font-size: 0.875rem;
-  background: rgba(var(--v-theme-on-surface), 0.05);
+  border: 1px solid var(--sheet-line);
 }
 :deep(.photo-thumb) {
   width: 120px;

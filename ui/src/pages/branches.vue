@@ -65,7 +65,7 @@
     <v-card>
       <v-card-title class="d-flex align-center ga-2">
         <v-icon icon="mdi-cash-register" />
-        <span>{{ t('Registers — {branch}', { branch: registersBranch?.name }) }}</span>
+        <span>{{ t('Registers: {branch}', { branch: registersBranch?.name }) }}</span>
       </v-card-title>
       <v-divider />
       <v-card-text>
@@ -83,7 +83,7 @@
           <tbody>
             <tr v-for="register in registers" :key="register.id">
               <td><strong>{{ register.code }}</strong></td>
-              <td>{{ register.name || '—' }}</td>
+              <td>{{ register.name || '-' }}</td>
               <td>
                 <v-chip
                   v-if="connectedRegisterIds.includes(register.id)"
@@ -144,7 +144,7 @@
             v-model="registerCode"
             class="register-code-field"
             density="compact"
-            :hint="t('1–8 letters/digits, e.g. CT2')"
+            :hint="t('1 to 8 letters/digits, e.g. CT2')"
             :label="t('Code')"
             maxlength="8"
             persistent-hint
@@ -279,7 +279,7 @@
                     :disabled="!canEdit"
                     hide-details
                     :model-value="s.active"
-                    :title="t('Pause/resume -- keeps already-generated targets')"
+                    :title="t('Pause/resume, keeps already-generated targets')"
                     @update:model-value="value => toggleSeriesActive(s, value)"
                   />
                   <v-icon-btn
@@ -397,7 +397,7 @@
           <v-text-field
             v-model.number="seriesForm.startDay"
             density="compact"
-            :hint="t('Day of month a period starts on -- clamped in short months')"
+            :hint="t('Day of month a period starts on, clamped in short months')"
             :label="t('Starts on day')"
             max="31"
             min="1"
@@ -435,7 +435,7 @@
           </div>
 
           <div v-if="editingSeriesId" class="text-caption text-medium-emphasis field-full">
-            {{ t('Changes only apply to periods generated from now on -- the current period keeps its already-set amount and color.') }}
+            {{ t('Changes only apply to periods generated from now on, the current period keeps its already-set amount and color.') }}
           </div>
 
           <v-card-actions class="px-0 field-full">
@@ -543,7 +543,7 @@
                     @keyup.enter="submitEditSalesperson(person)"
                   />
                   <span v-else :class="{ 'text-medium-emphasis': !person.attendance_user_id }">
-                    {{ person.attendance_user_id || '—' }}
+                    {{ person.attendance_user_id || '-' }}
                   </span>
                 </td>
                 <td>
@@ -829,7 +829,7 @@
   function revealKey (code, apiKey) {
     revealedCode.value = code
     revealedKey.value = apiKey
-    notify.warning(t('This key is shown once. Copy it into the till\'s kashi-pos settings now — it cannot be retrieved again.'))
+    notify.warning(t('This key is shown once. Copy it into the till\'s kashi-pos settings now, it cannot be retrieved again.'))
     keyDialog.value = true
   }
 

@@ -69,7 +69,7 @@
             <div class="bc-stat">
               <div class="bc-stat-label">{{ t('Last command') }}</div>
               <div class="bc-stat-value bc-stat-value--small">
-                {{ totals.lastIssuedAt ? ago(totals.lastIssuedAt) : '—' }}
+                {{ totals.lastIssuedAt ? ago(totals.lastIssuedAt) : '-' }}
               </div>
               <div class="bc-stat-sub">{{ totals.lastIssuedAt ? formatDate(totals.lastIssuedAt) : t('none issued yet') }}</div>
             </div>
@@ -146,7 +146,7 @@
             <template #item.status="{ item }">
               <v-chip :color="statusColor(item.status)" size="small" variant="tonal">{{ item.status }}</v-chip>
             </template>
-            <template #item.issued_by_name="{ item }">{{ item.issued_by_name?.Valid ? item.issued_by_name.String : '—' }}</template>
+            <template #item.issued_by_name="{ item }">{{ item.issued_by_name?.Valid ? item.issued_by_name.String : '-' }}</template>
             <template #item.created_at="{ item }">
               <span :title="formatDate(item.created_at)">{{ ago(item.created_at) }}</span>
             </template>
@@ -471,7 +471,7 @@
   async function cancel (item) {
     try {
       await cancelCommand(item.id)
-      notify.success(t('Cancelled — the till won\'t run it.'))
+      notify.success(t('Cancelled, the till won\'t run it.'))
       reloadTable()
     } catch (error) {
       notify.error(error.message)
@@ -513,7 +513,7 @@
   })))
   const invoiceOptions = computed(() => invoices.value.map(i => ({
     client_ref: i.client_ref,
-    label: `${i.branch_invoice_code} · ${formatDate(i.occurred_at)}`,
+    label: `${i.branch_invoice_code}, ${formatDate(i.occurred_at)}`,
   })))
   const sendReady = computed(() => {
     if (sendForm.type === 'print_shift_report') return sendForm.shiftId != null
@@ -621,7 +621,7 @@
     return { success: 'success', failed: 'error', pending: 'warning' }[status] ?? 'default'
   }
   function formatDate (value) {
-    return value ? new Date(value).toLocaleString() : '—'
+    return value ? new Date(value).toLocaleString() : '-'
   }
   function ago (value) {
     const seconds = Math.max(0, Math.round((Date.now() - new Date(value).getTime()) / 1000))
@@ -723,8 +723,6 @@
 .bc-detail-label {
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .bc-stat-value {

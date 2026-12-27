@@ -10,8 +10,8 @@
     <div v-if="overview" class="text-body-2 text-medium-emphasis mb-4">
       {{ t("You're on") }} <b>{{ overview.my_ip }}</b>
       <template v-if="overview.my_location?.country">
-        · {{ flag(overview.my_location.country_code) }} {{ place(overview.my_location) }}
-        <span v-if="overview.my_location.network">· {{ overview.my_location.network }}</span>
+       , {{ flag(overview.my_location.country_code) }} {{ place(overview.my_location) }}
+        <span v-if="overview.my_location.network">({{ overview.my_location.network }})</span>
       </template>
     </div>
 
@@ -32,7 +32,7 @@
         <div class="d-flex align-center ga-2 mb-2">
           <v-icon color="warning" icon="mdi-shield-alert-outline" size="20" />
           <div class="section__title">{{ t('Alerts') }}</div>
-          <v-chip v-if="overview?.open_alerts" color="warning" size="x-small" variant="flat">
+          <v-chip v-if="overview?.open_alerts" color="warning" size="x-small" variant="text">
             {{ t('{n} new', { n: overview.open_alerts }) }}
           </v-chip>
           <v-spacer />
@@ -69,18 +69,18 @@
                 :color="severityOf(a).color"
                 label
                 size="x-small"
-                variant="flat"
+                variant="text"
               >
                 {{ severityOf(a).label() }}
               </v-chip>
               <b>{{ ALERT_KINDS[a.kind] ? ALERT_KINDS[a.kind].label() : a.kind }}</b>
               <span v-if="a.count > 1" class="text-medium-emphasis"> ×{{ a.count }}</span>
-              — {{ a.detail }}
+             : {{ a.detail }}
             </v-list-item-title>
             <v-list-item-subtitle class="text-caption">
-              {{ flag(a.country_code) }} {{ a.ip }} · {{ ago(a.last_at) }}
+              {{ flag(a.country_code) }} {{ a.ip }}, {{ ago(a.last_at) }}
               <template v-if="a.acknowledged_at && a.acknowledged_by">
-                · {{ a.severity === 'critical' ? t('resolved') : t('seen') }} {{ t('by') }} {{ a.acknowledged_by }}
+               , {{ a.severity === 'critical' ? t('resolved') : t('seen') }} {{ t('by') }} {{ a.acknowledged_by }}
               </template>
             </v-list-item-subtitle>
             <template #append>
@@ -147,8 +147,8 @@
           </span>
           <span class="country-row__bar"><span :style="{ width: barWidth(c.requests) }" /></span>
           <span class="country-row__num text-caption">
-            {{ c.ips === 1 ? t('{n} IP', { n: c.ips }) : t('{n} IPs', { n: c.ips }) }} · {{ c.requests.toLocaleString() }}
-            <span v-if="c.blocked" class="text-error"> · {{ t('{n} refused', { n: c.blocked }) }}</span>
+            {{ c.ips === 1 ? t('{n} IP', { n: c.ips }) : t('{n} IPs', { n: c.ips }) }}, {{ c.requests.toLocaleString() }}
+            <span v-if="c.blocked" class="text-error">, {{ t('{n} refused', { n: c.blocked }) }}</span>
           </span>
         </div>
       </v-card>
@@ -199,7 +199,7 @@
             class="ms-1"
             color="error"
             size="x-small"
-            variant="flat"
+            variant="text"
           >{{ t('banned') }}</v-chip>
         </template>
         <template #item.place="{ item }">
@@ -243,12 +243,12 @@
         <template #expanded-row="{ columns, item }">
           <tr>
             <td class="py-2 text-caption" :colspan="columns.length">
-              <div><b>{{ t('Network:') }}</b> {{ item.network || '—' }}<span v-if="item.asn"> (AS{{ item.asn }})</span></div>
+              <div><b>{{ t('Network:') }}</b> {{ item.network || '-' }}<span v-if="item.asn"> (AS{{ item.asn }})</span></div>
               <div><b>{{ t('Last request:') }}</b> {{ item.last_method }} {{ item.last_path }} → {{ item.last_status }}</div>
-              <div><b>{{ t('Browser:') }}</b> {{ item.user_agent || '—' }}</div>
+              <div><b>{{ t('Browser:') }}</b> {{ item.user_agent || '-' }}</div>
               <div>
-                <b>{{ t('First seen:') }}</b> {{ new Date(item.first_seen_at).toLocaleString() }} ·
-                <b>{{ t('sign-ins:') }}</b> {{ item.logins }} · <b>{{ t('not found:') }}</b> {{ item.not_found }}
+                <b>{{ t('First seen:') }}</b> {{ new Date(item.first_seen_at).toLocaleString() }},
+                <b>{{ t('sign-ins:') }}</b> {{ item.logins }}, <b>{{ t('not found:') }}</b> {{ item.not_found }}
               </div>
             </td>
           </tr>
@@ -353,10 +353,10 @@
         <div v-if="bans.length === 0" class="text-body-2 text-medium-emphasis py-6 text-center">{{ t('No one is banned.') }}</div>
         <v-list v-else class="pa-0" density="compact">
           <v-list-item v-for="b in bans" :key="b.ip" class="px-1">
-            <v-list-item-title class="text-body-2"><b>{{ b.ip }}</b> — {{ b.reason || t('no reason given') }}</v-list-item-title>
+            <v-list-item-title class="text-body-2"><b>{{ b.ip }}</b>: {{ b.reason || t('no reason given') }}</v-list-item-title>
             <v-list-item-subtitle class="text-caption">
               {{ b.until ? t('until {date}', { date: new Date(b.until).toLocaleString() }) : t('until lifted') }}
-              · {{ t('by') }} {{ b.created_by || '—' }}
+             , {{ t('by') }} {{ b.created_by || '-' }}
             </v-list-item-subtitle>
             <template v-if="canEdit" #append>
               <v-btn
@@ -720,8 +720,6 @@
 .section__title {
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   opacity: 0.75;
 }
 
@@ -737,7 +735,7 @@
 }
 
 .alert--pinned {
-  background: rgba(var(--v-theme-error), 0.08);
+  background: var(--sheet-yellow);
 }
 
 .alert--seen {

@@ -37,7 +37,7 @@ export function formatCompactMoney (cents) {
 export function formatAmount (amount, currency = '') {
   const value = Number(amount || 0) / 100
   const formatted = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(Math.abs(value))
-  const sign = amount < 0 ? '−' : ''
+  const sign = amount < 0 ? '-' : ''
   if (!currency || currency === 'USD') {return `${sign}$${formatted}`}
   return `${sign}${formatted} ${currency}`
 }
@@ -46,6 +46,6 @@ export function formatAmount (amount, currency = '') {
 // hundredths, unlike formatAmount's input): "7,900,000 LBP", "−2,400,000 LBP".
 export function formatLBP (units) {
   const n = Number(units || 0)
-  const sign = n < 0 ? '−' : ''
+  const sign = n < 0 ? '-' : ''
   return `${sign}${new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(Math.abs(n))} LBP`
 }

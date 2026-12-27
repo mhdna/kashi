@@ -18,7 +18,7 @@
         <div class="au-stats mb-5">
           <div class="au-stat">
             <div class="au-stat-label">{{ t('Latest release') }}</div>
-            <div class="au-stat-value">{{ latestRelease ? latestRelease.version : '—' }}</div>
+            <div class="au-stat-value">{{ latestRelease ? latestRelease.version : '-' }}</div>
             <div class="au-stat-sub">{{ latestRelease ? t('published {when}', { when: ago(latestRelease.created_at) }) : t('nothing published yet') }}</div>
           </div>
           <div class="au-stat">
@@ -80,7 +80,7 @@
           </template>
           <template #item.target="{ item }">
             <span v-if="item.target_version?.Valid">{{ item.target_version.String }}</span>
-            <span v-else class="text-medium-emphasis">—</span>
+            <span v-else class="text-medium-emphasis">-</span>
           </template>
           <template #item.status="{ item }">
             <div class="au-status">
@@ -140,7 +140,7 @@
             <v-chip class="ms-1" size="x-small" variant="outlined">{{ item.flavor }}</v-chip>
           </template>
           <template #item.notes="{ item }">
-            <div class="au-notes" :title="item.notes">{{ item.notes || '—' }}</div>
+            <div class="au-notes" :title="item.notes">{{ item.notes || '-' }}</div>
           </template>
           <template #item.size_bytes="{ item }">
             <span v-if="item.file_removed" class="text-medium-emphasis" :title="t('The file was deleted once its tills installed it. Publish this version again to send it to other tills.')">{{ t('Deleted') }}</span>
@@ -151,7 +151,7 @@
                 {{ formatSize(item.encoding ? item.download_bytes : item.size_bytes) }}
               </span>
               <div v-if="item.patches" class="text-caption text-medium-emphasis" :title="t('Tills on a build this was patched from download only the difference')">
-                {{ t('patch') }} {{ formatSize(item.patch_bytes) }}{{ item.patches > 1 ? ` · ${t('{n} builds', { n: item.patches })}` : '' }}
+                {{ t('patch') }} {{ formatSize(item.patch_bytes) }}{{ item.patches > 1 ? `, ${t('{n} builds', { n: item.patches })}` : '' }}
               </div>
             </template>
           </template>
@@ -159,7 +159,7 @@
             <span :title="formatDate(item.created_at)">{{ ago(item.created_at) }}</span>
           </template>
           <template #item.usage="{ item }">
-            {{ t('{running} running', { running: item.running_count }) }} · {{ t('{set} set', { set: item.target_count }) }}
+            {{ t('{running} running', { running: item.running_count }) }}, {{ t('{set} set', { set: item.target_count }) }}
           </template>
           <template v-if="canEdit" #item.actions="{ item }">
             <v-btn
@@ -201,12 +201,12 @@
           <template #item.created_at="{ item }">
             <span :title="formatDate(item.created_at)">{{ ago(item.created_at) }}</span>
           </template>
-          <template #item.register="{ item }">{{ item.branch_name }} · {{ item.register_code }}</template>
+          <template #item.register="{ item }">{{ item.branch_name }}, {{ item.register_code }}</template>
           <template #item.state="{ item }">
             <v-chip :color="STATES[item.state]?.color" size="small" variant="tonal">{{ stateLabel(item.state) }}</v-chip>
           </template>
           <template #item.version="{ item }">
-            {{ item.app_version || '—' }}<span v-if="item.release_version?.Valid && item.release_version.String !== item.app_version"> → {{ item.release_version.String }}</span>
+            {{ item.app_version || '-' }}<span v-if="item.release_version?.Valid && item.release_version.String !== item.app_version"> → {{ item.release_version.String }}</span>
           </template>
           <template #item.detail="{ item }">
             <span class="text-medium-emphasis">{{ item.detail }}</span>
@@ -269,7 +269,7 @@
             v-model="deployRegisterIds"
             density="compact"
             hide-details
-            :label="`${r.branch_name} · ${r.code}${r.app_version ? ` ${t('(runs {version})', { version: r.app_version })}` : ''}`"
+            :label="`${r.branch_name}, ${r.code}${r.app_version ? ` ${t('(runs {version})', { version: r.app_version })}` : ''}`"
             :value="r.id"
           />
           <p v-if="deployCandidates.length === 0" class="text-body-2">
@@ -518,7 +518,7 @@
   async function confirmRollback (r) {
     const prev = previousReleaseFor(r)
     if (!prev) return
-    const text = t('Roll {till} back from {from} to {to}? It installs at the next safe moment, like an update.', { till: `${r.branch_name} · ${r.code}`, from: r.app_version, to: prev.version })
+    const text = t('Roll {till} back from {from} to {to}? It installs at the next safe moment, like an update.', { till: `${r.branch_name}, ${r.code}`, from: r.app_version, to: prev.version })
     if (!(await confirmDialog({ text, okText: t('Roll back') }))) return
     await saveTarget(prev.id, [r.id])
   }
@@ -588,7 +588,7 @@
 
   // ---- formatting ----------------------------------------------------------
   function formatDate (value) {
-    return value ? new Date(value).toLocaleString() : '—'
+    return value ? new Date(value).toLocaleString() : '-'
   }
   function ago (value) {
     const seconds = Math.max(0, Math.round((Date.now() - new Date(value).getTime()) / 1000))
@@ -659,8 +659,6 @@
 .au-stat-label {
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .au-stats {

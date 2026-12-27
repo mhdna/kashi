@@ -27,7 +27,7 @@ export function canSetLine (line) {
 // What the dialog says instead of fields on a line it can't change.
 export function lockedLineText (line) {
   if (line.unknown && !line.lineRef && line.qty > 0) {return 'Update this till to set unknown items'}
-  return '—'
+  return '-'
 }
 
 // The deal choices for an unknown item, named for the deal it would join
@@ -35,8 +35,8 @@ export function lockedLineText (line) {
 export function unknownDealItems (label) {
   return [
     { title: 'As rung', value: '' },
-    { title: `${label || 'Deal'} · else 30%`, value: 'b2g1_30' },
-    { title: `${label || 'Deal'} · else 20%`, value: 'b2g1_20' },
+    { title: `${label || 'Deal'}, else 30%`, value: 'b2g1_30' },
+    { title: `${label || 'Deal'}, else 20%`, value: 'b2g1_20' },
     { title: 'No deal', value: 'none' },
   ]
 }

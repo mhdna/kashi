@@ -98,7 +98,7 @@
                 <tbody>
                   <tr v-for="t in detailRows" :key="t.id">
                     <td>{{ t.branchName }}</td>
-                    <td>{{ formatDate(t.date_from) }} – {{ formatDate(t.date_to) }}</td>
+                    <td>{{ formatDate(t.date_from) }} to {{ formatDate(t.date_to) }}</td>
                     <td class="text-right">{{ formatMoney(t.achieved) }}</td>
                     <td class="text-right">{{ formatMoney(t.target_amount) }}</td>
                     <td>
@@ -258,7 +258,7 @@
         // hit rate shown in the label when there's something decided
       },
     ].map(k => k.bucket === 'in_progress' && decided > 0
-      ? { ...k, label: `In progress · ${Math.round((met / decided) * 100)}% hit rate` }
+      ? { ...k, label: `In progress, ${Math.round((met / decided) * 100)}% hit rate` }
       : k)
   })
 
@@ -279,7 +279,7 @@
   const detailTitle = computed(() => {
     const scope = selectedPeriod.value === 'all' ? 'all periods' : monthLabel(selectedPeriod.value)
     const noun = bucket.value === 'all' ? 'targets' : `${STATUS_META[bucket.value].label.toLowerCase()} targets`
-    return `${noun} — ${scope}`
+    return `${noun}: ${scope}`
   })
 
   // If the chosen period drops out of the list (shouldn't, but branch filter

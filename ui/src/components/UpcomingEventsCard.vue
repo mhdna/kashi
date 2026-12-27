@@ -126,7 +126,7 @@
     const opts = { month: 'short', day: 'numeric' }
     const s = start.toLocaleDateString(undefined, opts)
     if (daysFromToday(start) === daysFromToday(end)) return s
-    return `${s} – ${end.toLocaleDateString(undefined, opts)}`
+    return `${s} to ${end.toLocaleDateString(undefined, opts)}`
   }
 
   // Events whose span overlaps [today, today + days], soonest first.

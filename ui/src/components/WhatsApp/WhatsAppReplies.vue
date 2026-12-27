@@ -35,7 +35,7 @@
         <span :title="new Date(item.received_at).toLocaleString()">{{ when(item.received_at) }}</span>
       </template>
       <template #item.client="{ item }">
-        <div>{{ item.client_name || '—' }}</div>
+        <div>{{ item.client_name || '-' }}</div>
         <div class="text-caption text-medium-emphasis">{{ formatPhone(item.client_phone) }}</div>
       </template>
       <template #item.body="{ item }">
@@ -44,10 +44,10 @@
       </template>
       <template #item.answers="{ item }">
         <template v-if="item.invoice_code">
-          <div>{{ item.invoice_code }}<span v-if="item.branch_name" class="text-medium-emphasis"> · {{ item.branch_name }}</span></div>
+          <div>{{ item.invoice_code }}<span v-if="item.branch_name" class="text-medium-emphasis">, {{ item.branch_name }}</span></div>
           <div class="text-caption text-medium-emphasis">{{ item.template_name }}</div>
         </template>
-        <span v-else class="text-caption text-medium-emphasis">—</span>
+        <span v-else class="text-caption text-medium-emphasis">-</span>
       </template>
     </v-data-table-server>
   </div>

@@ -249,7 +249,7 @@
   const registers = ref([])
   const pastRecipients = ref([])
   const registerOptions = computed(() => registers.value.map(r => ({
-    title: `${r.branch_name} · ${r.code}`,
+    title: `${r.branch_name}, ${r.code}`,
     value: r.id,
   })))
 

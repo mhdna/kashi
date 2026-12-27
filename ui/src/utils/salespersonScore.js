@@ -266,7 +266,7 @@ export function explainPart (part, show, cap = SCORE_RULE.cap) {
     })
   }
   if (part.lowerIsBetter) {
-    return t("{value} against the team's {compare}: (1 − {value} ÷ (2 × {compare})) × {weight} = {points}", {
+    return t("{value} against the team's {compare}: (1 - {value} ÷ (2 × {compare})) × {weight} = {points}", {
       value: show(part.key, part.value), compare: show(part.key, part.compare), weight: part.weight, points: two(part.points),
     })
   }

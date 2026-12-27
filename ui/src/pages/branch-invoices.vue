@@ -69,8 +69,8 @@
                       label
                       prepend-icon="mdi-gift-outline"
                       size="x-small"
-                      :text="isFreeLine(item) ? `FREE · ${item.deal}` : item.deal"
-                      variant="flat"
+                      :text="isFreeLine(item) ? `FREE, ${item.deal}` : item.deal"
+                      variant="text"
                     />
                   </div>
                   <div class="text-caption text-medium-emphasis">{{ productDetail(item) }}</div>
@@ -287,7 +287,7 @@
         <template v-else-if="remoteReturnPhase === 'items'">
           <v-alert class="mb-4" type="info" variant="tonal">
             This queues a command for {{ branchName(remoteReturnTarget?.branch_id) }} to process
-            the {{ remoteMode }} itself. It isn't executed instantly -- the branch picks it up next
+            the {{ remoteMode }} itself. It isn't executed instantly, the branch picks it up next
             time it's online.
             <template v-if="remoteMode === 'exchange'">
               {{ t('The branch prices the new items from its own lists, and the difference goes on the sale\'s payment account.') }}
@@ -419,7 +419,7 @@
               ? remoteDoneText[remoteMode]
               : remoteReturnResult.status === 'failed'
                 ? remoteReturnResult.error || 'The branch reported a failure with no error message.'
-                : 'Still pending -- the branch may be offline right now. It will process the next time it\'s online, and this list will update live once it does.'"
+                : 'Still pending, the branch may be offline right now. It will process the next time it\'s online, and this list will update live once it does.'"
             :type="remoteReturnResult.status === 'success' ? 'success' : remoteReturnResult.status === 'failed' ? 'error' : 'info'"
             variant="tonal"
           />
@@ -558,7 +558,7 @@
   function productDetail (item) {
     return [item?.product_code, [item?.color_name, item?.size_name].filter(Boolean).join(' / '), item?.barcode]
       .filter(Boolean)
-      .join(' · ')
+      .join(', ')
   }
 
   function formatMoney (cents) {

@@ -49,7 +49,7 @@
         variant="outlined"
       >
         <template #prepend-inner>
-          <span v-if="sign" class="text-h6">{{ sign === '-' ? '−' : '+' }}</span>
+          <span v-if="sign" class="text-h6">{{ sign === '-' ? '-' : '+' }}</span>
         </template>
         <template #append-inner>
           <v-btn

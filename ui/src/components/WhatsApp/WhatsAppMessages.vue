@@ -49,7 +49,7 @@
         <span :title="new Date(item.created_at).toLocaleString()">{{ when(item.created_at) }}</span>
       </template>
       <template #item.client="{ item }">
-        <div>{{ item.client_name || '—' }}</div>
+        <div>{{ item.client_name || '-' }}</div>
         <div class="text-caption text-medium-emphasis">{{ formatPhone(item.client_phone) }}</div>
       </template>
       <template #item.grand_total_cents="{ item }">
@@ -207,7 +207,7 @@
     if (delivered) parts.push(t('Delivered {time}', { time: new Date(delivered).toLocaleString() }))
     if (read) parts.push(t('Read {time}', { time: new Date(read).toLocaleString() }))
     if (item.pricing_category) parts.push(t('Billed as {category}', { category: item.pricing_category }))
-    return parts.join(' · ') || undefined
+    return parts.join(', ') || undefined
   }
 
   function when (value) {

@@ -56,7 +56,7 @@ describe('InvoicePrintButton', () => {
 
     expect(state.printBranchInvoice).toHaveBeenCalledTimes(1)
     expect(state.printBranchInvoice).toHaveBeenCalledWith(returnInvoice)
-    expect(state.success).toHaveBeenCalledWith('RS/CT/2026/00068 sent to Centro — it prints within a few seconds if the till is online.')
+    expect(state.success).toHaveBeenCalledWith('RS/CT/2026/00068 sent to Centro, it prints within a few seconds if the till is online.')
     expect(state.error).not.toHaveBeenCalled()
   })
 

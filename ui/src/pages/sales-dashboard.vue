@@ -37,7 +37,7 @@
         >
           <v-card class="pa-4 d-flex align-center justify-space-between" variant="tonal">
             <div>
-              <div class="text-caption text-uppercase text-medium-emphasis">{{ kpi.label }}</div>
+              <div class="text-caption text-medium-emphasis">{{ kpi.label }}</div>
               <div class="text-h4 font-weight-medium mt-1">{{ kpi.value }}</div>
               <div v-if="kpi.hint" class="text-caption text-medium-emphasis mt-1">{{ kpi.hint }}</div>
             </div>
@@ -50,7 +50,7 @@
       <v-row>
         <v-col cols="12" md="8">
           <v-card class="chart-card" variant="flat">
-            <div class="chart-card__title">{{ t('Monthly — Sales, Profit & Profit %') }}</div>
+            <div class="chart-card__title">{{ t('Monthly, Sales, Profit & Profit %') }}</div>
             <v-chart autoresize class="chart chart--tall" :option="monthlyOption" />
           </v-card>
         </v-col>
@@ -193,7 +193,7 @@
   load()
 
   const money = cents => '$' + Math.round((cents ?? 0) / 100).toLocaleString('en-US')
-  const pct = v => (v == null ? '—' : `${Math.round(v)}%`)
+  const pct = v => (v == null ? '-' : `${Math.round(v)}%`)
 
   const kpis = computed(() => {
     const r = report.value
@@ -213,12 +213,12 @@
     qty: p.quantity,
     value: p.revenue,
   })))
-  const topProduct = computed(() => products.value[0] ?? { name: '—', code: '', qty: '—', value: 0 })
+  const topProduct = computed(() => products.value[0] ?? { name: '-', code: '', qty: '-', value: 0 })
 
   const categories = computed(() => (report.value?.categories ?? [])
     .filter(cat => cat.revenue > 0)
     .map(cat => ({ name: cat.category || t('Uncategorised'), value: cat.revenue })))
-  const topCategory = computed(() => categories.value.find(cat => cat.name !== t('Uncategorised')) ?? { name: '—', value: 0 })
+  const topCategory = computed(() => categories.value.find(cat => cat.name !== t('Uncategorised')) ?? { name: '-', value: 0 })
 
   const branches = computed(() => (report.value?.branches ?? [])
     .filter(b => b.sales > 0)
@@ -372,8 +372,6 @@
 .chart-card__title {
   font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   opacity: 0.7;
 }
 

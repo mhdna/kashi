@@ -50,9 +50,9 @@
             </thead>
             <tbody>
               <tr v-for="v in found.variants" :key="v.id">
-                <td>{{ [v.color_name, v.size_name].filter(Boolean).join(' / ') || '—' }}</td>
+                <td>{{ [v.color_name, v.size_name].filter(Boolean).join(' / ') || '-' }}</td>
                 <td>{{ v.barcode }}</td>
-                <td class="text-end">{{ v.discount ? `${v.discount}%` : '—' }}</td>
+                <td class="text-end">{{ v.discount ? `${v.discount}%` : '-' }}</td>
               </tr>
             </tbody>
           </v-table>

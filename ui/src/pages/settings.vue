@@ -113,7 +113,7 @@
 
             <h3 class="text-subtitle-1 mb-1 mt-6">{{ t('Your avatar') }}</h3>
             <p class="text-body-2 text-medium-emphasis mb-3">
-              {{ t("The initials badge in the top bar — your name's first two letters. Everyone sees you in this colour, on every device.") }}
+              {{ t("The initials badge in the top bar, your name's first two letters. Everyone sees you in this colour, on every device.") }}
             </p>
 
             <div class="d-flex align-center ga-4 mb-2">
@@ -332,7 +332,7 @@
             <v-form :disabled="!canEditSystem">
               <h3 class="text-subtitle-1 mb-1">{{ t('Post-sale thank-you message') }}</h3>
               <p class="text-body-2 text-medium-emphasis mb-4">
-                {{ t("Sent after a sale to a client with a phone number: from your own WhatsApp numbers, or through Meta's Cloud API — chosen under") }}
+                {{ t("Sent after a sale to a client with a phone number: from your own WhatsApp numbers, or through Meta's Cloud API, chosen under") }}
                 <strong>{{ t('Send with') }}</strong> {{ t('below.') }}
               </p>
               <p v-if="auth.canViewPage('system', 'whatsapp')" class="text-body-2 text-medium-emphasis mb-4">
@@ -350,7 +350,7 @@
 
               <h4 class="text-subtitle-2 mt-4 mb-1">Meta Cloud API</h4>
               <p class="text-body-2 text-medium-emphasis mb-4">
-                {{ t('Only used when sending with Meta. Cloud API only allows a pre-approved message template for business-initiated messages, so this sets which one to use and how to fill it — not free-form text.') }}
+                {{ t('Only used when sending with Meta. Cloud API only allows a pre-approved message template for business-initiated messages, so this sets which one to use and how to fill it, not free-form text.') }}
               </p>
 
               <v-text-field
@@ -767,7 +767,7 @@
     <!-- Edit user -->
     <v-dialog v-model="editDialog" max-width="420" persistent>
       <v-card>
-        <v-card-title class="text-subtitle-1">{{ t('Edit user — {name}', { name: editTarget?.name }) }}</v-card-title>
+        <v-card-title class="text-subtitle-1">{{ t('Edit user: {name}', { name: editTarget?.name }) }}</v-card-title>
         <v-card-text>
           <v-text-field
             v-model="editForm.username"
@@ -844,7 +844,7 @@
     <!-- Change password -->
     <v-dialog v-model="passwordDialog" max-width="420" persistent>
       <v-card>
-        <v-card-title class="text-subtitle-1">{{ t('Change password — {name}', { name: passwordTarget?.name }) }}</v-card-title>
+        <v-card-title class="text-subtitle-1">{{ t('Change password: {name}', { name: passwordTarget?.name }) }}</v-card-title>
         <v-card-text>
           <v-text-field
             v-model="newPassword"
@@ -1061,13 +1061,13 @@
   })
 
   function roleName (id) {
-    return roles.value.find(r => r.id === id)?.name ?? '—'
+    return roles.value.find(r => r.id === id)?.name ?? '-'
   }
 
   function formatDate (value) {
-    if (!value) return '—'
+    if (!value) return '-'
     const d = new Date(value)
-    return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString()
+    return Number.isNaN(d.getTime()) ? '-' : d.toLocaleDateString()
   }
 
   const isPassword = v => String(v ?? '').length >= 8 && String(v).length <= 72

@@ -403,8 +403,6 @@
 .bd-section-title {
   font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: rgba(var(--v-theme-on-surface), 0.6);
   margin-bottom: 10px;
 }

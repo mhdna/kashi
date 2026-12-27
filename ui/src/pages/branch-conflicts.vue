@@ -154,14 +154,14 @@
                       <tr>
                         <td>{{ t('Name') }}</td>
                         <td :class="diffClass(branchPayload(item).name, item.central_name?.String)">
-                          {{ branchPayload(item).name || '—' }}
+                          {{ branchPayload(item).name || '-' }}
                         </td>
-                        <td>{{ item.central_name?.String || '—' }}</td>
+                        <td>{{ item.central_name?.String || '-' }}</td>
                       </tr>
                       <tr>
                         <td>{{ t('Phone') }}</td>
-                        <td>{{ branchPayload(item).phone || '—' }}</td>
-                        <td>{{ item.central_phone?.String || '—' }}</td>
+                        <td>{{ branchPayload(item).phone || '-' }}</td>
+                        <td>{{ item.central_phone?.String || '-' }}</td>
                       </tr>
                     </table>
                   </div>
@@ -180,7 +180,7 @@
     <v-dialog v-model="resolveDialog" max-width="480">
       <v-card v-if="resolveTarget">
         <v-card-title class="text-subtitle-1">
-          {{ t('Resolve — {kind}', { kind: conflictKindLabel(resolveTarget.kind) }) }}
+          {{ t('Resolve: {kind}', { kind: conflictKindLabel(resolveTarget.kind) }) }}
         </v-card-title>
         <v-card-text>
           <div v-if="resolveTarget.kind === 'phone_name_mismatch'">
@@ -374,12 +374,12 @@
     const register = registerCodes.value[p.register_id]
     const invoice = p.invoice_code || t('an invoice')
     const at = register ? t(' at register {register}', { register }) : ''
-    return t('Barcode {barcode}: {sold} sold on {invoice}{at}, leaving {onHand} in stock.', { barcode: p.barcode || '—', sold: p.quantity_sold, invoice, at, onHand: p.on_hand })
+    return t('Barcode {barcode}: {sold} sold on {invoice}{at}, leaving {onHand} in stock.', { barcode: p.barcode || '-', sold: p.quantity_sold, invoice, at, onHand: p.on_hand })
   }
   function conflictSummaryText (item) {
     const p = branchPayload(item)
     if (item.kind === 'oversold') return t('{ref}, {n} left', { ref: p.barcode || item.ref, n: p.on_hand })
-    if (item.kind === 'phone_name_mismatch') return t('{name} vs {central}, {phone}', { name: p.name, central: item.central_name?.String || '—', phone: p.phone })
+    if (item.kind === 'phone_name_mismatch') return t('{name} vs {central}, {phone}', { name: p.name, central: item.central_name?.String || '-', phone: p.phone })
     return p.name || item.ref
   }
   function diffClass (a, b) {
@@ -548,8 +548,6 @@
 .bk-stat-label {
   font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .bk-stat-value {

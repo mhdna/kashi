@@ -163,13 +163,13 @@
   const warnCount = computed(() => entries.value.filter(item => item.level === 'warn').length)
 
   function formatTime (timestamp) {
-    if (!timestamp) return '—'
+    if (!timestamp) return '-'
     try {
       return new Intl.DateTimeFormat(undefined, {
         hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3,
       }).format(new Date(timestamp))
     } catch {
-      return '—'
+      return '-'
     }
   }
 

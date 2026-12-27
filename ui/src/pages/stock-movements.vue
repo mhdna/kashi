@@ -6,8 +6,8 @@
         <v-row density="compact">
           <v-col cols="6"><span class="text-caption">{{ t('Before') }}</span><div>{{ detailsTarget.quantity_before }}</div></v-col>
           <v-col cols="6"><span class="text-caption">{{ t('After') }}</span><div>{{ detailsTarget.quantity_after }}</div></v-col>
-          <v-col cols="6"><span class="text-caption">{{ t('Actor') }}</span><div>{{ detailsTarget.created_by_name || '—' }}</div></v-col>
-          <v-col cols="6"><span class="text-caption">{{ t('Reference') }}</span><div>{{ nullableString(detailsTarget.reference_type) || '—' }} #{{ nullableString(detailsTarget.reference_id) || '' }}</div></v-col>
+          <v-col cols="6"><span class="text-caption">{{ t('Actor') }}</span><div>{{ detailsTarget.created_by_name || '-' }}</div></v-col>
+          <v-col cols="6"><span class="text-caption">{{ t('Reference') }}</span><div>{{ nullableString(detailsTarget.reference_type) || '-' }} #{{ nullableString(detailsTarget.reference_id) || '' }}</div></v-col>
         </v-row>
         <v-divider class="my-2" />
         <div class="text-caption mb-1">{{ t('Metadata') }}</div>
@@ -83,7 +83,7 @@
               {{ item.quantity_before }} → {{ item.quantity_after }}
             </template>
             <template #item.sku="{ item }">
-              {{ item.product_code }} — {{ item.product_name }}
+              {{ item.product_code }}: {{ item.product_name }}
               <span v-if="item.color_name || item.size_name" class="text-medium-emphasis">
                 ({{ [item.color_name, item.size_name].filter(Boolean).join(' / ') }})
               </span>
@@ -92,7 +92,7 @@
               {{ displayUnitCost(item.unit_cost) }}
             </template>
             <template #item.created_by_name="{ item }">
-              {{ item.created_by_name || '—' }}
+              {{ item.created_by_name || '-' }}
             </template>
             <template #item.created_at="{ item }">
               {{ new Date(item.created_at).toLocaleString() }}
@@ -128,13 +128,13 @@
   }
 
   function displayUnitCost (value) {
-    if (value == null) return '—'
+    if (value == null) return '-'
     if (typeof value !== 'object') return value
 
     const valid = value.Valid ?? value.valid
-    if (valid === false) return '—'
+    if (valid === false) return '-'
 
-    return value.Int64 ?? value.int64 ?? '—'
+    return value.Int64 ?? value.int64 ?? '-'
   }
 
   const headers = computed(() => [

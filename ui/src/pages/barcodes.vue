@@ -79,7 +79,7 @@
               <span v-if="item.color_name || item.size_name">
                 {{ [item.color_name, item.size_name].filter(Boolean).join(' / ') }}
               </span>
-              <span v-else class="text-medium-emphasis">—</span>
+              <span v-else class="text-medium-emphasis">-</span>
             </template>
             <template #item.barcode="{ item }">
               <span class="bc-mono">{{ item.barcode }}</span>
@@ -92,7 +92,7 @@
               />
             </template>
             <template #item.price="{ item }">
-              {{ item.price?.Valid ? formatMoney(item.price.Int64) : '—' }}
+              {{ item.price?.Valid ? formatMoney(item.price.Int64) : '-' }}
             </template>
             <template #item.qty="{ item }">
               <v-text-field
@@ -125,7 +125,7 @@
     <v-dialog v-model="queueDialog" max-width="720" scrollable>
       <v-card>
         <v-card-title class="text-h6">
-          Print queue · {{ queue.length }} item{{ queue.length === 1 ? '' : 's' }},
+          Print queue, {{ queue.length }} item{{ queue.length === 1 ? '' : 's' }},
           {{ labelCount }} label{{ labelCount === 1 ? '' : 's' }}
         </v-card-title>
         <v-divider />
@@ -147,7 +147,7 @@
                 <td>
                   <div class="text-body-2">{{ entry.name }}</div>
                   <div class="text-caption text-medium-emphasis">
-                    {{ [entry.code, entry.variant].filter(Boolean).join(' · ') }}
+                    {{ [entry.code, entry.variant].filter(Boolean).join(', ') }}
                   </div>
                 </td>
                 <td>

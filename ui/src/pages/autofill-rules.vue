@@ -447,6 +447,6 @@
   max-width: 320px;
 }
 .afr-hit {
-  background: rgba(var(--v-theme-primary), 0.08);
+  background: var(--sheet-yellow);
 }
 </style>

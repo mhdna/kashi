@@ -6,11 +6,11 @@
   const PUBLIC_REVIEW_URL = ''
 
   const VERDICTS: Record<number, string> = {
-    1: 'Poor — we let you down',
+    1: 'Poor, we let you down',
     2: 'Below par',
     3: 'Fair',
     4: 'Good',
-    5: 'Wonderful — thank you!',
+    5: 'Wonderful, thank you!',
   }
 
   const STORE_KEY = 'gb-review-sent'
@@ -25,13 +25,13 @@
       alreadySent.value = true
       submitted.value = true
     }
-  } catch { /* storage blocked — show the form */ }
+  } catch { /* storage blocked, show the form */ }
 
   const verdict = computed(() => (rating.value ? t(VERDICTS[rating.value]) : t('Tap a star')))
 
   const doneTitle = computed(() => {
     if (alreadySent.value) return t("You've already shared this")
-    if (rating.value >= 4) return t('Thank you — that means a lot')
+    if (rating.value >= 4) return t('Thank you, that means a lot')
     return t('Thank you for the honesty')
   })
 

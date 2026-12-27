@@ -62,7 +62,7 @@ describe('LiveCartButton', () => {
     expect(shirt.querySelectorAll('input[type="number"]')).toHaveLength(2)
     expect(unknown.querySelectorAll('input[type="number"]')).toHaveLength(2)
     expect(unknown.querySelector('.v-select')).not.toBeNull()
-    expect(unknown.textContent).toContain('B1G1 · else 20%')
+    expect(unknown.textContent).toContain('B1G1, else 20%')
     expect(oldUnknown.querySelectorAll('input')).toHaveLength(0)
     expect(oldUnknown.textContent).toContain('Update this till to set unknown items')
     expect(document.body.textContent).not.toContain('can’t be set one by one')

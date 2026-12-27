@@ -539,7 +539,7 @@
     const opts = { month: 'short', day: 'numeric' }
     const s = event.start.toLocaleDateString(undefined, opts)
     const e = event.end.toLocaleDateString(undefined, opts)
-    return s === e ? s : `${s} – ${e}`
+    return s === e ? s : `${s} to ${e}`
   }
 
   function getEventColor (event) {
@@ -550,7 +550,7 @@
     const opts = { month: 'short', day: 'numeric', year: 'numeric' }
     const s = new Date(`${String(start).slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, opts)
     const e = new Date(`${String(end).slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, opts)
-    return s === e ? s : `${s} – ${e}`
+    return s === e ? s : `${s} to ${e}`
   }
 
   async function loadCustom () {

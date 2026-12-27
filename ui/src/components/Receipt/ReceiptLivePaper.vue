@@ -334,7 +334,7 @@
 }
 .rlive-line:hover,
 .rlive-line--picked {
-  background: rgba(var(--v-theme-primary), 0.14);
+  background: var(--sheet-yellow);
 }
 .rlive-label {
   position: absolute;

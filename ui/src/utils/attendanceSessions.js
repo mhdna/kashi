@@ -122,7 +122,7 @@ export function buildTimesheet (events, { autoOut = null, autoIn = null } = {}) 
         key,
         date: event.event_date,
         personKey: personKey(event),
-        name: event.salesperson_name || event.attendance_user_id || '—',
+        name: event.salesperson_name || event.attendance_user_id || '-',
         branchId: event.branch_id,
         punches: [],
       }

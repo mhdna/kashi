@@ -70,11 +70,11 @@
   const meta = computed(() => {
     if (!profile.value) return []
     return [
-      { label: t('Client ID'),     value: client.value?.uid    ?? '—' },
-      { label: t('Phone'),         value: client.value?.phone ? `${countryFlag(client.value.phone_country)} ${client.value.phone}`.trim() : '—' },
-      { label: t('Home branch'),   value: profile.value.homeBranch  || '—' },
-      { label: t('First purchase'), value: formatDate(profile.value.firstPurchaseAt) || '—' },
-      { label: t('Heard about us'), value: profile.value.heardFrom ? t(profile.value.heardFrom) : '—' },
+      { label: t('Client ID'),     value: client.value?.uid    ?? '-' },
+      { label: t('Phone'),         value: client.value?.phone ? `${countryFlag(client.value.phone_country)} ${client.value.phone}`.trim() : '-' },
+      { label: t('Home branch'),   value: profile.value.homeBranch  || '-' },
+      { label: t('First purchase'), value: formatDate(profile.value.firstPurchaseAt) || '-' },
+      { label: t('Heard about us'), value: profile.value.heardFrom ? t(profile.value.heardFrom) : '-' },
     ]
   })
 
@@ -218,7 +218,7 @@
             class="stat-card pa-4"
             variant="outlined"
           >
-            <div class="text-body-2 text-medium-emphasis text-uppercase mb-2">{{ card.title }}</div>
+            <div class="text-body-2 text-medium-emphasis mb-2">{{ card.title }}</div>
             <div class="text-h5 font-weight-black">{{ card.value }}</div>
           </v-card>
         </div>
@@ -253,7 +253,7 @@
                 >{{ m }}</v-chip>
               </template>
               <template #item.total="{ value }">
-                {{ value === 0 ? '—' : money(value) }}
+                {{ value === 0 ? '-' : money(value) }}
               </template>
             </v-data-table>
           </v-card>

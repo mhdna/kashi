@@ -29,7 +29,7 @@ export default {
   'In / out pairs': 'Paires entrée / sortie',
   'Monthly grid': 'Grille mensuelle',
   'Punches': 'Pointages',
-  '{note} · by {by}': '{note}, par {by}',
+  '{note}, by {by}': '{note}, par {by}',
   'Changed': 'Modifié',
   'Edit attendance punch': 'Modifier le pointage',
   'Time': 'Heure',

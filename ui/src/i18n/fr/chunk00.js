@@ -65,6 +65,6 @@ export default {
   'Shown on every register set to': 'Affiché sur chaque caisse réglée sur',
   ', in this order. Drag to reorder.': ', dans cet ordre. Glissez pour réordonner.',
   'The first till to connect after this feature arrived seeded it with its own cards.': "La première caisse connectée après l'arrivée de cette fonction y a placé ses propres cartes.",
-  'Quick Access saved -- tills set to kashi update within seconds': 'Accès rapide enregistré : les caisses réglées sur kashi se mettent à jour en quelques secondes',
+  'Quick Access saved, tills set to kashi update within seconds': 'Accès rapide enregistré : les caisses réglées sur kashi se mettent à jour en quelques secondes',
   'That product is already on the list': 'Ce produit est déjà dans la liste',
 }

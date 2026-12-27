@@ -289,7 +289,7 @@
       note.value = count.note || ''
       lines.value = (data?.items ?? []).map(it => ({
         variantId: it.variant_id,
-        label: [it.product_code, it.product_name].filter(Boolean).join(' — '),
+        label: [it.product_code, it.product_name].filter(Boolean).join(', '),
         systemQuantity: it.system_quantity,
         countedQuantity: it.counted_quantity,
       }))
@@ -306,7 +306,7 @@
   function toLine (s) {
     return {
       variantId: s.variant_id,
-      label: [s.product_code, s.product_name].filter(Boolean).join(' — '),
+      label: [s.product_code, s.product_name].filter(Boolean).join(', '),
       systemQuantity: s.quantity,
       countedQuantity: s.quantity,
     }

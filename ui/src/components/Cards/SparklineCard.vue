@@ -5,7 +5,7 @@
     width="100%"
   >
     <div class="summary-card-body">
-      <div class="text-body-2 text-medium-emphasis text-uppercase">
+      <div class="text-body-2 text-medium-emphasis">
         {{ props.title }}
       </div>
 
@@ -20,7 +20,7 @@
       />
       <div v-else class="d-flex align-center flex-wrap ga-2 mt-2">
         <span class="metric-value text-h4 font-weight-black">
-          <strong v-if="props.unit === '$' && display !== '—'" class="me-1">{{ props.unit }}</strong>{{ display }}
+          <strong v-if="props.unit === '$' && display !== '-'" class="me-1">{{ props.unit }}</strong>{{ display }}
         </span>
         <v-chip
           v-if="deltaPct != null"
@@ -96,7 +96,7 @@
   })
 
   const display = computed(() => {
-    if (props.value == null || Number.isNaN(props.value)) return '—'
+    if (props.value == null || Number.isNaN(props.value)) return '-'
     if (props.unit === '$') return formatMoney(props.value)
     if (props.unit === '%') return `${props.value.toLocaleString()}%`
     return props.value.toLocaleString()
@@ -110,7 +110,7 @@
   const deltaUp = computed(() => (deltaPct.value ?? 0) >= 0)
   const deltaText = computed(() => {
     if (deltaPct.value == null) return ''
-    const sign = deltaPct.value >= 0 ? '+' : '−'
+    const sign = deltaPct.value >= 0 ? '+' : '-'
     return `${sign}${Math.abs(deltaPct.value).toFixed(2)}%`
   })
 
@@ -118,7 +118,7 @@
   // Vuetify v-sparkline it replaces, just drawn by ECharts so it matches the
   // rest of the dashboard's charting.
   function fmtTip (v) {
-    if (v == null || Number.isNaN(v)) return '—'
+    if (v == null || Number.isNaN(v)) return '-'
     if (props.unit === '$') return `$${formatMoney(v)}`
     if (props.unit === '%') return `${Number(v).toLocaleString()}%`
     return Number(v).toLocaleString()

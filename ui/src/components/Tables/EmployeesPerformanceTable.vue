@@ -74,7 +74,7 @@
             <tr class="text-no-wrap text-center">
               <td class="text-start">{{ item.name }}</td>
               <td>{{ branchName(item.branch_id) }}</td>
-              <td>{{ item.role || '—' }}</td>
+              <td>{{ item.role || '-' }}</td>
 
               <!-- Base salary: never colorized (per requirements) -->
               <td class="text-end">
@@ -286,7 +286,7 @@
   }
 
   function branchName (id) {
-    if (!id) return '—'
+    if (!id) return '-'
     return branches.value.find(b => b.id === id)?.name ?? `#${id}`
   }
 
@@ -319,16 +319,16 @@
     return item.commission_cents
   }
 
-  const commissionClass = item => (commissionOf(item) > 0 ? 'bg-success' : '')
-  const deductionClass = item => (deductionOf(item) > 0 ? 'bg-error' : '')
-  const lateClass = item => (deductionOf(item) > 0 ? 'bg-warning' : '')
+  const commissionClass = item => (commissionOf(item) > 0 ? 'text-success' : '')
+  const deductionClass = item => (deductionOf(item) > 0 ? 'text-error' : '')
+  const lateClass = item => (deductionOf(item) > 0 ? 'text-warning' : '')
   function netClass (item) {
     const base = baseOf(item)
     if (base <= 0) return ''
     const net = netOf(item)
-    if (net >= base) return 'bg-success'
-    if (net >= base * 0.8) return 'bg-warning'
-    return 'bg-error'
+    if (net >= base) return 'text-success'
+    if (net >= base * 0.8) return 'text-warning'
+    return 'text-error'
   }
 
   let searchTimer

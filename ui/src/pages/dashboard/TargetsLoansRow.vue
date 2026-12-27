@@ -3,7 +3,7 @@
     <!-- Targets -->
     <v-card class="pa-4" flat style="flex: 1 1 320px; min-width: 0">
       <div class="d-flex justify-space-between align-center mb-3">
-        <span class="d-flex align-center text-subtitle-2 text-uppercase text-medium-emphasis">
+        <span class="d-flex align-center text-subtitle-2 text-medium-emphasis">
           <v-icon class="me-2" color="primary" icon="mdi-target" size="20" />{{ t('Targets') }}</span>
         <span class="text-subtitle-1 font-weight-bold">{{ overallPct }}</span>
       </div>
@@ -16,7 +16,7 @@
         <div class="d-flex justify-space-between align-center">
           <span class="text-body-2 text-truncate">{{ t.branch_name }}</span>
           <span class="text-caption text-medium-emphasis flex-shrink-0 ps-2">
-            {{ fmt(t.revenue) }} / {{ fmt(t.target_amount) }} · {{ t.pct }}%
+            {{ fmt(t.revenue) }} / {{ fmt(t.target_amount) }}, {{ t.pct }}%
           </span>
         </div>
         <v-progress-linear
@@ -32,9 +32,9 @@
     <!-- Due Loans -->
     <v-card class="pa-4" flat style="flex: 1 1 320px; min-width: 0">
       <div class="d-flex justify-space-between align-center mb-3">
-        <span class="d-flex align-center text-subtitle-2 text-uppercase text-medium-emphasis">
+        <span class="d-flex align-center text-subtitle-2 text-medium-emphasis">
           <v-icon class="me-2" color="primary" icon="mdi-hand-coin" size="20" />{{ t('Due Loans') }}</span>
-        <span class="text-subtitle-1 font-weight-bold">{{ props.summary ? fmt(props.summary.due_loans) : '—' }}</span>
+        <span class="text-subtitle-1 font-weight-bold">{{ props.summary ? fmt(props.summary.due_loans) : '-' }}</span>
       </div>
 
       <PreparingState v-if="!props.summary"  small />
@@ -81,7 +81,7 @@
 
   const overallPct = computed(() => {
     const p = props.summary?.targets_pct
-    return typeof p === 'number' ? `${p}%` : '—'
+    return typeof p === 'number' ? `${p}%` : '-'
   })
 
   function barColor (color) {

@@ -264,7 +264,7 @@
           />
         </div>
         <div class="text-caption text-medium-emphasis">
-          {{ t('Export PDF opens the print dialog -- pick "Save as PDF".') }}
+          {{ t('Export PDF opens the print dialog: pick "Save as PDF".') }}
         </div>
       </div>
     </aside>
@@ -1023,10 +1023,10 @@
   const pickProduct = ref(null)
   const clientChoices = computed(() => (data.value?.clients ?? [])
     .filter(c => !exclusions.value.clients.some(x => x.id === c.client_id))
-    .map(c => ({ title: c.phone ? `${c.name} · ${c.phone}` : c.name, value: c.client_id })))
+    .map(c => ({ title: c.phone ? `${c.name}, ${c.phone}` : c.name, value: c.client_id })))
   const productChoices = computed(() => (ctx.value.data?.products ?? [])
     .filter(p => p.product_id > 0 && !exclusions.value.products.some(x => x.id === p.product_id))
-    .map(p => ({ title: p.product_code ? `${p.product_name} · ${p.product_code}` : p.product_name, value: p.product_id })))
+    .map(p => ({ title: p.product_code ? `${p.product_name}, ${p.product_code}` : p.product_name, value: p.product_id })))
 
   async function changeExclusions (kind, list) {
     try {
@@ -1172,7 +1172,7 @@
   const timesheet = computed(() => buildTimesheet(attendance.value, { autoIn: autoInMinutes.value, autoOut: autoOutMinutes.value }))
   const people = computed(() => buildPeople({ salespersons: data.value?.salespersons ?? [], staff: staff.value, timesheet: timesheet.value }))
   const employeeOptions = computed(() => people.value.list.map(p => ({
-    title: branchIds.value.length === 1 ? p.name : `${p.name} · ${branchNames.value[p.branchId] ?? ''}`,
+    title: branchIds.value.length === 1 ? p.name : `${p.name}, ${branchNames.value[p.branchId] ?? ''}`,
     value: p.key,
   })))
 

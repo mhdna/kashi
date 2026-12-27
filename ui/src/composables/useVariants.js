@@ -15,7 +15,7 @@ async function requestJSON (url) {
 export function variantLabel (v) {
   const bits = [v.product_code, v.product_name].filter(Boolean).join(' ')
   const cs = [v.color_name, v.size_name].filter(Boolean).join(' / ')
-  return [bits, cs, v.barcode].filter(Boolean).join(' · ')
+  return [bits, cs, v.barcode].filter(Boolean).join(', ')
 }
 
 // useVariants backs server-side-searched SKU pickers (v-autocomplete).

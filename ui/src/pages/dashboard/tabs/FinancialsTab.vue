@@ -8,7 +8,7 @@
     <!-- Last 30 days at a glance, and the next 30 as forecast. -->
     <div class="stat-grid mb-3">
       <v-card v-for="stat in stats" :key="stat.label" class="pa-3" variant="tonal">
-        <div class="text-caption text-uppercase text-medium-emphasis">{{ stat.label }}</div>
+        <div class="text-caption text-medium-emphasis">{{ stat.label }}</div>
         <div class="d-flex align-center flex-wrap ga-2 mt-1">
           <span class="text-h5 font-weight-medium">{{ stat.value }}</span>
           <v-chip
@@ -64,7 +64,7 @@
       </v-card>
       <v-card class="chart-card" variant="flat">
         <div class="chart-card__title">{{ t('Gross Margin') }}</div>
-        <div class="chart-card__subtitle">{{ t('Daily, last 30 days · items with a known cost') }}</div>
+        <div class="chart-card__subtitle">{{ t('Daily, last 30 days, items with a known cost') }}</div>
         <VChart autoresize class="chart" :option="marginOption" />
       </v-card>
     </div>
@@ -130,8 +130,8 @@
   onMounted(load)
 
   const dollars = cents => (cents == null ? null : Math.round(cents / 100))
-  const money = cents => (cents == null ? '—' : '$' + Math.round(cents / 100).toLocaleString('en-US'))
-  const fmtUsd = v => (v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'))
+  const money = cents => (cents == null ? '-' : '$' + Math.round(cents / 100).toLocaleString('en-US'))
+  const fmtUsd = v => (v == null ? '-' : '$' + Math.round(v).toLocaleString('en-US'))
 
   // ---- Stat tiles ----------------------------------------------------------
   function grossHint (r, coverage) {
@@ -229,8 +229,8 @@
           if (d.sales != null) rows.push(t('Sales: {amount}', { amount: money(d.sales) }))
           if (average7.value[i] != null) rows.push(t('7-day average: {amount}', { amount: fmtUsd(average7.value[i]) }))
           if (d.gross_profit != null) rows.push(t('Gross profit: {amount}', { amount: money(d.gross_profit) }))
-          rows.push(t('Forecast: {amount} <span style="opacity:.7">({low}–{high})</span>', { amount: money(d.forecast), low: money(d.forecast_low), high: money(d.forecast_high) }))
-          if (d.expenses) rows.push(t('Expenses: {amount}', { amount: money(d.expenses) }) + (d.expense_spike ? t(' — unusually high') : ''))
+          rows.push(t('Forecast: {amount} <span style="opacity:.7">({low} to {high})</span>', { amount: money(d.forecast), low: money(d.forecast_low), high: money(d.forecast_high) }))
+          if (d.expenses) rows.push(t('Expenses: {amount}', { amount: money(d.expenses) }) + (d.expense_spike ? t(', unusually high') : ''))
           return rows.join('<br/>')
         },
       },
@@ -392,7 +392,7 @@
     const rows = report.value?.margin_trend ?? []
     return {
       grid: { top: 12, right: 12, bottom: 24, left: 40 },
-      tooltip: { trigger: 'axis', appendTo: 'body', valueFormatter: v => (v == null ? '—' : `${v}%`) },
+      tooltip: { trigger: 'axis', appendTo: 'body', valueFormatter: v => (v == null ? '-' : `${v}%`) },
       xAxis: {
         type: 'category',
         data: rows.map(r => dayLabel(r.day)),
@@ -507,8 +507,6 @@
 .chart-card__title {
   font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   opacity: 0.7;
 }
 

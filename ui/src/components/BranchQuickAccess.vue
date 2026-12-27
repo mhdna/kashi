@@ -17,7 +17,7 @@
         <tr v-for="r in registers" :key="r.id">
           <td>
             <span class="font-weight-medium">{{ r.code }}</span>
-            <span v-if="r.name" class="text-medium-emphasis"> · {{ r.name }}</span>
+            <span v-if="r.name" class="text-medium-emphasis">, {{ r.name }}</span>
             <v-chip v-if="!r.is_active" class="ms-2" size="x-small" :text="t('Disabled')" />
           </td>
           <td class="text-right">
@@ -195,7 +195,7 @@
     saving.value = true
     try {
       apply(await saveBranchQuickAccess(props.branchId, items.value))
-      notify.success(t('Quick Access saved -- tills set to kashi update within seconds'))
+      notify.success(t('Quick Access saved, tills set to kashi update within seconds'))
     } catch (error: any) {
       notify.error(error.message)
     } finally {
@@ -281,7 +281,7 @@
   }
   function variantLine (item: any) {
     const cs = [item.color_name, item.size_name].filter(Boolean).join(' / ')
-    return [item.name, cs].filter(Boolean).join(' · ')
+    return [item.name, cs].filter(Boolean).join(', ')
   }
 </script>
 

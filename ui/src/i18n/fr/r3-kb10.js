@@ -5,7 +5,7 @@ export default {
   'Jan through': 'De janvier à',
   'vs. the same months last year': 'par rapport aux mêmes mois de l\'an dernier',
   'Sales by Category': 'Ventes par catégorie',
-  'Top five · mark is the same months last year': 'Cinq premières, repère : mêmes mois de l\'an dernier',
+  'Top five, mark is the same months last year': 'Cinq premières, repère : mêmes mois de l\'an dernier',
   'Actual Sales vs Target': 'Ventes réelles par rapport à l\'objectif',
   'Bar colour reflects attainment vs. monthly target': 'La couleur des barres indique l\'atteinte de l\'objectif mensuel',
   'Sales by Branch': 'Ventes par succursale',
@@ -44,7 +44,7 @@ export default {
   'DEC': 'DÉC.',
   // pages/sales-dashboard.vue
   'Month': 'Mois',
-  'Monthly — Sales, Profit & Profit %': 'Par mois : ventes, bénéfice et % de bénéfice',
+  'Monthly, Sales, Profit & Profit %': 'Par mois : ventes, bénéfice et % de bénéfice',
   'Top Product': 'Produit principal',
   'Quantity': 'Quantité',
   'Top Category': 'Catégorie principale',

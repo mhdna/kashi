@@ -71,11 +71,11 @@ describe('canPrintOnTill', () => {
 describe('printOnTillSentMessage', () => {
   it('names the invoice and the branch', () => {
     expect(printOnTillSentMessage(returnInvoice, 'Centro'))
-      .toBe('RS/CT/2026/00068 sent to Centro — it prints within a few seconds if the till is online.')
+      .toBe('RS/CT/2026/00068 sent to Centro, it prints within a few seconds if the till is online.')
   })
 
   it('still reads without a code or a branch name', () => {
-    expect(printOnTillSentMessage({}, '')).toBe('The invoice sent to the till — it prints within a few seconds if the till is online.')
+    expect(printOnTillSentMessage({}, '')).toBe('The invoice sent to the till, it prints within a few seconds if the till is online.')
   })
 })
 

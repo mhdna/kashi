@@ -46,12 +46,12 @@
                 <v-chip v-if="n.is_default" class="ms-1" size="x-small" variant="tonal">{{ t('Default') }}</v-chip>
               </div>
               <div class="text-caption text-medium-emphasis">
-                {{ formatPhone(n.phone) || '—' }}, {{ stateText(n.state) }}
+                {{ formatPhone(n.phone) || '-' }}, {{ stateText(n.state) }}
                 <template v-if="n.queued">, {{ t('{n} queued', { n: n.queued }) }}</template>
               </div>
             </div>
             <div class="text-end">
-              <div class="wh-risk" :class="`text-${levelColor(n)}`">{{ n.health ? n.health.risk : '—' }}</div>
+              <div class="wh-risk" :class="`text-${levelColor(n)}`">{{ n.health ? n.health.risk : '-' }}</div>
               <div class="text-caption text-medium-emphasis">{{ t('risk') }}</div>
             </div>
           </div>

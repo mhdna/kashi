@@ -1223,7 +1223,7 @@
                       <tr v-for="u in branchUsers" :key="u.id">
                         <td>{{ u.username }}</td>
                         <td>{{ u.role }}</td>
-                        <td>{{ u.akuvox_user_id || '—' }}</td>
+                        <td>{{ u.akuvox_user_id || '-' }}</td>
                         <td>
                           <v-chip :color="u.is_active ? 'success' : 'grey'" size="x-small" variant="tonal">
                             {{ u.is_active ? t('Active') : t('Inactive') }}
@@ -1325,7 +1325,7 @@
                             :disabled="!canEdit"
                             hide-details
                             :model-value="m.override_color"
-                            :placeholder="m.color || '—'"
+                            :placeholder="m.color || '-'"
                             variant="outlined"
                             @blur="saveMethod(m)"
                             @update:model-value="setMethodOverride(m, 'color', $event)"
@@ -1429,13 +1429,13 @@
     <!-- set PIN -->
     <v-dialog v-model="pinDialog" max-width="380">
       <v-card>
-        <v-card-title class="text-subtitle-1">{{ t('Set PIN — {username}', { username: pinTarget?.username }) }}</v-card-title>
+        <v-card-title class="text-subtitle-1">{{ t('Set PIN: {username}', { username: pinTarget?.username }) }}</v-card-title>
         <v-card-text>
           <v-text-field
             v-model="pinValue"
             autofocus
             density="compact"
-            :hint="t('4 to 6 digits — the branch applies it on its next sync')"
+            :hint="t('4 to 6 digits, the branch applies it on its next sync')"
             inputmode="numeric"
             :label="t('New PIN')"
             maxlength="6"
@@ -1580,7 +1580,7 @@
     displaySending.value = true
     try {
       await updateBranchSettings(selectedId.value, { display_prefs: { ...displayForm.value } }, displayRegisterId.value)
-      notify.success(t('Sent to {code} — it applies within a few seconds if online.', { code: registerCodeById(displayRegisterId.value) }))
+      notify.success(t('Sent to {code}, it applies within a few seconds if online.', { code: registerCodeById(displayRegisterId.value) }))
     } catch (error) {
       notify.error(error.message)
     } finally {
@@ -1630,9 +1630,9 @@
   ])
 
   const OVERSELL_MODES = computed(() => [
-    { title: t('Allow — sell, fix stock in kashi later'), value: 'allow' },
-    { title: t('Warn — cashier confirms before selling'), value: 'warn' },
-    { title: t('Block — refuse the sale'), value: 'block' },
+    { title: t('Allow, sell, fix stock in kashi later'), value: 'allow' },
+    { title: t('Warn, cashier confirms before selling'), value: 'warn' },
+    { title: t('Block, refuse the sale'), value: 'block' },
   ])
 
   const BOOL_KEYS = [
@@ -1787,7 +1787,7 @@
   const deviceSaving = ref(false)
   const registerOptions = computed(() => branchRegisters.value.map(r => ({
     id: r.id,
-    label: r.name ? `${r.code} — ${r.name}` : r.code,
+    label: r.name ? `${r.code}: ${r.name}` : r.code,
   })))
   const selectedRegister = computed(() => branchRegisters.value.find(r => r.id === deviceRegisterId.value) ?? null)
   function registerCodeById (id) {
@@ -1820,7 +1820,7 @@
     deviceSaving.value = true
     try {
       await updateBranchSettings(selectedId.value, { ...deviceForm.value }, deviceRegisterId.value)
-      notify.success(t('Command sent to {code} — it applies within a few seconds if online.', { code: selectedRegister.value?.code }))
+      notify.success(t('Command sent to {code}, it applies within a few seconds if online.', { code: selectedRegister.value?.code }))
     } catch (error) {
       notify.error(error.message)
     } finally {
@@ -2244,8 +2244,6 @@
 .bs-section-title {
   font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: rgba(var(--v-theme-on-surface), 0.6);
   margin-bottom: 12px;
 }

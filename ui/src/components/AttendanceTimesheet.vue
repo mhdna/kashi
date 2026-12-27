@@ -124,7 +124,7 @@
           <div class="timeline-label">
             <div class="text-body-2 text-truncate">{{ row.name }}</div>
             <div class="text-caption text-medium-emphasis text-truncate">
-              {{ row.date }}<template v-if="showBranch"> · {{ branchLabel(row.branchId) }}</template>
+              {{ row.date }}<template v-if="showBranch">, {{ branchLabel(row.branchId) }}</template>
             </div>
           </div>
           <div class="timeline-track">
@@ -147,7 +147,7 @@
                 class="timeline-span"
                 :class="{ 'timeline-span--auto': isHighlighted(s.auto) }"
                 :style="spanStyle(s.in, s.out)"
-                :title="`${formatClock(s.in)}–${formatClock(s.out)} (${formatDuration(s.out - s.in)})`"
+                :title="`${formatClock(s.in)} to ${formatClock(s.out)} (${formatDuration(s.out - s.in)})`"
               />
               <!-- Still at work: the bar runs up to now. -->
               <div
@@ -278,7 +278,7 @@
     const people = new Map()
     for (const row of allRows.value) {
       if (people.has(row.personKey)) continue
-      const title = showBranch.value ? `${row.name} · ${branchLabel(row.branchId)}` : row.name
+      const title = showBranch.value ? `${row.name}, ${branchLabel(row.branchId)}` : row.name
       people.set(row.personKey, { title, value: row.personKey })
     }
     return [...people.values()].toSorted((a, b) => a.title.localeCompare(b.title))
@@ -396,7 +396,7 @@
   }
   function dayTitle (row) {
     const spans = row.sessions
-      .map(s => `${s.in === null ? '?' : formatClock(s.in)}–${s.out === null ? '?' : formatClock(s.out)}`)
+      .map(s => `${s.in === null ? '?' : formatClock(s.in)} to ${s.out === null ? '?' : formatClock(s.out)}`)
       .join(', ')
     return `${spans}\n${t('Worked {worked}, breaks {breaks}', { worked: formatDuration(row.worked), breaks: formatDuration(row.breakTotal) })}`
   }
@@ -421,7 +421,7 @@
   flex: 0 1 260px;
 }
 .auto-hl {
-  background: rgba(var(--v-theme-warning), 0.35);
+  background: var(--sheet-yellow);
   padding: 0 4px;
 }
 .timeline-span--auto {
