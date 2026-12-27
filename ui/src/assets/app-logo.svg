@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A raised navy tile with a slab K over a yellow line, like the icon of an
+       old accounting program. Shapes only, so it needs no font. -->
+  <path fill="#6d88b5" d="M0 0h64l-4 4H4v56l-4 4z"/>
+  <path fill="#0f1b33" d="M64 64H0l4-4h56V4l4-4z"/>
+  <path fill="#20365c" d="M4 4h56v56H4z"/>
+  <path fill="#fff" d="M12 10h17v4.5h-4v11.6L38.2 14.5H35V10h17v4.5h-4.6L34 26.3 47.6 41.5H53V46H36v-4.5h2.6L28.7 30.9 25 34.2v7.3h4V46H12v-4.5h4v-27h-4z"/>
+  <path fill="#ffd75e" d="M12 50h41v4H12z"/>
+</svg>

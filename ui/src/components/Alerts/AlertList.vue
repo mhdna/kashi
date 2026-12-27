@@ -33,7 +33,6 @@
             <v-avatar
               class="me-3"
               :color="color"
-              rounded="lg"
               size="40"
               variant="tonal"
             >

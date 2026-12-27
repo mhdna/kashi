@@ -517,7 +517,6 @@
 
 .image-select {
   background: rgba(var(--v-theme-surface), 0.85);
-  border-radius: 8px;
   left: 6px;
   position: absolute;
   top: 6px;

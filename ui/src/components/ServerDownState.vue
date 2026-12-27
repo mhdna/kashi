@@ -122,7 +122,6 @@
   width: 100%;
   padding: 28px 28px 32px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 16px;
   background: rgb(var(--v-theme-surface));
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
   animation: server-down-rise 0.25s ease-out;
@@ -158,7 +157,6 @@
   inset: 0;
   width: 40%;
   background: rgb(var(--v-theme-primary));
-  border-radius: 2px;
   animation: server-down-sweep 1.4s ease-in-out infinite;
 }
 

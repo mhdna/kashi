@@ -1334,7 +1334,6 @@
   display: inline-block;
   width: 14px;
   height: 14px;
-  border-radius: 4px;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.2);
   flex-shrink: 0;
 }
@@ -1368,7 +1367,6 @@
 
 .target-list-item {
   border: 1px solid rgba(var(--v-theme-on-surface), 0.08);
-  border-radius: 8px;
   margin-bottom: 8px;
 }
 

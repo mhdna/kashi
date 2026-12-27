@@ -5,7 +5,7 @@
     scrollable
     @update:model-value="$emit('update:modelValue', $event)"
   >
-    <v-card rounded="lg">
+    <v-card>
       <v-card-title class="d-flex align-center ga-2 px-4 py-3">
         <v-icon icon="mdi-tag-multiple" />
         <span>{{ t('Invoice Types') }}</span>
@@ -45,7 +45,7 @@
   </v-dialog>
 
   <v-dialog v-model="formDialog" max-width="420">
-    <v-card rounded="lg">
+    <v-card>
       <v-card-title class="d-flex align-center px-4 py-3 text-h6">
         {{ editingId ? t('Edit Invoice Type') : t('Add Invoice Type') }}
         <v-spacer />

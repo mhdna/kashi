@@ -37,7 +37,7 @@
     </div>
 
     <!-- Try it: runs the unsaved list on the server, so edits can be checked before saving. -->
-    <v-sheet border class="pa-3 mb-4" rounded>
+    <v-sheet border class="pa-3 mb-4">
       <div class="text-overline text-medium-emphasis mb-2">{{ t('Try it') }}</div>
       <v-row density="compact">
         <v-col cols="12" md="2" sm="4">
@@ -691,7 +691,6 @@
 }
 .wr-rule {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 10px;
 }
 .wr-rule--hit {
   border-color: rgb(var(--v-theme-primary));
@@ -714,6 +713,5 @@
 }
 .wr-default {
   border: 1px dashed rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 10px;
 }
 </style>

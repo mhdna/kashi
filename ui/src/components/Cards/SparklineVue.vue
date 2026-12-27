@@ -1,5 +1,5 @@
 <template>
-  <v-card class="mx-auto pa-4" max-width="480" rounded="lg">
+  <v-card class="mx-auto pa-4" max-width="480">
     <div class="d-flex align-center mb-2">
       <div>
         <div class="text-title-medium font-weight-bold">{{ t('Page Views') }}</div>
@@ -10,7 +10,6 @@
         v-model="period"
         density="compact"
         mandatory
-        rounded="lg"
         variant="outlined"
       >
         <v-btn value="weekly">{{ t('Weekly') }}</v-btn>

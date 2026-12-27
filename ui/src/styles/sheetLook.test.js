@@ -1,0 +1,41 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+// The app looks like a spreadsheet: square corners everywhere but for these,
+// which draw something that is round in real life (a chat bubble, a card, a
+// till), the shoppers' public review page, and two unused old pages.
+const ROUND = new Set([
+  'WhatsAppConversation.vue', 'WhatsAppInbox.vue', 'PaymentReminderSettings.vue', 'PreparingState.vue',
+  'review.vue', 'dashboard.backup.vue', 'users copy.vue',
+])
+const read = file => readFileSync(path.resolve('src', file), 'utf8')
+const look = read('styles/sheet-look.scss')
+
+describe('spreadsheet look', () => {
+  it('has no rounded corners in any screen', () => {
+    const files = readdirSync(path.resolve('src'), { recursive: true })
+      .filter(f => f.endsWith('.vue') && !ROUND.has(path.basename(f)))
+    expect(files.length).toBeGreaterThan(150)
+    const rounded = files.filter(f => /border-radius: *[1-9]\d*px|\srounded="(?!0")/.test(read(f)))
+    expect(rounded).toEqual([])
+  })
+
+  it('gives tables a navy header and borders, and the top bar the same navy', () => {
+    expect(look).toContain('--sheet-navy: #20365c')
+    expect(look).toContain('background: var(--sheet-navy)')
+    expect(look).toContain('border-inline-end: 1px solid var(--sheet-line)')
+    expect(read('layouts/default.vue')).toMatch(/<v-app-bar[^>]*color="#20365C"/)
+  })
+
+  it('highlights in the report sheets\' yellow', () => {
+    const yellow = /--rpt-yellow: (#\w+)/.exec(read('styles/report-sheet.css'))[1]
+    expect(look).toContain(`--sheet-yellow: ${yellow}`)
+    expect(look.match(/background: var\(--sheet-yellow\)/g).length).toBeGreaterThanOrEqual(4)
+  })
+
+  it('writes Arabic in Noto Naskh, ahead of Arial which has its own', () => {
+    expect(look).toMatch(/--v-font-body: 'Noto Naskh Arabic', Arial/)
+    expect(read('main.js')).toContain('@/styles/sheet-look.scss')
+  })
+})

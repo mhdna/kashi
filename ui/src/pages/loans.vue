@@ -167,7 +167,6 @@
                           :color="STATUS_META[item.status]?.color"
                           height="6"
                           :model-value="paidPercent(item)"
-                          rounded
                         />
                       </div>
 

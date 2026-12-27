@@ -34,7 +34,7 @@
         </p>
 
         <!-- Code layout: splits a code into named parts for "Code part is" rules. -->
-        <v-sheet border class="pa-3 mb-4" rounded>
+        <v-sheet border class="pa-3 mb-4">
           <div class="text-overline text-medium-emphasis mb-1">{{ t('Code layout') }}</div>
           <p class="text-body-2 text-medium-emphasis mb-3">
             {{ t('A regular expression whose named groups, written') }} <code>(?&lt;name&gt;...)</code>,
@@ -54,7 +54,7 @@
         </v-sheet>
 
         <!-- Try it: runs the unsaved rules, so edits can be checked before saving. -->
-        <v-sheet border class="pa-3 mb-4" rounded>
+        <v-sheet border class="pa-3 mb-4">
           <div class="text-overline text-medium-emphasis mb-2">{{ t('Try it') }}</div>
           <v-row density="compact">
             <v-col cols="12" sm="4">

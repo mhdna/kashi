@@ -3,14 +3,7 @@
     <div class="home-content">
       <div class="home-top">
         <section class="home-hero text-center">
-          <div
-            v-if="mdAndUp"
-            :aria-label="t('K')"
-            class="home-desktop-logo mx-auto"
-            role="img"
-            :style="{ '--home-logo-color': logoColor, '--home-logo-image': `url(${appLogo})` }"
-          />
-          <AppLogo v-else class="mx-auto home-phone-logo" />
+          <AppLogo class="mx-auto mb-3" />
           <p v-if="appVersion || appCommit" class="mt-0 mb-0 text-caption text-disabled build-info">
             {{ [appVersion, appCommit && `commit: ${appCommit}`].filter(Boolean).join(' · ') }}
           </p>
@@ -59,7 +52,6 @@
               :key="group.key"
               class="home-activities-card kashi-group"
               :class="`kashi-group--${group.key}`"
-              rounded="lg"
               :style="{ '--group-accent': group.accent }"
               variant="outlined"
             >
@@ -168,7 +160,7 @@
             />
           </div>
 
-          <v-card class="home-activities-card" rounded="lg" variant="outlined">
+          <v-card class="home-activities-card" variant="outlined">
             <div class="home-activities-scroll" @scroll.passive="onFeedScroll($event, loadMoreActivities)">
               <v-skeleton-loader
                 v-if="!activitiesLoaded"
@@ -189,7 +181,6 @@
                     <v-avatar
                       class="me-3"
                       :color="visual(item).color"
-                      rounded="lg"
                       size="34"
                       variant="tonal"
                     >
@@ -287,7 +278,7 @@
             />
           </div>
 
-          <v-card class="home-activities-card" rounded="lg" variant="outlined">
+          <v-card class="home-activities-card" variant="outlined">
             <div class="home-activities-scroll" @scroll.passive="onFeedScroll($event, loadMoreLatest)">
               <v-skeleton-loader
                 v-if="!latestLoaded"
@@ -309,7 +300,6 @@
                         <v-avatar
                           class="me-3 latest-thumb"
                           :color="latestVisual(item).color"
-                          rounded="lg"
                           size="56"
                           variant="tonal"
                           @vue:mounted="ensureThumb(item)"
@@ -375,7 +365,7 @@
     <!-- One IT Management change in full: who, when, through what, and for
          a shipped release its commit. -->
     <v-dialog v-model="kashiDetailOpen" max-width="480">
-      <v-card v-if="kashiDetail" rounded="lg">
+      <v-card v-if="kashiDetail">
         <v-card-title class="d-flex align-center ga-3 px-4 py-3">
           <v-avatar class="text-white" :color="userColor(kashiDetail)" size="38">
             <span class="text-caption font-weight-bold">{{ initialsOf(kashiDetail.user_name) }}</span>
@@ -452,7 +442,7 @@
     </v-dialog>
 
     <v-dialog v-model="photoOpen" max-width="720">
-      <v-card rounded="lg">
+      <v-card>
         <v-card-title class="d-flex align-center px-4 py-3">
           <span class="text-subtitle-1 font-weight-medium">{{ photoItem?.title }}</span>
           <v-spacer />
@@ -502,8 +492,7 @@
 <script setup lang="ts">
   import { computed, onMounted, onUnmounted, ref } from 'vue'
   import { useRouter } from 'vue-router'
-  import { useDisplay, useTheme } from 'vuetify'
-  import appLogo from '@/assets/app-logo.png'
+  import { useDisplay } from 'vuetify'
   import ActiveLinksCard from '@/components/ActiveLinksCard.vue'
   import ActivityDetailDialog from '@/components/ActivityDetailDialog.vue'
   import AppLogo from '@/components/AppLogo.vue'
@@ -526,10 +515,6 @@
   }
 
   const { mdAndUp, xs } = useDisplay()
-  const theme = useTheme()
-  const logoColor = computed(() => theme.global.current.value.dark
-    ? 'rgb(var(--v-theme-on-surface))'
-    : 'rgba(var(--v-theme-on-surface), 0.7)')
 
   const auth = useAuthStore()
   const { color: myAvatarColor } = useUserAvatar()
@@ -1305,19 +1290,6 @@
   /* The logo image is square but "K" fills only its middle -- the bottom
      quarter is empty -- so each logo pulls the version line up into that
      space (a fifth of the logo's width) to sit just under the letters. */
-  .home-desktop-logo {
-    width: clamp(72px, 9vw, 132px);
-    margin-bottom: calc(clamp(72px, 9vw, 132px) * -0.2);
-    aspect-ratio: 1;
-    background-color: var(--home-logo-color);
-    mask: var(--home-logo-image) center / contain no-repeat;
-    -webkit-mask: var(--home-logo-image) center / contain no-repeat;
-  }
-
-  .home-phone-logo {
-    margin-bottom: calc(clamp(100px, 13vw, 180px) * -0.2);
-  }
-
   /* The two feeds share the bottom third of the page, side by side. */
   .home-active-links {
     flex: 0 0 auto;

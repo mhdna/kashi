@@ -1,7 +1,6 @@
 <template>
   <v-card
     class="summary-card"
-    rounded="lg"
     variant="outlined"
     width="100%"
   >

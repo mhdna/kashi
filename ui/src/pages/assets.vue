@@ -112,7 +112,7 @@
             <template #item="{ props: itemProps, item }">
               <v-list-item v-bind="itemProps">
                 <template #prepend>
-                  <v-avatar :color="categoryColor(item.raw)" rounded="md" size="24" variant="tonal">
+                  <v-avatar :color="categoryColor(item.raw)" size="24" variant="tonal">
                     <v-icon :color="categoryColor(item.raw)" :icon="categoryIcon(item.raw)" size="14" />
                   </v-avatar>
                 </template>

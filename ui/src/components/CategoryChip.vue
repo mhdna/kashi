@@ -1,6 +1,6 @@
 <template>
   <span v-if="category" class="d-inline-flex align-center ga-2">
-    <v-avatar :color="color" rounded="md" size="26" variant="tonal">
+    <v-avatar :color="color" size="26" variant="tonal">
       <v-icon :color="color" :icon="icon" size="16" />
     </v-avatar>
     <span>{{ category.name }}</span>

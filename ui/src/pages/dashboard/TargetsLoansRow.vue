@@ -4,7 +4,7 @@
     <v-card class="pa-4" flat style="flex: 1 1 320px; min-width: 0">
       <div class="d-flex justify-space-between align-center mb-3">
         <span class="d-flex align-center text-subtitle-2 text-uppercase text-medium-emphasis">
-          <v-icon class="me-2" color="indigo-lighten-2" icon="mdi-target" size="20" />{{ t('Targets') }}</span>
+          <v-icon class="me-2" color="primary" icon="mdi-target" size="20" />{{ t('Targets') }}</span>
         <span class="text-subtitle-1 font-weight-bold">{{ overallPct }}</span>
       </div>
 
@@ -25,7 +25,6 @@
           :color="barColor(t.color)"
           height="6"
           :model-value="Math.min(t.pct, 100)"
-          rounded
         />
       </div>
     </v-card>
@@ -34,7 +33,7 @@
     <v-card class="pa-4" flat style="flex: 1 1 320px; min-width: 0">
       <div class="d-flex justify-space-between align-center mb-3">
         <span class="d-flex align-center text-subtitle-2 text-uppercase text-medium-emphasis">
-          <v-icon class="me-2" color="indigo-lighten-2" icon="mdi-hand-coin" size="20" />{{ t('Due Loans') }}</span>
+          <v-icon class="me-2" color="primary" icon="mdi-hand-coin" size="20" />{{ t('Due Loans') }}</span>
         <span class="text-subtitle-1 font-weight-bold">{{ props.summary ? fmt(props.summary.due_loans) : '—' }}</span>
       </div>
 

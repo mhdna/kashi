@@ -1,7 +1,7 @@
 <template>
-  <v-card class="metric-card" rounded="lg" variant="outlined" width="100%">
+  <v-card class="metric-card" variant="outlined" width="100%">
     <div class="metric-card-head">
-      <v-icon color="indigo-lighten-2" :icon="props.icon" size="18" />
+      <v-icon color="primary" :icon="props.icon" size="18" />
       <span class="metric-card-title text-label-small text-uppercase text-medium-emphasis">
         {{ props.title }}
       </span>

@@ -145,7 +145,6 @@
   margin-bottom: 12px;
   padding: 10px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 8px;
 }
 .rbn-item--focus {
   border-color: rgb(var(--v-theme-primary));
@@ -169,7 +168,6 @@
 .rbn-preset {
   padding: 6px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 6px;
   background: #fff;
   cursor: pointer;
 }

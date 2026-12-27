@@ -16,7 +16,7 @@
           <PreparingState kind="receipt" min-height="160px" :title="t('Loading the items')" />
         </div>
         <template v-else-if="itemsDetails">
-          <v-sheet class="pa-0" rounded="lg">
+          <v-sheet class="pa-0">
             <v-row density="compact">
               <v-col cols="6" md="4">
                 <span class="text-caption">{{ t('Branch') }}</span>
@@ -950,6 +950,5 @@
 
 .details-table {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 8px;
 }
 </style>

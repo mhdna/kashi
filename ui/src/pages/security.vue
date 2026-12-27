@@ -734,7 +734,6 @@
 
 .alert-item {
   border-left: 4px solid var(--alert-severity);
-  border-radius: 4px;
   margin-bottom: 4px;
   padding-inline: 8px 4px !important;
 }
@@ -754,7 +753,6 @@
   gap: 10px;
   padding: 4px 2px;
   cursor: pointer;
-  border-radius: 6px;
 }
 
 .country-row:hover {
@@ -770,7 +768,6 @@
 .country-row__bar {
   height: 8px;
   background: rgba(var(--v-theme-on-surface), 0.06);
-  border-radius: 4px;
   overflow: hidden;
 }
 
@@ -778,6 +775,5 @@
   display: block;
   height: 100%;
   background: rgb(var(--v-theme-primary));
-  border-radius: 4px;
 }
 </style>

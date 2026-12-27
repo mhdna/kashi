@@ -56,7 +56,6 @@
             density="comfortable"
             :disabled="page === 1"
             icon="mdi-arrow-left"
-            rounded
             variant="tonal"
             @click="prevPage"
           />
@@ -69,7 +68,6 @@
             density="comfortable"
             :disabled="page >= pageCount"
             icon="mdi-arrow-right"
-            rounded
             variant="tonal"
             @click="nextPage"
           />

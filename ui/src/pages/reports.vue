@@ -11,7 +11,6 @@
           density="compact"
           divided
           mandatory
-          rounded="lg"
           variant="outlined"
         >
           <v-btn size="small" text="EN" value="en" />
@@ -29,7 +28,6 @@
           v-for="r in REPORTS"
           :key="r.key"
           :prepend-icon="r.icon"
-          rounded="lg"
           :subtitle="t(r.subtitle)"
           :title="t(r.title)"
           :value="r.key"

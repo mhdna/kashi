@@ -54,7 +54,7 @@
                   :model-value="selectedWaiting.includes(unit.id)"
                   @click.stop="toggleWaiting(unit)"
                 />
-                <v-avatar class="ms-1 me-3" color="surface-variant" rounded="lg" size="56">
+                <v-avatar class="ms-1 me-3" color="surface-variant" size="56">
                   <img v-if="unit.image_id && thumbs[unit.image_id]" alt="" :src="thumbs[unit.image_id]" @click.stop="preview = unit.image_id">
                   <v-icon v-else-if="isMissing(unit)" icon="mdi-timer-sand" />
                   <v-icon v-else-if="unit.waived_at" icon="mdi-check" />
@@ -429,7 +429,7 @@
     background: rgba(var(--v-theme-on-surface), 0.06);
   }
   .unknown-photo img { width: 100%; height: 100%; object-fit: cover; }
-  .unknown-check { position: absolute; top: 4px; left: 4px; background: rgb(var(--v-theme-surface)); border-radius: 8px; }
+  .unknown-check { position: absolute; top: 4px; left: 4px; background: rgb(var(--v-theme-surface)); }
   .unknown-full { width: 100%; max-height: 80vh; object-fit: contain; display: block; }
   .unknown-bar {
     position: sticky;

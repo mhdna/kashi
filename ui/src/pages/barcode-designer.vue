@@ -417,7 +417,6 @@
   text-align: left;
   padding: 8px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 10px;
   background: transparent;
   color: inherit;
   cursor: pointer;

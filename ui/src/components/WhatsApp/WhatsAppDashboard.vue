@@ -83,7 +83,7 @@
                   <span>{{ o.label }}</span>
                   <span class="text-medium-emphasis">{{ o.count }} ({{ o.pct }}%)</span>
                 </div>
-                <v-progress-linear :color="answerColor(o.stars)" height="8" :model-value="o.pct" rounded />
+                <v-progress-linear :color="answerColor(o.stars)" height="8" :model-value="o.pct" />
               </div>
             </v-card>
           </v-col>
@@ -489,7 +489,6 @@
 .card {
   padding: 12px 14px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 10px;
   height: 100%;
 }
 .card--link {

@@ -13,7 +13,6 @@
         v-bind="props"
         class="d-flex align-center me-2"
         :class="[mobile ? 'icon-pill' : 'py-1 px-2', pill && !mobile ? `activity-pill activity-pill--${pill.tint}` : '']"
-        rounded="xl"
         style="cursor: pointer"
         :variant="pill && !mobile ? 'flat' : 'tonal'"
       >
@@ -373,7 +372,6 @@
   font-size: 0.75rem;
   font-weight: 600;
   padding: 0 7px;
-  border-radius: 999px;
   background: rgba(var(--v-theme-on-surface), 0.1);
 }
 

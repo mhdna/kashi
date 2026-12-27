@@ -1,6 +1,6 @@
 <template>
   <v-dialog max-width="560" :model-value="modelValue" scrollable @update:model-value="emit('update:modelValue', $event)">
-    <v-card v-if="item" rounded="lg">
+    <v-card v-if="item">
       <!-- The header carries the row's severity colour, so an urgent row
            reads as one before anything in it is read. -->
       <v-card-title class="detail-head px-4 py-3" :class="severity && `detail-head--${severity}`">
@@ -394,7 +394,6 @@
 }
 :deep(.payment) {
   padding: 4px 10px;
-  border-radius: 6px;
   font-size: 0.875rem;
   background: rgba(var(--v-theme-on-surface), 0.05);
 }
@@ -403,7 +402,6 @@
   height: 120px;
   padding: 0;
   overflow: hidden;
-  border-radius: 8px;
   background: rgba(var(--v-theme-on-surface), 0.06);
   cursor: zoom-in;
 }

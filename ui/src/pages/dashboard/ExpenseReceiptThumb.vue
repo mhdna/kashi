@@ -10,7 +10,6 @@
     <template #activator="{ props: activator }">
       <v-avatar
         v-bind="activator"
-        rounded="sm"
         size="36"
       >
         <v-img v-if="url" cover :src="url" />

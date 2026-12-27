@@ -12,8 +12,6 @@
             v-if="clearable && hasModelRange"
             :aria-label="t('Clear dates')"
             class="date-range-clear"
-            rounded="lg"
-            style="border-color: rgb(var(--v-theme-surface-light));"
             variant="outlined"
             @click.stop="clear"
           >
@@ -23,8 +21,6 @@
             v-bind="menuProps"
             class="date-range-trigger"
             prepend-icon="mdi-calendar-range"
-            rounded="lg"
-            style="border-color: rgb(var(--v-theme-surface-light));"
             variant="outlined"
           >
             {{ label }}

@@ -16,16 +16,14 @@
 </template>
 
 <script lang="ts" setup>
-  import appLogo from '@/assets/app-logo.png'
+  import appLogo from '@/assets/app-logo.svg'
   import { t } from '@/i18n'
 </script>
 
 <style scoped>
 .unsupported-device {
   align-items: center;
-  background:
-    radial-gradient(circle at top, rgba(var(--v-theme-primary), 0.14), transparent 45%),
-    rgb(var(--v-theme-background));
+  background: rgb(var(--v-theme-background));
   display: flex;
   justify-content: center;
   min-height: 100dvh;

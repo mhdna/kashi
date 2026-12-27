@@ -279,7 +279,6 @@
   padding: 12px 14px 4px;
   margin-bottom: 8px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 10px;
   height: 100%;
 }
 .chart-card__title {

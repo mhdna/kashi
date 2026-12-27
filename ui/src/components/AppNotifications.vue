@@ -73,7 +73,6 @@
   width: 360px;
   max-width: calc(100vw - 32px);
   padding: 10px 10px 10px 14px;
-  border-radius: 6px;
   pointer-events: auto;
   background: rgba(var(--v-theme-surface-variant), 0.72);
   color: rgb(var(--v-theme-on-surface-variant));

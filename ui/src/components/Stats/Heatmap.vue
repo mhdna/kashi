@@ -25,7 +25,7 @@
   // old echarts calendar heatmap's single-hue intensity scale.
   const thresholds = {
     from: { min: 0, color: '#C5CAE9' },
-    to: { min: 10_000, color: '#3F51B5' },
+    to: { min: 10_000, color: '#20365C' },
   }
 
   // One row per day of the given year, pivoted as weekday x ISO-ish week so

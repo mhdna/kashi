@@ -65,7 +65,6 @@
 
 .target-track {
   height: 10px;
-  border-radius: 5px;
   background: rgba(var(--v-theme-on-surface), 0.08);
   overflow: hidden;
   transition: width 0.2s ease;
@@ -73,7 +72,6 @@
 
 .target-fill {
   height: 100%;
-  border-radius: 5px;
   background: rgb(var(--v-theme-primary));
   transition: width 0.2s ease;
 }

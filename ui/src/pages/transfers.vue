@@ -67,7 +67,6 @@
           v-if="attachmentObjectUrl"
           class="mb-4 transfer-attachment"
           max-height="260"
-          rounded
           :src="attachmentObjectUrl"
         />
         <div v-if="canEdit && itemsTarget?.status === 'draft'" class="d-flex align-center mb-4" style="gap: 12px;">

@@ -13,7 +13,7 @@
       />
     </div>
 
-    <v-card class="mb-5" rounded="lg">
+    <v-card class="mb-5">
       <v-card-text>
         <div class="d-flex flex-wrap ga-2 mb-4" data-test="presets">
           <v-btn
@@ -85,7 +85,7 @@
       </div>
     </div>
 
-    <v-card rounded="lg">
+    <v-card>
       <v-card-text>
         <div class="d-flex flex-wrap align-center ga-2 mb-3">
           <v-text-field

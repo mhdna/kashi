@@ -718,7 +718,7 @@
 .bc-dot {
   width: 8px;
   height: 8px;
-  border-radius: 999px;
+  border-radius: 50%;
   display: inline-block;
   flex-shrink: 0;
 }
@@ -735,7 +735,6 @@
 }
 .bc-stat {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 8px;
   padding: 12px 14px;
 }
 .bc-stat-label,
@@ -764,7 +763,6 @@
   white-space: pre-wrap;
   word-break: break-word;
   background: rgba(var(--v-theme-on-surface), 0.04);
-  border-radius: 6px;
   padding: 8px 10px;
   max-height: 260px;
   overflow: auto;

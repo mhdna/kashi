@@ -263,14 +263,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 8px 0;
+  padding: 0;
   overflow-y: auto;
-  border-inline-end: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+  border-inline-end: 1px solid var(--sheet-line);
 }
 .nav-rail-btn {
   position: relative;
-  width: 76px;
+  width: 100%;
   min-height: 54px;
   padding: 6px 2px 5px;
   display: flex;
@@ -279,7 +278,7 @@
   justify-content: center;
   gap: 3px;
   border: 0;
-  border-radius: 8px;
+  border-bottom: 1px solid var(--sheet-line);
   background: transparent;
   color: rgba(var(--v-theme-on-surface), 0.7);
   cursor: pointer;
@@ -288,19 +287,14 @@
   color: rgb(var(--v-theme-on-surface));
   background: rgba(var(--v-theme-on-surface), 0.06);
 }
-/* The open section: its icon in the primary colour with a bar beside it. */
+/* The open section: a filled navy cell. */
 .nav-rail-btn--open {
-  color: rgb(var(--v-theme-primary));
+  color: #fff;
+  background: var(--sheet-navy);
 }
-.nav-rail-btn--open::before {
-  content: '';
-  position: absolute;
-  left: -4px;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 2px;
-  background: rgb(var(--v-theme-primary));
+.nav-rail-btn--open:hover {
+  color: #fff;
+  background: var(--sheet-navy);
 }
 .nav-rail-label {
   max-width: 100%;
@@ -330,8 +324,6 @@
   padding: 14px 16px 4px;
   font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: rgba(var(--v-theme-on-surface), 0.6);
 }
 .nav-heading {

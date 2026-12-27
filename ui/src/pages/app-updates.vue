@@ -92,7 +92,6 @@
                 color="info"
                 height="4"
                 :model-value="item.update_progress"
-                rounded
               />
               <div v-if="item.update_detail && showDetail(item)" class="text-caption text-medium-emphasis au-detail" :title="item.update_detail">
                 {{ item.update_detail }}
@@ -672,7 +671,6 @@
 }
 .au-stat {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 8px;
   padding: 12px 14px;
 }
 .au-stat-value {
@@ -687,7 +685,7 @@
 .au-dot {
   width: 8px;
   height: 8px;
-  border-radius: 999px;
+  border-radius: 50%;
   display: inline-block;
   flex-shrink: 0;
 }

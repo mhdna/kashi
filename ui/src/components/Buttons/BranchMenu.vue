@@ -4,9 +4,8 @@
       <template #activator="{ props }">
         <v-btn
           class="me-4 mt-2"
-          rounded="lg"
           v-bind="props"
-          style="border-color: rgb(var(--v-theme-surface-light)); width: 120px;"
+          style="min-width: 120px"
           variant="outlined"
         >
           {{ selectedLabel }}

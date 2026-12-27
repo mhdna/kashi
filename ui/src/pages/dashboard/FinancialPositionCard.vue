@@ -4,7 +4,7 @@
       <!-- Headline + state -->
       <div style="flex: 1 1 220px; min-width: 0">
         <div class="d-flex align-center text-subtitle-2 text-uppercase text-medium-emphasis mb-1">
-          <v-icon class="me-2" color="indigo-lighten-2" :icon="stateIcon" size="20" />
+          <v-icon class="me-2" color="primary" :icon="stateIcon" size="20" />
           {{ t('Financial Position') }}
         </div>
 

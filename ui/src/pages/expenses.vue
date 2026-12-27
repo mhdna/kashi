@@ -309,7 +309,6 @@
                       <v-avatar
                         class="me-3"
                         :color="expenseColor(item)"
-                        rounded="lg"
                         size="44"
                         variant="tonal"
                       >
@@ -388,7 +387,6 @@
                       <v-avatar
                         class="me-3"
                         :color="expenseColor(item)"
-                        rounded="lg"
                         size="44"
                         variant="tonal"
                       >
