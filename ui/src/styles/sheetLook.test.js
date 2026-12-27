@@ -33,6 +33,8 @@ describe('spreadsheet look', () => {
     const rule = /%raised \{([\s\S]*?)\n\}/.exec(look)[1]
     expect(rule).toContain('box-shadow: var(--sheet-raised)')
     expect(rule).toMatch(/&:active \{\s*box-shadow: var\(--sheet-pressed\)/)
+    // Every button that is raised goes in: the plain ones and the top bar's.
+    expect(look.match(/&:active \{\s*box-shadow: var\(--sheet-pressed\)/g)).toHaveLength(2)
     const dark = /\n\.v-theme--dark \{([^}]*)\}/.exec(look)[1]
     for (const name of ['sheen-light', 'raised', 'drop']) {
       expect(look).toContain(`--sheet-${name}: `)
