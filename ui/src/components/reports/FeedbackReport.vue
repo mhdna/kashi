@@ -38,7 +38,7 @@
         <template v-if="googleReviews.length > 0">
           <h3 class="rpt-h3">{{ t('Latest Google reviews') }}</h3>
           <blockquote v-for="g in googleReviews" :key="g.review_name" class="rpt-quote">
-            <div>{{ '★'.repeat(g.rating || 0) }} {{ g.body || t('(no text)') }}</div>
+            <div>{{ g.rating || 0 }}/5 {{ g.body || t('(no text)') }}</div>
             <div class="rpt-quote__meta">{{ g.author }}, {{ dateTime(nv(g.published_at)) }}</div>
           </blockquote>
         </template>
@@ -128,7 +128,7 @@
       .map(o => ({ stars: o.stars, label: translateAnswer(o.label) }))
       .toSorted((a, b) => b.stars - a.stars)
   })
-  const labelFor = stars => options.value.find(o => o.stars === stars)?.label ?? `${stars}★`
+  const labelFor = stars => options.value.find(o => o.stars === stars)?.label ?? `${stars}/5`
   // What a reply's or a low answer's customer pressed.
   const answerOf = row => (nv(row.poll_rating) ? labelFor(nv(row.poll_rating)) : '')
   const count = (row, stars) => row?.[`stars${stars}`] ?? 0
@@ -156,7 +156,7 @@
     for (const p of places.value.slice(0, 2)) {
       items.push({
         label: `${t('Google')}, ${p.name || t('rating')}`,
-        value: `${p.rating.toFixed(1)} ★`,
+        value: `${p.rating.toFixed(1)}/5`,
         hint: p.new_reviews === null
           ? t('{n} reviews', { n: int(p.review_count) })
           : t('{n} reviews, +{new} this period', { n: int(p.review_count), new: int(p.new_reviews) }),

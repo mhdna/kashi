@@ -17,17 +17,15 @@ export const AR = {
 
   // Header and footer
   'All branches': 'كل الفروع',
-  'Generated {at}': 'أُعدّ في {at}',
   'Amounts in USD. Net sales are sales less returns and exchange refunds; cancelled sales and branches hidden from reports are left out. Days are each branch\'s own calendar days.':
     'المبالغ بالدولار الأميركي. صافي المبيعات هو المبيعات بعد طرح المرتجعات ومبالغ الاستبدال المُعادة؛ لا تُحتسب المبيعات الملغاة ولا الفروع المخفية من التقارير. الأيام حسب تقويم كل فرع.',
   'Nothing in this period.': 'لا شيء في هذه الفترة.',
-  'Showing the first {n} of {total} rows; the CSV export has them all.': 'يظهر أول {n} من أصل {total} صفاً؛ ملف CSV يحتوي عليها كلها.',
+  'First {n} of {total}': 'أول {n} من أصل {total}',
   'And {n} more; the CSV export has them all.': 'و{n} غيرها؛ ملف CSV يحتوي عليها كلها.',
 
   // Units and small words
   'AM': 'ص',
   'PM': 'م',
-  '{h}h {m}m': '{h}:{m}',
   '{n}h': '{n} س',
   '{n} h': '{n} ساعة',
   'Other': 'غير ذلك',
@@ -35,7 +33,7 @@ export const AR = {
   'Unknown': 'غير معروف',
   'None': 'بدون',
   'New': 'جديد',
-  '★ new': '★ جديد',
+  'new': 'جديد',
   'rating': 'التقييم',
   'person-days': 'يوم عمل للموظفين',
 
@@ -200,8 +198,8 @@ export const AR = {
   'Ratings asked': 'طلبات التقييم',
   'Answered': 'أجابوا',
   'Average rating': 'متوسط التقييم',
-  'Loved it (4-5★)': 'أعجبهم (4-5★)',
-  'Unhappy (1-2★)': 'غير راضين (1-2★)',
+  'Loved it (4-5)': 'أعجبهم (4-5)',
+  'Unhappy (1-2)': 'غير راضين (1-2)',
   'Replies received': 'الردود المستلمة',
   'Review links opened': 'روابط المراجعة المفتوحة',
   'Asked': 'طُلب',
@@ -365,9 +363,7 @@ export const AR = {
   'Show': 'إظهار',
   'Hidden from the report ({n})': 'مخفي من التقرير ({n})',
   'Hours worked each day.': 'ساعات العمل كل يوم.',
-  'missing an IN or OUT punch': 'تنقصه بصمة دخول أو خروج',
   'greyed: no punches': 'باهت: بلا بصمات',
-  'No punches': 'بدون بصمات',
   'Attendance by employee': 'الحضور لكل موظف',
   'By branch': 'حسب الفرع',
   'Month calendar': 'تقويم الشهر',

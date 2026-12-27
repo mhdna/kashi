@@ -52,7 +52,7 @@ function show (attendance, parts, over) {
 const texts = list => list.map(x => x.text())
 const cells = tr => texts(tr.findAll('td'))
 const minutes = text => {
-  const m = /^(\d+)h (\d\d)m$/.exec(text)
+  const m = /^(\d+):(\d\d)$/.exec(text)
   return m ? Number(m[1]) * 60 + Number(m[2]) : 0
 }
 
@@ -67,54 +67,47 @@ describe('attendance by employee', () => {
     const w = show(week, ['detail'])
     expect(w.findAll('table')).toHaveLength(1)
     const [name, header] = w.findAll('thead tr')
-    expect(texts(name.findAll('th'))).toEqual(['Omar H. | Centro'])
+    expect(texts(name.findAll('th'))).toEqual(['Omar H.'])
     expect(texts(header.findAll('th'))).toEqual(['Date', 'In and out', 'Breaks', 'Worked', 'Note'])
 
     const days = w.findAll('.rpt-days__day')
     expect(days).toHaveLength(7)
-    // A day without punches is empty cells, not dashes.
-    expect(cells(days[0]).slice(1)).toEqual(['', '', '', 'No punches'])
-    expect(cells(days[1]).slice(1).map(c => c.replaceAll(/[⁦⁩]/g, ''))).toEqual(['09:00-13:00, 14:00-18:00', '1h 00m', '8h 00m', ''])
+    // A day without punches is an empty row, not dashes.
+    expect(cells(days[0]).slice(1)).toEqual(['', '', '', ''])
+    expect(cells(days[1]).slice(1).map(c => c.replaceAll(/[⁦⁩]/g, ''))).toEqual(['09:00-13:00, 14:00-18:00', '1:00', '8:00', ''])
     expect(cells(days[2]).slice(1).map(c => c.replaceAll(/[⁦⁩]/g, ''))).toEqual(['09:30-?', '', '', 'Missing punch'])
-    expect(days[2].findAll('td.rpt-row--warn')).toHaveLength(5)
-    expect(days[1].findAll('td.rpt-row--warn')).toHaveLength(0)
+    expect(days[2].classes()).toContain('rpt-row--warn')
+    expect(days[1].classes()).not.toContain('rpt-row--warn')
 
-    expect(cells(w.find('.rpt-days__total'))).toEqual(['Total', '', '1h 00m', '8h 00m', ''])
+    expect(cells(w.find('.rpt-days__total'))).toEqual(['Total', '', '1:00', '8:00', ''])
     expect(w.findAll('.rpt-days__figures').map(tr => cells(tr).slice(0, 2))).toEqual([
-      ['Days worked', '2'], ['Average day', '4h 00m'], ['Days missing a punch', '1'], ['Avg in', '09:15'], ['Avg out', '18:00'],
+      ['Days worked', '2'], ['Average day', '4:00'], ['Days missing a punch', '1'], ['Avg in', '09:15'], ['Avg out', '18:00'],
     ])
   })
 
-  it('puts a month side by side in two halves, every day once and in order', () => {
-    for (const [to, count] of [['2026-11-11', 11], ['2026-11-30', 30]]) {
-      const w = show(week, ['detail'], { to })
-      const rows = w.findAll('.rpt-days__day').map(tr => cells(tr))
-      expect(rows).toHaveLength(Math.ceil(count / 2))
-      const dates = [...rows.map(r => r[0]), ...rows.map(r => r[4])].filter(Boolean)
-      expect(dates.map(d => Number(/\d+/.exec(d)[0]))).toEqual(Array.from({ length: count }, (_, i) => i + 1))
-      expect(cells(w.find('.rpt-days__total'))).toEqual(['Total', '', '', '', '', '', '1h 00m', '8h 00m'])
-      expect(w.findAll('.rpt-days__figures').map(tr => cells(tr))).toEqual([
-        ['Days worked', '2', 'Avg in', '09:15'], ['Average day', '4h 00m', 'Avg out', '18:00'], ['Days missing a punch', '1', '', ''],
-      ])
-      // The yellow cells are explained, and every row spans the whole width.
-      expect(w.text()).toContain('missing an IN or OUT punch')
-      for (const tr of w.findAll('tr')) {
-        const span = [...tr.element.children].reduce((sum, c) => sum + Number(c.getAttribute('colspan') ?? 1), 0)
-        expect(span).toBe(8)
-      }
-      // No empty column between the halves, only a heavier line.
-      const [, header] = w.findAll('thead tr')
-      expect(texts(header.findAll('th'))).toEqual(['Date', 'In and out', 'Breaks', 'Worked', 'Date', 'In and out', 'Breaks', 'Worked'])
-      expect(w.findAll('.rpt-days__split')).toHaveLength(w.findAll('tr').length - 1)
-      w.unmount()
-      wrapper = null
+  it('writes a month as one plain list, every day once and in order', () => {
+    const w = show(week, ['detail'], { to: '2026-11-30' })
+    const rows = w.findAll('.rpt-days__day').map(tr => cells(tr))
+    expect(rows.map(r => Number(/\d+/.exec(r[0])[0]))).toEqual(Array.from({ length: 30 }, (_, i) => i + 1))
+    for (const tr of w.findAll('tr')) {
+      const span = [...tr.element.children].reduce((sum, c) => sum + Number(c.getAttribute('colspan') ?? 1), 0)
+      expect(span).toBe(5)
     }
   })
 
-  it('explains yellow only when there is some', () => {
-    const w = show(week.slice(0, 4), ['detail', 'grid'], { to: '2026-11-30' })
-    expect(w.text()).not.toContain('missing an IN or OUT punch')
-    expect(w.find('.rpt-key').exists()).toBe(false)
+  it('names the branch of each day only when there are several', () => {
+    const both = [...week, punch({ ...omar, branch_id: 2 }, '2026-11-05', '09:00:00', 'IN'), punch(lama, '2026-11-05', '09:00:00', 'IN'), punch(lama, '2026-11-05', '17:00:00', 'OUT')]
+    const w = show(both, ['detail'])
+    expect(texts(w.findAll('thead tr')[1].findAll('th'))).toEqual(['Date', 'Branch', 'In and out', 'Breaks', 'Worked', 'Note'])
+    const shown = new Set(w.findAll('.rpt-days__day').map(tr => cells(tr)[1]))
+    expect(shown).toEqual(new Set(['', 'Centro', 'Hara']))
+  })
+
+  it('has nothing a person would not type: no colour squares, keys or bars between words', () => {
+    const w = show([...week, punch(lama, '2026-11-05', '09:00:00', 'IN')], ['hours', 'detail', 'grid'])
+    expect(w.findAll('[style]')).toHaveLength(0)
+    expect(w.text()).not.toMatch(/[|★●■]/)
+    expect(w.text()).not.toContain('missing an IN or OUT')
   })
 
   it('hides a person from their name row', async () => {
@@ -136,6 +129,7 @@ describe('attendance by employee', () => {
     let seed = 11
     const rnd = n => (seed = (seed * 16_807) % 2_147_483_647) % n
     const clock = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:00`
+    let everything = 0
     for (let run = 0; run < 200; run++) {
       const last = 1 + rnd(30)
       const to = `2026-11-${String(last).padStart(2, '0')}`
@@ -159,13 +153,13 @@ describe('attendance by employee', () => {
       let all = 0
       for (const table of people) {
         const total = cells(table.find('.rpt-days__total')).filter(Boolean)
-        const split = last > 10
-        const at = split ? [3, 7] : [3]
-        const worked = table.findAll('.rpt-days__day').flatMap(tr => at.map(i => minutes(cells(tr)[i]))).reduce((a, b) => a + b, 0)
+        const at = table.findAll('thead tr')[1].findAll('th').findIndex(th => th.text() === 'Worked')
+        const worked = table.findAll('.rpt-days__day').map(tr => minutes(cells(tr)[at])).reduce((a, b) => a + b, 0)
         expect(minutes(total.at(-1))).toBe(worked)
-        const name = table.find('.rpt-days__name').text().split(' | ')[0]
+        const name = table.find('.rpt-days__name').text()
         expect(summary.find(r => r[1] === name)[4]).toBe(total.at(-1))
         all += worked
+        everything += worked
       }
       if (people.length > 0) {
         expect(minutes(cells(w.find('.rpt-section tfoot tr'))[4])).toBe(all)
@@ -173,14 +167,8 @@ describe('attendance by employee', () => {
       w.unmount()
       wrapper = null
     }
-  })
-})
-
-describe('branch legend', () => {
-  it('keeps each branch name with its own square in Arabic', () => {
-    // Inline items let two Latin names swap places against their squares.
-    const css = readFileSync(path.resolve('src/styles/report-sheet.css'), 'utf8')
-    expect(/\.rpt-legend-item \{([^}]*)\}/.exec(css)[1]).toContain('display: inline-block')
+    // The hours were really read off the table, not all blank.
+    expect(everything).toBeGreaterThan(200 * 60)
   })
 })
 

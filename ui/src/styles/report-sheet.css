@@ -10,7 +10,7 @@
 .rpt-sheet {
   --rpt-navy: #20365c;
   --rpt-pale: #e8eff7;
-  --rpt-line: #c3c6d4;
+  --rpt-line: #8c8c8c;
   --rpt-yellow: #fff2cc;
   box-sizing: border-box;
   margin: 0 auto;
@@ -26,24 +26,14 @@
 }
 .rpt-sheet *, .rpt-sheet *::before, .rpt-sheet *::after { box-sizing: border-box; }
 
-/* Title row (title | period), then a row of cells: branch, employees, when. */
+/* The title in one wide cell, then a row of cells: period, branch, date. */
 .rpt-head { margin-bottom: 14px; border: 1px solid var(--rpt-line); }
-.rpt-head > div:first-child {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  padding: 6px;
-  background: var(--rpt-navy);
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
-}
-.rpt-title, .rpt-subtitle { margin: 0; font-size: inherit; font-weight: inherit; }
-.rpt-head .rpt-subtitle { margin-inline-start: 7px; padding-inline-start: 7px; border-inline-start: 1px solid #fff; line-height: 1.1; }
-.rpt-meta { display: flex; }
-.rpt-meta > div { flex: 1 1 auto; padding: 3px 6px; }
+.rpt-title { margin: 0; padding: 5px; background: var(--rpt-navy); color: #fff; font-size: 14px; font-weight: 700; text-align: center; }
+.rpt-meta { display: flex; text-align: center; }
+.rpt-meta > div { flex: 1 1 0; padding: 3px 6px; }
+/* A Latin name or date in an Arabic sheet keeps its own order. */
+.rpt-meta > div, .rpt-days .rpt-days__name { unicode-bidi: plaintext; }
 .rpt-meta > div + div { border-inline-start: 1px solid var(--rpt-line); }
-.rpt-meta strong { font-weight: 400; }
 
 .rpt-section { margin: 0 0 16px; }
 .rpt-section--break { break-before: page; }
@@ -68,7 +58,7 @@
 
 .rpt-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
 .rpt-table th, .rpt-table td { padding: 3px 6px; border: 1px solid var(--rpt-line); }
-.rpt-table th { background: var(--rpt-navy); color: #fff; font-weight: 700; text-align: start; }
+.rpt-table th { background: var(--rpt-navy); color: #fff; font-weight: 700; text-align: center; }
 .rpt-table td { vertical-align: top; }
 /* The total comes once, at the end, not at the foot of every printed page. */
 .rpt-table tfoot { display: table-row-group; }
@@ -106,27 +96,17 @@
 .rpt-calendar .rpt-cal-cell, .rpt-calendar .rpt-cal-head { min-width: 18px; padding: 2px 1px; text-align: center; font-size: 8.5px; }
 
 /* Attendance: one employee's days (AttendanceDays.vue), never split across
-   two pages and short enough that two months fit on one. */
+   two pages. */
 .rpt-days { margin-bottom: 16px; break-inside: avoid; }
 .rpt-days .rpt-days__name { background: var(--rpt-pale); color: #000; font-size: 12px; }
 .rpt-days td { white-space: nowrap; }
-.rpt-days .rpt-days__split { border-inline-start: 2px solid var(--rpt-navy); }
 .rpt-days tbody td { height: 1.8em; }
 .rpt-days .rpt-days__figures td { background: var(--rpt-pale); color: #000; font-weight: 400; }
 
 /* What needs a look: a day missing a punch, a product sold at a loss; an
-   automatic IN or OUT to check; a day without punches. */
+   automatic IN or OUT to check. */
 .rpt-table tbody .rpt-row--warn td, .rpt-table tbody td.rpt-row--warn, .rpt-table td.rpt-cell--warn { background: var(--rpt-yellow); }
-.rpt-table tbody td.rpt-row--auto { background: #ddebf7; }
-.rpt-table tbody td.rpt-row--off { color: #777; }
-/* The yellow cell in the line that explains it. */
-.rpt-key { display: inline-block; width: 22px; height: 10px; border: 1px solid var(--rpt-line); background: var(--rpt-yellow); vertical-align: -1px; }
-
-/* A branch's colour square before a day, and the line naming them. */
-.rpt-swatch { display: inline-block; width: 8px; height: 8px; margin-inline-end: 5px; }
-/* inline-block: in an Arabic sheet, two Latin branch names in a row otherwise
-   run left to right together and swap places against their squares. */
-.rpt-legend-item { display: inline-block; margin-inline-end: 14px; }
+.rpt-table tbody .rpt-row--auto td { background: #ddebf7; }
 
 /* On-screen tools inside the sheet (never printed: the print copy drops
    them). */

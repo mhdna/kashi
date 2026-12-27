@@ -29,12 +29,12 @@ const intFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 const num1Fmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 const moneyFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-// "$1,234.50", "$30", "−$5.25": cents only when there are any.
+// "$1,234.50", "$30", "-$5.25": cents only when there are any.
 export function money (cents) {
   const value = Math.round(Number(cents || 0))
   const abs = Math.abs(value)
   const text = abs % 100 === 0 ? intFmt.format(abs / 100) : moneyFmt.format(abs / 100)
-  return `${value < 0 ? '−' : ''}$${text}`
+  return `${value < 0 ? '-' : ''}$${text}`
 }
 // The most bars a people/branch chart shows; past that a chart outgrows a
 // printed page, and the table beside it lists everyone.
@@ -42,16 +42,16 @@ export const CHART_ROWS = 20
 export const int = n => intFmt.format(Number(n || 0))
 export const num1 = n => num1Fmt.format(Number(n || 0))
 export const pct = ratio => (Number.isFinite(ratio) ? `${num1Fmt.format((ratio || 0) * 100)}%` : '-')
-// A change as a ratio, signed: "+12.5%", "−3.0%".
+// A change as a ratio, signed: "+12.5%", "-3.0%".
 export function change (ratio) {
   if (!Number.isFinite(ratio)) {return '-'}
-  const sign = ratio > 0.0005 ? '+' : (ratio < -0.0005 ? '−' : '')
+  const sign = ratio > 0.0005 ? '+' : (ratio < -0.0005 ? '-' : '')
   return `${sign}${num1Fmt.format(Math.abs(ratio) * 100)}%`
 }
-// Minutes as "7h 05m".
+// Minutes as "7:05".
 export function hours (minutes) {
   const whole = Math.round(Number(minutes || 0))
-  return t('{h}h {m}m', { h: Math.floor(whole / 60), m: String(whole % 60).padStart(2, '0') })
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
 }
 export const day = value => String(value ?? '').slice(0, 10)
 const DAY_LABEL = { weekday: 'short', day: 'numeric', month: 'short' }
@@ -135,7 +135,7 @@ const sides = (start, end) => (isRtl() ? { left: end, right: start } : { left: s
 
 function valueAxis (kind, extra = {}) {
   const formatters = {
-    money: v => `${v < 0 ? '−' : ''}$${intFmt.format(Math.abs(v))}`,
+    money: v => `${v < 0 ? '-' : ''}$${intFmt.format(Math.abs(v))}`,
     hours: v => t('{n}h', { n: intFmt.format(v) }),
     num1: v => axisNum1.format(v),
   }
@@ -144,7 +144,7 @@ function valueAxis (kind, extra = {}) {
 }
 function compactMoney (dollars) {
   const abs = Math.abs(dollars)
-  const sign = dollars < 0 ? '−' : ''
+  const sign = dollars < 0 ? '-' : ''
   if (abs >= 1e6) {return `${sign}$${num1(abs / 1e6)}M`}
   if (abs >= 1e3) {return `${sign}$${num1(abs / 1e3)}K`}
   return `${sign}$${intFmt.format(abs)}`
