@@ -108,6 +108,7 @@ $shadow-4: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px rgba(0, 0, 0, 0.14), 0 1
 
 .v-chip--variant-tonal {
   padding-inline: 0;
+  border-radius: 0; // round ends would cut the first and last letter
   margin-inline-end: 8px;
 }
 
