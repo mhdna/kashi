@@ -69,7 +69,7 @@ export default {
   'Outcome': 'Résultat',
   'Overstocked': 'Surstock',
   'Overstocked (>90 days supply)': 'Surstock (plus de 90 jours de stock)',
-  'Overview': 'Vue d\\\'ensemble',
+  'Overview': 'Vue d\'ensemble',
   'Products at or below threshold': 'Produits au seuil ou en dessous',
   'Qty': 'Qté',
   'Queued': 'En file',
