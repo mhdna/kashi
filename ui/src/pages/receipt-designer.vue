@@ -524,7 +524,6 @@
   overflow-y: auto;
   min-width: 0;
   padding: 16px;
-  border-radius: 8px;
   background: rgb(var(--v-theme-surface));
 }
 .rd-social {

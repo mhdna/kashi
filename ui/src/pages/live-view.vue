@@ -266,7 +266,6 @@
   width: 100%;
   overflow: hidden;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 8px;
 }
 .live-stage {
   transform-origin: top left;
@@ -285,7 +284,6 @@
   left: 8px;
   bottom: 8px;
   padding: 2px 8px;
-  border-radius: 6px;
   background: rgb(var(--v-theme-surface));
   font-size: 12px;
   pointer-events: none;
@@ -297,7 +295,6 @@
   max-width: 80%;
   padding: 2px 8px;
   border: 1px solid rgb(var(--v-theme-warning));
-  border-radius: 6px;
   background: rgb(var(--v-theme-surface));
   font-family: monospace;
   pointer-events: none;

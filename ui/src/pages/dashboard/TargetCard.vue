@@ -1,5 +1,5 @@
 <template>
-  <v-card class="target-card pa-3" flat rounded="lg">
+  <v-card class="target-card pa-3" flat>
     <div class="d-flex align-center justify-space-between">
       <span class="target-title font-weight-bold">{{ title }}</span>
       <span class="target-pill font-weight-medium">{{ timeLeft }}</span>
@@ -56,7 +56,6 @@
 
   .target-pill {
     border: 1px solid rgba(255, 255, 255, 0.6);
-    border-radius: 999px;
     padding: 1px 7px;
     font-size: 9px;
     white-space: nowrap;
@@ -99,7 +98,6 @@
     flex: 1 1 0;
     height: 12px;
     background: #fff;
-    border-radius: 1px;
   }
 
   .target-tick--dim {

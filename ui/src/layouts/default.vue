@@ -1,6 +1,6 @@
 <template>
   <v-main>
-    <v-app-bar color="grey-darken-3" density="compact" :elevation="2">
+    <v-app-bar class="app-topbar" color="#20365C" density="compact" flat>
       <template #prepend>
         <v-btn icon="mdi-menu" variant="text" @click.stop="toggleDrawer" />
       </template>
@@ -9,7 +9,7 @@
            and up get the full brand and page title (truncating if tight). -->
       <v-app-bar-title v-if="!xs">
         <div class="d-flex align-center text-truncate">
-          <!--<img class="me-1" src="/everywear.png" style="height: 35px;">-->
+          <img alt="" class="me-2" height="26" src="@/assets/app-logo.svg" width="26">
           <router-link class="title-link" to="/">Kashi Cloud</router-link>
           <span v-if="pageTitle" class="ms-2">
             - <router-link class="title-link" :to="route.path">{{ pageTitle }}</router-link>

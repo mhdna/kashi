@@ -43,12 +43,10 @@
   width: 96px;
   max-width: none;
   height: 34px;
-  border-radius: 24px;
 }
 
 .sk-card,
 .sk-table {
-  border-radius: 12px;
   overflow: hidden;
 }
 </style>

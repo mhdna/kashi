@@ -78,7 +78,6 @@
                           <v-avatar
                             class="me-3"
                             color="error"
-                            rounded="lg"
                             size="40"
                             variant="tonal"
                           >
@@ -130,7 +129,6 @@
                           <v-avatar
                             class="me-3"
                             color="warning"
-                            rounded="lg"
                             size="40"
                             variant="tonal"
                           >

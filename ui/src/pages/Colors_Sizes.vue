@@ -133,7 +133,7 @@
 
     <!-- add color -->
     <v-dialog v-model="addColorDialog" max-width="360">
-      <v-card rounded="lg">
+      <v-card>
         <v-card-title class="d-flex align-center ga-2 px-4 py-3 text-h6">
           <v-icon icon="mdi-palette" size="22" />
           <span>{{ t('Add Color') }}</span>
@@ -232,7 +232,7 @@
 
     <!-- edit color -->
     <v-dialog v-model="editColorDialog" max-width="360">
-      <v-card rounded="lg">
+      <v-card>
         <v-card-title class="d-flex align-center ga-2 px-4 py-3 text-h6">
           <v-icon icon="mdi-palette" size="22" />
           <span>{{ t('Edit Color') }}</span>
@@ -673,7 +673,6 @@
 .swatch {
   width: 18px;
   height: 18px;
-  border-radius: 4px;
   border: 1px solid rgba(128, 128, 128, 0.6);
 }
 .table-search {

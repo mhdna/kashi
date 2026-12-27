@@ -213,7 +213,7 @@
   }
 
   .dash-card.v-card--variant-outlined {
-    border-color: rgb(var(--v-theme-surface-light));
+    border-color: var(--sheet-line);
   }
 
   .dash-card-header {
@@ -229,7 +229,6 @@
   }
 
   .dash-row {
-    border-radius: 6px;
     transition: background-color 0.12s ease;
   }
 

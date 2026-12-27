@@ -131,8 +131,6 @@
         <template #activator="{ props: menuProps }">
           <v-btn
             prepend-icon="mdi-filter"
-            rounded="lg"
-            style="border-color: rgb(var(--v-theme-surface-light));"
             v-bind="menuProps"
             variant="outlined"
           >
@@ -160,8 +158,6 @@
         <template #activator="{ props: menuProps }">
           <v-btn
             prepend-icon="mdi-earth"
-            rounded="lg"
-            style="border-color: rgb(var(--v-theme-surface-light));"
             v-bind="menuProps"
             variant="outlined"
           >
@@ -190,7 +186,6 @@
         density="comfortable"
         divided
         mandatory
-        rounded="lg"
         variant="outlined"
       >
         <v-btn :text="t('Any Phone')" value="any" />
@@ -204,7 +199,6 @@
         density="comfortable"
         divided
         mandatory
-        rounded="lg"
         variant="outlined"
       >
         <v-btn :text="t('All')" value="" />
@@ -213,8 +207,6 @@
       </v-btn-toggle>
       <v-btn
         prepend-icon="mdi-file-delimited-outline"
-        rounded="lg"
-        style="border-color: rgb(var(--v-theme-surface-light));"
         :text="t('Export CSV')"
         variant="outlined"
         @click="openExport"
@@ -222,16 +214,12 @@
       <v-btn
         data-test="open-client-sources"
         prepend-icon="mdi-bullhorn"
-        rounded="lg"
-        style="border-color: rgb(var(--v-theme-surface-light));"
         :text="t('How they found us')"
         variant="outlined"
         @click="sourcesDialog = true"
       />
       <v-btn
         prepend-icon="mdi-file-chart-outline"
-        rounded="lg"
-        style="border-color: rgb(var(--v-theme-surface-light));"
         :text="t('Monthly report')"
         to="/reports?report=customers"
         variant="outlined"

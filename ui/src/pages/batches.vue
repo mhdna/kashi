@@ -174,7 +174,7 @@
                 <!-- ------------------------------------------------ INSIGHTS -->
                 <div v-show="tab === 'insights'" class="pa-4">
                   <div class="insight-cards">
-                    <v-sheet class="insight-card" color="surface-light" rounded="lg">
+                    <v-sheet class="insight-card" color="surface-light">
                       <div class="d-flex align-center ga-2 mb-1">
                         <v-icon color="success" icon="mdi-trending-up" size="18" />
                         <span class="text-caption text-medium-emphasis">{{ t('Top Revenue') }}</span>
@@ -186,7 +186,7 @@
                       <div v-else class="text-medium-emphasis">—</div>
                     </v-sheet>
 
-                    <v-sheet class="insight-card" color="surface-light" rounded="lg">
+                    <v-sheet class="insight-card" color="surface-light">
                       <div class="d-flex align-center ga-2 mb-1">
                         <v-icon color="primary" icon="mdi-trophy" size="18" />
                         <span class="text-caption text-medium-emphasis">{{ t('Best Seller') }}</span>

@@ -5,9 +5,8 @@
         <template #activator="{ props }">
           <v-btn
             class="me-4 mt-2"
-            rounded="lg"
             v-bind="props"
-            style="border-color: rgb(var(--v-theme-surface-light)); width: 120px;"
+            style="min-width: 120px"
             variant="outlined"
           >
             {{ scopeLabel }}
@@ -31,7 +30,6 @@
         class="me-4 mt-2"
         density="compact"
         mandatory
-        rounded="lg"
         variant="outlined"
       >
         <v-btn value="this-month">{{ t('This month') }}</v-btn>
@@ -69,7 +67,7 @@
   .dashboard :deep(.v-btn--variant-outlined),
   .dashboard :deep(.v-btn-toggle--variant-outlined),
   .dashboard :deep(.fin-position) {
-    border-color: rgb(var(--v-theme-surface-light));
+    border-color: var(--sheet-line);
   }
 
   .dashboard :deep(.summary-card-body) {

@@ -3,6 +3,15 @@
 One entry per bug fixed in kashi, newest first: what went wrong, why, and
 what changed. Add an entry in the same commit as the fix.
 
+## 2026-12-27: A backslash in the French menu ("Vue d\'ensemble")
+
+**Symptom:** in French the Overview section showed a backslash before the
+apostrophe.
+
+**Cause:** the text in `r3-kb16.js` was escaped twice.
+
+**Fix:** escaped once; `frText.test.js` checks no French text holds a backslash.
+
 ## 2026-12-27: Branch colours swapped in the Arabic attendance report
 
 **Symptom:** in Arabic, the line naming the branch colours put Centro's square

@@ -40,7 +40,6 @@
           color="primary"
           density="compact"
           mandatory
-          rounded="lg"
           variant="outlined"
         >
           <v-btn v-for="w in WINDOWS" :key="w.key" :value="w.key">{{ w.label }}</v-btn>

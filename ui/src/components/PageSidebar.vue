@@ -117,7 +117,6 @@
               <v-avatar
                 v-if="item.avatarIcon"
                 :color="item.avatarColor"
-                rounded="md"
                 size="28"
                 variant="tonal"
               >
@@ -279,7 +278,6 @@
   inset-block: 4px;
   inset-inline-end: 0;
   width: 3px;
-  border-radius: 3px 0 0 3px;
   background: currentColor;
 }
 .ps-actions {

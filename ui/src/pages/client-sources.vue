@@ -158,7 +158,6 @@
 }
 .source-bar-fill {
   height: 18px;
-  border-radius: 3px;
 }
 .source-bar-value {
   font-variant-numeric: tabular-nums;

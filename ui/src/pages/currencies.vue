@@ -760,7 +760,6 @@
 .swatch {
   width: 18px;
   height: 18px;
-  border-radius: 4px;
   border: 1px solid rgba(128, 128, 128, 0.6);
 }
 .method-color-picker {

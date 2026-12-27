@@ -422,7 +422,6 @@
 }
 .auto-hl {
   background: rgba(var(--v-theme-warning), 0.35);
-  border-radius: 4px;
   padding: 0 4px;
 }
 .timeline-span--auto {
@@ -472,13 +471,10 @@
   position: absolute;
   top: 3px;
   height: 16px;
-  border-radius: 4px;
   background: rgb(var(--v-theme-primary));
 }
 .timeline-span--open {
   background: rgb(var(--v-theme-success));
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
 }
 .timeline-break {
   position: absolute;
@@ -496,7 +492,6 @@
   width: 4px;
   height: 22px;
   margin-left: -2px;
-  border-radius: 2px;
   background: rgb(var(--v-theme-error));
 }
 

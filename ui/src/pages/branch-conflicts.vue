@@ -545,7 +545,6 @@
 }
 .bk-stat {
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 8px;
   padding: 12px 14px;
 }
 .bk-stat-label {

@@ -1,0 +1,220 @@
+// The app looks like the report sheets (styles/report-sheet.css): a plain
+// spreadsheet. Navy bars and table headers, thin borders on every cell,
+// square corners, no shadows. Vuetify 4 keeps its styles in CSS layers, so
+// these unlayered rules win without !important.
+
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  font-weight: 400;
+  font-display: swap;
+  src: url('@/assets/fonts/noto-naskh-arabic/arabic-400.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  font-weight: 700;
+  font-display: swap;
+  src: url('@/assets/fonts/noto-naskh-arabic/arabic-700.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+:root {
+  // Naskh first: it only holds Arabic letters, and Arial has its own.
+  --v-font-body: 'Noto Naskh Arabic', Arial, Helvetica, sans-serif;
+  --v-font-heading: var(--v-font-body);
+  --sheet-navy: #20365c;
+  --sheet-line: #c3c6d4;
+  --sheet-pale: #e8eff7;
+  --sheet-yellow: #fff2cc; // highlight: what you are on, picked or should look at
+}
+
+.v-theme--dark {
+  --sheet-line: #4a4e5a;
+  --sheet-pale: #232b38;
+  --sheet-yellow: #4d4321;
+}
+
+// Status colours on the navy bar, light enough to read there.
+// The bar's own parts carry a theme class that sets these again.
+.app-topbar,
+.app-topbar [class*='v-theme--'] {
+  --v-theme-error: 255, 128, 118;
+  --v-theme-success: 129, 199, 132;
+  --v-theme-info: 144, 202, 249;
+  --v-theme-warning: 255, 183, 77;
+}
+
+// ---- Square corners ---------------------------------------------------
+// Avatars, radios, switches and status dots stay round.
+.v-alert,
+.v-badge__badge,
+.v-banner,
+.v-btn,
+.v-btn-group,
+.v-btn-toggle,
+.v-card,
+.v-chip,
+.v-code,
+.v-event,
+.v-expansion-panel,
+.v-field,
+.v-field__outline > *,
+.v-file-upload,
+.v-img,
+.v-list,
+.v-list-item,
+.v-menu > .v-overlay__content > *,
+.v-pagination__item > .v-btn,
+.v-picker,
+.v-progress-linear,
+.v-progress-linear__determinate,
+.v-sheet,
+.v-skeleton-loader,
+.v-skeleton-loader__bone,
+.v-snackbar__wrapper,
+.v-table,
+.v-toolbar,
+.v-tooltip > .v-overlay__content {
+  border-radius: 0;
+}
+
+// ---- Borders instead of shadows ---------------------------------------
+.v-btn,
+.v-card,
+.v-sheet,
+.v-list,
+.v-expansion-panel__shadow,
+.v-app-bar,
+.v-navigation-drawer {
+  box-shadow: none;
+}
+
+.v-card--variant-elevated:not(.v-card--flat),
+.v-menu > .v-overlay__content > .v-list,
+.v-expansion-panel {
+  border: 1px solid var(--sheet-line);
+}
+
+.v-card--variant-outlined,
+.v-btn--variant-outlined,
+.v-btn-group,
+.v-sheet--border {
+  border-color: var(--sheet-line);
+}
+
+.v-navigation-drawer {
+  border-color: var(--sheet-line);
+}
+
+// ---- Tables -----------------------------------------------------------
+.v-table > .v-table__wrapper > table {
+  border-collapse: separate; // collapsed borders come loose from a sticky header
+  border-spacing: 0;
+  border-top: 1px solid var(--sheet-line);
+  border-inline-start: 1px solid var(--sheet-line);
+  font-variant-numeric: tabular-nums;
+
+  > thead > tr > th,
+  > thead > tr > td,
+  > tbody > tr > th,
+  > tbody > tr > td,
+  > tfoot > tr > th,
+  > tfoot > tr > td {
+    border-bottom: 1px solid var(--sheet-line);
+    border-inline-end: 1px solid var(--sheet-line);
+  }
+
+  > thead > tr > th {
+    background: var(--sheet-navy);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: none;
+
+    &:hover,
+    &:focus {
+      color: #fff;
+    }
+
+    .v-selection-control,
+    .v-icon,
+    .text-medium-emphasis {
+      color: #fff;
+      opacity: 1;
+    }
+  }
+
+  > thead > tr.v-data-table-progress > th {
+    border: 0;
+  }
+
+  > tfoot > tr > td,
+  > tfoot > tr > th {
+    background: var(--sheet-pale);
+    font-weight: 700;
+  }
+}
+
+.v-data-table-group-header-row td {
+  background: var(--sheet-pale);
+}
+
+// ---- Lists and tabs ---------------------------------------------------
+.v-navigation-drawer .v-list--nav {
+  padding-inline: 0;
+
+  > .v-list-item {
+    margin-block: 0;
+    padding-inline: 16px 8px;
+  }
+
+  > .v-list-item--active {
+    background: var(--sheet-yellow);
+    color: rgb(var(--v-theme-on-surface));
+    font-weight: 700;
+  }
+
+  > .v-list-item--active > .v-list-item__overlay {
+    opacity: 0;
+  }
+}
+
+// ---- Yellow: what you are on, picked or should look at ----------------
+// The row under the mouse. A cell with its own colour keeps it: the yellow
+// goes on the row, behind the cells.
+.v-table > .v-table__wrapper > table > tbody > tr:not(.v-data-table-rows-no-data, .v-data-table-rows-loading):hover,
+.v-table > .v-table__wrapper > table > tbody > tr:has(> .v-data-table__td--select-row input:checked) {
+  background: var(--sheet-yellow);
+}
+
+.v-table.v-table--hover > .v-table__wrapper > table > tbody > tr:hover > td::after {
+  background: none;
+}
+
+.v-btn-group .v-btn--active:not(.v-btn--variant-flat, .v-btn--variant-elevated),
+.page-sidebar .v-list-item--active,
+.rail-tabs .v-tab--selected,
+.v-menu .v-list-item--active {
+  background: var(--sheet-yellow);
+  color: rgb(var(--v-theme-on-surface));
+
+  > .v-btn__overlay,
+  > .v-list-item__overlay {
+    opacity: 0;
+  }
+}
+
+.v-alert.text-warning,
+.v-alert.bg-warning {
+  background: var(--sheet-yellow);
+  color: rgb(var(--v-theme-on-surface));
+
+  > .v-alert__underlay {
+    opacity: 0;
+  }
+}
+
+mark {
+  background: var(--sheet-yellow);
+  color: inherit;
+}

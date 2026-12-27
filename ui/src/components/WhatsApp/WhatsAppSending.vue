@@ -1126,7 +1126,6 @@
 .card {
   padding: 12px 14px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 10px;
   height: 100%;
 }
 .wm-switch-gap {
@@ -1143,7 +1142,6 @@
 .bubble {
   background: #dcf8c6;
   color: #111;
-  border-radius: 8px;
   padding: 8px 10px;
   white-space: pre-line;
   font-size: 0.9rem;
@@ -1172,7 +1170,6 @@
   display: block;
   width: calc(100% + 12px);
   margin: -5px -6px 8px;
-  border-radius: 6px;
 }
 :deep(.bubble__link) {
   color: #027eb5;

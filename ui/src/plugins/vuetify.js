@@ -42,20 +42,21 @@ export default createVuetify({
     themes: {
       light: {
         colors: {
-          primary: '#3F51B5', // Indigo 500
+          // Navy, as on the report sheets (styles/report-sheet.css). The rest of
+          // the spreadsheet look is styles/sheet-look.scss.
+          primary: '#20365C',
+          'surface-light': '#E8EFF7',
         },
       },
       dark: {
         dark: true,
         colors: {
           error: '#B71C1C',
-          primary: '#5C6BC0', // Indigo 400
+          primary: '#5B82C4', // the same navy, light enough to read on black
+          'surface-light': '#2B3546',
         },
       },
     },
-  },
-  typography: {
-    fontFamily: '\'Roboto\', sans-serif',
   },
   // Kill native browser autofill/autocomplete app-wide. Vuetify's "suppress"
   // emits autocomplete="off" *and* randomises the input name on focus, which

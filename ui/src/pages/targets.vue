@@ -107,7 +107,6 @@
                           :color="STATUS_META[t.status].color"
                           height="8"
                           :model-value="t.progressPct"
-                          rounded
                           style="flex: 1"
                         />
                         <span class="text-caption font-weight-medium text-medium-emphasis" style="min-width: 34px; text-align: right">
@@ -309,7 +308,6 @@
   padding: 12px 14px;
   margin-bottom: 8px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 10px;
   height: 100%;
 }
 .chart-card__title {

@@ -150,7 +150,6 @@
                   :color="t.color"
                   height="14"
                   :model-value="t.baseShare * 100"
-                  rounded
                 />
                 <div class="comp-value">{{ t.members.toLocaleString() }} · {{ pct(t.baseShare) }}</div>
               </div>
@@ -165,7 +164,6 @@
               color="primary"
               height="18"
               :model-value="advancedShare * 100"
-              rounded
             >
               <span class="text-caption font-weight-medium">{{ pct(advancedShare) }}</span>
             </v-progress-linear>
@@ -224,7 +222,6 @@
                   :color="item.nextColor"
                   height="10"
                   :model-value="item.progress * 100"
-                  rounded
                   style="min-width: 90px"
                 />
               </template>
@@ -557,7 +554,6 @@
   padding: 12px 14px 4px;
   margin-bottom: 8px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 10px;
   height: 100%;
 }
 

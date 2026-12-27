@@ -62,7 +62,6 @@
             :color="levelColor(n)"
             height="6"
             :model-value="n.health.risk"
-            rounded
           />
 
           <v-alert

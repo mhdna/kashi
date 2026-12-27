@@ -13,7 +13,6 @@
         v-bind="props"
         class="d-flex align-center"
         :class="mobile ? 'icon-pill' : 'py-1 px-2'"
-        rounded="xl"
         style="cursor: pointer"
         variant="tonal"
       >

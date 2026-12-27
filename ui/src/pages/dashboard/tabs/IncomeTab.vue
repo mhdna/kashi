@@ -165,7 +165,6 @@
   flex-direction: column;
   align-items: flex-end;
   padding: 4px 14px;
-  border-radius: 10px;
   background: rgba(var(--v-theme-primary), 0.14);
   color: rgb(var(--v-theme-primary));
   line-height: 1.2;

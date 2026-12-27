@@ -563,7 +563,6 @@
   display: flex;
   flex-direction: column;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 6px;
   overflow: hidden;
 }
 .access-card--refused { border-color: rgba(var(--v-theme-error), 0.6); }

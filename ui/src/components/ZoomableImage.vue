@@ -47,7 +47,6 @@
         density="comfortable"
         :disabled="busy"
         prepend-icon="mdi-close"
-        rounded="pill"
         size="small"
         :text="t('Undo')"
         variant="text"
@@ -58,7 +57,6 @@
         density="comfortable"
         :disabled="busy"
         prepend-icon="mdi-check"
-        rounded="pill"
         size="small"
         :text="t('Save')"
         variant="flat"
@@ -383,7 +381,6 @@
   align-items: center;
   gap: 2px;
   padding: 2px 4px;
-  border-radius: 999px;
   background: rgba(var(--v-theme-surface), 0.85);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
   cursor: default;
@@ -398,7 +395,6 @@
   align-items: center;
   gap: 4px;
   padding: 2px 4px 2px 12px;
-  border-radius: 999px;
   background: rgba(var(--v-theme-surface), 0.92);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
   transform: translateX(-50%);

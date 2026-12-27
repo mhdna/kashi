@@ -179,11 +179,10 @@
 .rtools {
   padding: 8px 10px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 8px;
   background: rgb(var(--v-theme-surface));
   color: rgb(var(--v-theme-on-surface));
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
-  font-family: Roboto, sans-serif;
+  font-family: var(--v-font-body);
 }
 .rtools-head {
   display: flex;

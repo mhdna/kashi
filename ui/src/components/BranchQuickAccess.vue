@@ -298,7 +298,6 @@
 .qa-card {
   width: 120px;
   padding: 4px 8px;
-  border-radius: 6px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
   background: rgb(var(--v-theme-surface-variant));
 }

@@ -1468,7 +1468,6 @@
 .email-columns {
   max-width: 420px;
   border: thin solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 4px;
 }
 .swatch {
   width: 26px;

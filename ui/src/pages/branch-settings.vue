@@ -2227,7 +2227,7 @@
 .bs-dot {
   width: 8px;
   height: 8px;
-  border-radius: 999px;
+  border-radius: 50%;
   flex-shrink: 0;
 }
 .bs-dot.is-online {

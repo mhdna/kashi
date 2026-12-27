@@ -128,7 +128,6 @@
   width: 100%;
   max-width: 960px;
   border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 6px;
   overflow: hidden;
   background: rgba(var(--v-theme-on-surface), 0.06);
 }

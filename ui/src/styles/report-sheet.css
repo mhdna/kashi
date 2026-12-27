@@ -18,7 +18,8 @@
   padding: 10mm;
   background: #fff;
   color: #000;
-  font-family: Arial, Helvetica, 'Noto Naskh Arabic', sans-serif;
+  /* Naskh first: it only holds Arabic letters, and Arial has its own. */
+  font-family: 'Noto Naskh Arabic', Arial, Helvetica, sans-serif;
   font-size: 11px;
   line-height: 1.4;
 }

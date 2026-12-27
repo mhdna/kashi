@@ -13,13 +13,11 @@
         v-bind="props"
         class="d-flex align-center me-2"
         :class="mobile ? 'icon-pill' : 'py-1 px-2'"
-        rounded="xl"
         style="cursor: pointer"
         variant="tonal"
       >
         <v-icon
           :class="{ 'me-2': !mobile }"
-          :color="next ? next.color : undefined"
           :icon="next ? next.icon : 'mdi-calendar'"
           :size="mobile ? 20 : undefined"
         />

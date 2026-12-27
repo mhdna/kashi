@@ -120,7 +120,7 @@
   // ---------------------------------------------------------------------------
   // Payment mix donut (ECharts)
   // ---------------------------------------------------------------------------
-  const DONUT_COLORS = ['#5c6bc0', '#8bc34a', '#78909c', '#ffa726', '#ec407a', '#26c6da']
+  const DONUT_COLORS = ['#20365c', '#8bc34a', '#78909c', '#ffa726', '#ec407a', '#26c6da']
 
   const paymentOption = computed(() => {
     const mix = (profile.value?.paymentMix ?? [])
@@ -189,7 +189,7 @@
       <!-- Row 1: client header (left) + stat cards (right) -->
       <div class="profile-top-row mb-4">
         <!-- Client header card -->
-        <v-sheet class="client-header pa-6" color="surface-light" rounded="lg">
+        <v-sheet class="client-header pa-6" color="surface-light">
           <div class="d-flex ga-6 align-center">
             <v-avatar class="text-white flex-shrink-0" color="blue-darken-4" size="112">
               <span class="text-h3">{{ initials }}</span>
@@ -216,7 +216,6 @@
             v-for="card in statCards"
             :key="card.title"
             class="stat-card pa-4"
-            rounded="lg"
             variant="outlined"
           >
             <div class="text-body-2 text-medium-emphasis text-uppercase mb-2">{{ card.title }}</div>
@@ -275,7 +274,6 @@
               color="amber-darken-2"
               height="10"
               :model-value="tierProgress"
-              rounded
             />
             <div class="text-caption text-medium-emphasis mt-1">
               <span v-if="ptsToNext > 0">

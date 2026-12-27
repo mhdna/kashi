@@ -27,6 +27,5 @@
   max-width: none;
   width: 100%;
   height: 34px;
-  border-radius: 24px;
 }
 </style>

@@ -62,7 +62,6 @@
     gap: 8px;
     height: 32px;
     padding: 0 14px 0 10px;
-    border-radius: 999px;
     background: rgba(var(--v-theme-info), 0.14);
     border: 1px solid rgba(var(--v-theme-info), 0.28);
     font-size: 0.8125rem;

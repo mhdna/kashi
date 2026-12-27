@@ -26,7 +26,7 @@
       </div>
     </v-alert>
 
-    <v-card class="mb-5" rounded="lg">
+    <v-card class="mb-5">
       <v-card-text>
         <div class="d-flex align-center ga-2 mb-4">
           <v-icon color="primary" icon="mdi-filter" />
@@ -115,7 +115,7 @@
 
     <v-row class="mb-3" density="compact">
       <v-col v-for="summary in summaries" :key="summary.label" cols="12" sm="4">
-        <v-card class="h-100" rounded="lg">
+        <v-card class="h-100">
           <v-card-text>
             <div class="text-caption text-medium-emphasis">{{ summary.label }}</div>
             <div class="text-h5 font-weight-bold mt-1">{{ summary.value }}</div>
@@ -124,7 +124,7 @@
       </v-col>
     </v-row>
 
-    <v-card class="mb-5" rounded="lg">
+    <v-card class="mb-5">
       <v-card-title class="d-flex align-center py-4">
         <span>{{ t('Performance ranking') }}</span>
         <v-spacer />
@@ -158,7 +158,7 @@
               <div class="text-caption text-medium-emphasis">{{ t('out of 100') }}</div>
             </div>
           </div>
-          <v-progress-linear :color="scoreColor(employee.score)" height="12" :model-value="employee.score" rounded />
+          <v-progress-linear :color="scoreColor(employee.score)" height="12" :model-value="employee.score" />
           <div class="d-flex flex-wrap ga-4 mt-3 text-body-2" data-test="ranking-parts">
             <span>{{ t('Amount') }} {{ employee.amountScore.toFixed(0) }}%</span>
             <span>{{ t('Invoices') }} {{ employee.invoiceScore.toFixed(0) }}%</span>
@@ -170,7 +170,7 @@
       </v-card-text>
     </v-card>
 
-    <v-card rounded="lg">
+    <v-card>
       <v-card-title class="py-4">{{ t('Performance details') }}</v-card-title>
       <v-divider />
       <v-data-table
@@ -198,7 +198,7 @@
     </v-card>
 
     <!-- The salesperson score: the full rule (utils/salespersonScore.js). -->
-    <v-card class="mt-5" data-test="score-card" rounded="lg">
+    <v-card class="mt-5" data-test="score-card">
       <v-card-title class="d-flex align-center py-4">
         <span>{{ t('Performance score') }}</span>
         <v-spacer />
@@ -264,7 +264,7 @@
     </v-card>
 
     <v-dialog v-model="scoreDialog" max-width="820">
-      <v-card v-if="scorePerson" data-test="score-dialog" rounded="lg">
+      <v-card v-if="scorePerson" data-test="score-dialog">
         <v-card-title class="d-flex align-center py-4">
           <div>
             <div>{{ scorePerson.name }}</div>
@@ -308,7 +308,7 @@
     </v-dialog>
 
     <v-dialog v-model="adjustmentsDialog" max-width="1100">
-      <v-card class="adjustments-dialog-card" rounded="lg">
+      <v-card class="adjustments-dialog-card">
         <v-card-title class="d-flex align-center py-4">
           <div>
             <div>{{ selectedEmployee?.name }}</div>
@@ -783,7 +783,7 @@
 <style scoped>
   .performance-page { max-width: 1500px; }
   .formula-card { border-inline-start: 4px solid rgb(var(--v-theme-primary)); }
-  .performance-row { cursor: pointer; border-radius: 8px; transition: background-color .15s ease; }
+  .performance-row { cursor: pointer; transition: background-color .15s ease; }
   .performance-row:hover, .performance-row:focus-visible { background: rgba(var(--v-theme-primary), .04); outline: none; }
   .performance-row + .performance-row { border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity)); }
   .performance-table :deep(tbody tr) { cursor: pointer; }

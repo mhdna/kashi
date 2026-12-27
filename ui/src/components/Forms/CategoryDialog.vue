@@ -5,7 +5,7 @@
       <v-card-text>
         <form @submit.prevent="submit">
           <div class="d-flex align-center ga-3 mb-4">
-            <v-avatar :color="pickedColor" rounded="lg" size="48" variant="tonal">
+            <v-avatar :color="pickedColor" size="48" variant="tonal">
               <v-icon :color="pickedColor" :icon="pickedIcon" size="26" />
             </v-avatar>
             <v-text-field

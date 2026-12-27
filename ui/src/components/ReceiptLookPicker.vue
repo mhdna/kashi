@@ -17,7 +17,6 @@
           :key="th.id"
           :active="th.id === currentTheme"
           :disabled="disabled"
-          rounded="lg"
           :subtitle="th.best_for"
           :title="th.name"
           @click="pickTheme(th)"
@@ -121,7 +120,6 @@
   display: flex;
   justify-content: center;
   padding: 12px;
-  border-radius: 8px;
   background: rgba(var(--v-theme-on-surface), 0.06);
 }
 /* The receipt is white paper in either app theme. */
