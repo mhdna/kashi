@@ -1,7 +1,7 @@
 <template>
   <!-- The branch's "please pay" card (utils/paymentReminder.js). -->
   <div class="pr-settings">
-    <v-switch
+    <v-checkbox
       v-model="form.enabled"
       color="error"
       data-test="pr-enabled"

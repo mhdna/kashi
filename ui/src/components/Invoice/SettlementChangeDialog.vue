@@ -21,7 +21,6 @@
         </template>
         <PreparingState
           v-else-if="phase === 'waiting'"
-          kind="receipt"
           min-height="220px"
           :title="t('Waiting for {branch} to change the settlement', { branch: branchName })"
         />

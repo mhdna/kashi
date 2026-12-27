@@ -34,13 +34,10 @@
             >
               {{ recentLabel(recentCounts.admin_activities, 'changes') }}
             </span>
-            <v-skeleton-loader
+            <PreparingState
               v-else
-              class="today-skeleton"
-              color="transparent"
-              type="text"
               width="96"
-            />
+             small />
           </div>
 
           <!-- One card per kind of change, stacked: commands, unknown
@@ -52,11 +49,10 @@
               :key="group.key"
               class="home-activities-card kashi-group"
               :class="`kashi-group--${group.key}`"
-              :style="{ '--group-accent': group.accent }"
+             
               variant="outlined"
             >
               <div class="kashi-group__head d-flex align-center ga-2 px-3 py-2">
-                <span class="kashi-group__dot" />
                 <span class="text-body-2 font-weight-medium">{{ group.title }}</span>
                 <v-spacer />
                 <span v-if="kashiLoaded" class="text-caption text-medium-emphasis">{{ group.items.length.toLocaleString() }}</span>
@@ -72,7 +68,7 @@
                 <div class="flex-grow-1 text-body-2">
                   <div class="font-weight-medium">{{ t('Unknown items to resolve') }}</div>
                   <div class="text-caption text-medium-emphasis">
-                    <template v-if="unknownItems.waiting > 0">{{ unknownItems.waiting }} waiting for a picture right now · </template>
+                    <template v-if="unknownItems.waiting > 0">{{ unknownItems.waiting }} waiting for a picture right now, </template>
                     {{ unknownItems.pending }} to match with a product
                   </div>
                 </div>
@@ -80,11 +76,9 @@
               </div>
               <v-divider v-if="group.key === 'unknown' && unknownItems.waiting + unknownItems.pending > 0" />
               <div class="home-activities-scroll" @scroll.passive="onFeedScroll($event, loadMoreKashi)">
-                <v-skeleton-loader
+                <PreparingState
                   v-if="!kashiLoaded"
-                  color="transparent"
-                  :type="group.key === 'other' ? 'list-item-avatar-two-line@6' : 'list-item-avatar-two-line'"
-                />
+                 min-height="160px" />
                 <v-list v-else-if="group.items.length > 0" class="py-1" density="compact" lines="two">
                   <v-virtual-scroll :item-height="71" :items="shown(group.items)" renderless>
                     <template #default="{ item, itemRef }">
@@ -133,7 +127,7 @@
                   {{ group.empty }}
                 </div>
                 <div v-if="kashiLoading && group.key === 'other'" class="d-flex justify-center py-2">
-                  <PreparingState kind="data" :size="25" :title="t('Loading')" />
+                  <PreparingState small :title="t('Loading')" />
                 </div>
               </div>
             </v-card>
@@ -151,22 +145,17 @@
             >
               {{ recentLabel(recentCounts.activities, 'synced') }}
             </span>
-            <v-skeleton-loader
+            <PreparingState
               v-else
-              class="today-skeleton"
-              color="transparent"
-              type="text"
               width="96"
-            />
+             small />
           </div>
 
           <v-card class="home-activities-card" variant="outlined">
             <div class="home-activities-scroll" @scroll.passive="onFeedScroll($event, loadMoreActivities)">
-              <v-skeleton-loader
+              <PreparingState
                 v-if="!activitiesLoaded"
-                color="transparent"
-                type="list-item-avatar-two-line@8"
-              />
+               min-height="160px" />
               <v-list v-else class="py-0" density="compact" lines="two">
                 <v-virtual-scroll :item-height="71" :items="shown(feedRows)" renderless>
                   <template #default="{ item, itemRef }">
@@ -252,7 +241,7 @@
                 class="text-body-2 text-medium-emphasis py-4 text-center"
               >{{ t('No recent activity yet.') }}</div>
               <div v-if="activitiesLoading" class="d-flex justify-center py-2">
-                <PreparingState kind="data" :size="25" :title="t('Loading')" />
+                <PreparingState small :title="t('Loading')" />
               </div>
             </div>
           </v-card>
@@ -269,22 +258,17 @@
             >
               {{ recentLabel(recentCounts.latest, 'added') }}
             </span>
-            <v-skeleton-loader
+            <PreparingState
               v-else
-              class="today-skeleton"
-              color="transparent"
-              type="text"
               width="96"
-            />
+             small />
           </div>
 
           <v-card class="home-activities-card" variant="outlined">
             <div class="home-activities-scroll" @scroll.passive="onFeedScroll($event, loadMoreLatest)">
-              <v-skeleton-loader
+              <PreparingState
                 v-if="!latestLoaded"
-                color="transparent"
-                type="list-item-avatar-two-line@8"
-              />
+               min-height="160px" />
               <v-list v-else class="py-1" density="compact" lines="two">
                 <!-- Keyed per item, not by position: a row the poll adds on top then
                   mounts fresh and fetches its thumbnail (ensureThumb). -->
@@ -334,7 +318,7 @@
                 class="text-body-2 text-medium-emphasis py-4 text-center"
               >{{ t('Nothing added yet.') }}</div>
               <div v-else-if="latestLoading" class="d-flex justify-center py-2">
-                <PreparingState kind="data" :size="25" :title="t('Loading')" />
+                <PreparingState small :title="t('Loading')" />
               </div>
               <div v-else-if="latestLoaded && canShowMoreLatest && !mdAndUp" class="d-flex justify-center py-2">
                 <v-btn
@@ -468,7 +452,7 @@
             @rotate="delta => changeLatestPhoto(item => rotatePhoto(item.kind, item.id, delta))"
           />
           <div v-else class="d-flex justify-center pa-8">
-            <PreparingState kind="data" min-height="160px" :title="t('Loading the photo')" />
+            <PreparingState min-height="160px" :title="t('Loading the photo')" />
           </div>
         </div>
         <template v-if="photoItem && latestTarget(photoItem)">
@@ -952,27 +936,23 @@
   }
 
   // The IT Management cards, top to bottom; a change lands in the first
-  // whose match accepts its route. accent is an "r,g,b" for the dot by the
-  // card's title.
+  // whose match accepts its route.
   const KASHI_GROUPS = [
     {
       key: 'commands',
       title: t('Commands'),
-      accent: 'var(--v-theme-primary)',
       empty: 'No commands sent to branches yet.',
       match: item => /^\/branches\/:id\/commands/.test(item.route ?? ''),
     },
     {
       key: 'unknown',
       title: t('Unknown items'),
-      accent: 'var(--v-theme-warning)',
       empty: 'No unknown items matched or allowed yet.',
       match: item => /^\/unknown_items/.test(item.route ?? ''),
     },
     {
       key: 'other',
       title: t('Other changes'),
-      accent: 'var(--v-theme-on-surface)',
       empty: 'Nothing changed in kashi yet.',
       match: () => true,
     },
@@ -1346,26 +1326,12 @@
     flex: 0 1 auto;
   }
 
-  /* The colour is just this dot; the card itself stays plain. */
-  .kashi-group__dot {
-    background: rgb(var(--group-accent));
-    border-radius: 50%;
-    flex: 0 0 auto;
-    height: 8px;
-    width: 8px;
-  }
 
-  .kashi-group--other .kashi-group__dot {
-    background: rgba(var(--group-accent), 0.35);
-  }
 
   .activity-tag {
     letter-spacing: 0.02em;
   }
 
-  .today-skeleton :deep(.v-skeleton-loader__text) {
-    margin: 0;
-  }
 
   .home-activities-card {
     display: flex;

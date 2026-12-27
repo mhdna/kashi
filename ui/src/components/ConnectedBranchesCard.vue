@@ -1,5 +1,5 @@
 <template>
-  <!-- A skeleton until the first connected-branches fetch settles, so
+  <!-- Dots until the first connected-branches fetch settles, so
        startup doesn't flash a red "0" before the real count arrives. -->
   <v-menu
     v-if="loaded"
@@ -9,28 +9,12 @@
     :offset="8"
   >
     <template #activator="{ props }">
-      <v-card
-        v-bind="props"
-        class="d-flex align-center"
-        :class="mobile ? 'icon-pill' : 'py-1 px-2'"
-        style="cursor: pointer"
-        variant="tonal"
-      >
-        <v-icon
-          class="status-dot"
-          :class="{ 'status-dot--outlined': serverDown }"
-          :color="statusColor"
-          icon="mdi-circle"
-          size="16"
-        />
-        <span v-if="!mobile" class="ms-1 text-body-2">
-          <template v-if="!online">{{ t('No internet') }}</template>
-          <template v-else-if="serverDown">{{ t("Server is down, we'll be back soon.") }}</template>
-          <template v-else>
-            {{ connectedBranchIds.length }}
-          </template>
-        </span>
-      </v-card>
+      <button v-bind="props" class="topbar-text" :class="statusClass" data-test="connected" type="button">
+        <template v-if="mobile">{{ serverDown ? '!' : connectedBranchIds.length }}</template>
+        <template v-else-if="!online">{{ t('No internet') }}</template>
+        <template v-else-if="serverDown">{{ t("Server is down, we'll be back soon.") }}</template>
+        <template v-else>{{ t('{n} online', { n: connectedBranchIds.length }) }}</template>
+      </button>
     </template>
 
     <v-card class="menu-card" max-width="320" min-width="240">
@@ -42,9 +26,6 @@
       </v-card-text>
       <v-list v-else-if="connectedBranchIds.length > 0" class="menu-scroll" density="compact">
         <v-list-item v-for="id in connectedBranchIds" :key="id" :title="branchName(id)">
-          <template #prepend>
-            <v-icon color="success" icon="mdi-circle" size="10" />
-          </template>
           <template #append>
             <WatchTillButton
               v-for="register in onlineRegisters(id)"
@@ -62,7 +43,7 @@
       </v-card-text>
     </v-card>
   </v-menu>
-  <PillSkeleton v-else :width="44" />
+  <PillSkeleton v-else />
 </template>
 
 <script setup>
@@ -92,10 +73,8 @@
   // is gone, but there's certainly no live count without it.
   const { online } = useNetworkStatus()
   const serverDown = computed(() => !online.value || status.value === 'closed')
-  const statusColor = computed(() => {
-    if (serverDown.value) return 'white'
-    return connectedBranchIds.value.length > 0 ? 'success' : 'error'
-  })
+  // Red only when something is wrong: no server, or no branch connected.
+  const statusClass = computed(() => (serverDown.value || connectedBranchIds.value.length === 0 ? 'text-error' : ''))
 
   function branchName (branchId) {
     return branches.value.find(b => b.id === branchId)?.name ?? t('Succursale #{id}', { id: branchId })
@@ -142,21 +121,6 @@
 </script>
 
 <style scoped>
-  /* A plain white fill vanishes on light backgrounds, so ring the dot when the
-     server is unreachable to keep it legible in both themes. */
-  .status-dot--outlined {
-    border: 1px solid rgba(var(--v-border-color), 0.4);
-    border-radius: 50%;
-  }
-
-  /* On mobile the pill collapses to just the status dot -- fix it to the same
-     square SyncCard's icon-only pill uses so the two sit level. */
-  .icon-pill {
-    width: 34px;
-    height: 34px;
-    justify-content: center;
-  }
-
   /* Cap the dropdown height; the list scrolls inside. */
   .menu-card {
     display: flex;

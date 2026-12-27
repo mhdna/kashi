@@ -59,7 +59,7 @@
         v-if="!error && loading && items.length === 0"
         class="flex-grow-1 d-flex align-center justify-center"
       >
-        <PreparingState kind="data" :size="31" :title="t('Loading')" />
+        <PreparingState small :title="t('Loading')" />
       </div>
       <div
         v-else-if="!error && !loading && items.length === 0"

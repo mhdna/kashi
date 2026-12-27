@@ -158,7 +158,7 @@
           type="number"
           variant="outlined"
         />
-        <v-switch
+        <v-checkbox
           v-if="form.kind === 'buy_get' && Number(form.fallback_percent) > 0"
           v-model="form.fallback_only_without_set"
           color="primary"

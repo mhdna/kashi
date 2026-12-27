@@ -31,7 +31,7 @@
       :no-data-text="t('No scheduled reports yet.')"
     >
       <template #item.enabled="{ item }">
-        <v-switch
+        <v-checkbox
           color="primary"
           density="compact"
           :disabled="!canEdit"

@@ -33,7 +33,7 @@
     </div>
 
     <div v-if="loading" class="d-flex justify-center pa-12">
-      <PreparingState kind="people" min-height="160px" :title="t('Counting visitors')" />
+      <PreparingState min-height="160px" :title="t('Counting visitors')" />
     </div>
 
     <v-alert v-else-if="rows.length === 0" class="ff-notice mx-4" type="info" variant="tonal">{{ t('No visitor counts in this range.') }}</v-alert>

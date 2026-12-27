@@ -1,7 +1,7 @@
 <template>
   <!-- Fixed reel at top-right, styled to match kashi-pos snackbars. -->
   <div class="app-notif-reel">
-    <TransitionGroup name="notif" tag="div" class="app-notif-list">
+    <div  class="app-notif-list">
       <div
         v-for="item in items"
         :key="item.id"
@@ -23,7 +23,7 @@
           @click="store.remove(item.id)"
         />
       </div>
-    </TransitionGroup>
+    </div>
   </div>
 </template>
 
@@ -74,11 +74,8 @@
   max-width: calc(100vw - 32px);
   padding: 10px 10px 10px 14px;
   pointer-events: auto;
-  background: rgba(var(--v-theme-surface-variant), 0.72);
-  color: rgb(var(--v-theme-on-surface-variant));
-  border: 1px solid rgba(var(--v-theme-on-surface-variant), 0.1);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
-  backdrop-filter: blur(8px);
+  background: rgb(var(--v-theme-surface));
+  border: 1px solid var(--sheet-navy);
 }
 
 .app-notif-text {
@@ -86,24 +83,5 @@
   min-width: 0;
   line-height: 1.4;
   word-break: break-word;
-}
-
-.notif-enter-active,
-.notif-leave-active {
-  transition: transform 0.25s ease, opacity 0.25s ease;
-}
-
-.notif-enter-from,
-.notif-leave-to {
-  transform: translateX(14px);
-  opacity: 0;
-}
-
-.notif-leave-active {
-  position: absolute;
-}
-
-.notif-move {
-  transition: transform 0.25s ease;
 }
 </style>

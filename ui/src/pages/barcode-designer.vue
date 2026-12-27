@@ -91,7 +91,7 @@
           <v-expansion-panels class="bd-panels" :model-value="['price', 'name']" multiple variant="accordion">
             <v-expansion-panel v-for="el in TEXT_ELEMENTS" :key="el.key" :value="el.key">
               <v-expansion-panel-title>
-                <v-switch
+                <v-checkbox
                   v-model="design[el.key].enabled"
                   color="primary"
                   density="compact"
@@ -167,7 +167,7 @@
 
             <v-expansion-panel value="barcode">
               <v-expansion-panel-title>
-                <v-switch
+                <v-checkbox
                   v-model="design.barcode.enabled"
                   color="primary"
                   density="compact"

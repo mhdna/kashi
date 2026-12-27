@@ -89,7 +89,7 @@
       <v-tab value="cash">{{ t('Shifts & Expenses') }}</v-tab>
     </v-tabs>
 
-    <PreparingState v-if="loading && !summary" kind="data" :title="t('Adding up the day\'s income')" />
+    <PreparingState v-if="loading && !summary" :title="t('Adding up the day\'s income')" />
 
     <v-window v-else-if="summary" v-model="tab" class="day-window">
       <!-- Overview -->

@@ -27,17 +27,15 @@
           show-all
         >
           <template #append="{ item }">
-            <v-badge
+            <CountText
               v-if="summaryFor(item.id).open_oversold > 0"
               color="error"
-              :content="summaryFor(item.id).open_oversold"
-              inline
+              :count="summaryFor(item.id).open_oversold"
             />
-            <v-badge
+            <CountText
               v-if="summaryFor(item.id).open - summaryFor(item.id).open_oversold > 0"
               color="warning"
-              :content="summaryFor(item.id).open - summaryFor(item.id).open_oversold"
-              inline
+              :count="summaryFor(item.id).open - summaryFor(item.id).open_oversold"
             />
           </template>
         </PageSidebar>

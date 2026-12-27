@@ -84,7 +84,6 @@
     width: 26px;
     height: 26px;
     border: 1.5px solid #fff;
-    border-radius: 50%;
     flex-shrink: 0;
   }
 

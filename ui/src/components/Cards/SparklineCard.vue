@@ -15,8 +15,7 @@
       <PreparingState
         v-if="props.loading && props.value == null"
         class="mt-3"
-        kind="chart"
-        :size="31"
+        small
         :title="t('Loading')"
       />
       <div v-else class="d-flex align-center flex-wrap ga-2 mt-2">
@@ -128,7 +127,7 @@
   const option = computed(() => {
     const base = deltaUp.value ? '76, 175, 80' : '244, 67, 54'
     return {
-      animation: true,
+      animation: false,
       grid: { left: 0, right: 0, top: 8, bottom: 0, containLabel: false },
       tooltip: {
         trigger: 'axis',

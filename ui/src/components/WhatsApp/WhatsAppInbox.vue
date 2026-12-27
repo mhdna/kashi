@@ -16,7 +16,6 @@
       <div class="wi__scroll">
         <PreparingState
           v-if="loadingChats && chats.length === 0"
-          kind="chat"
           min-height="200px"
           :title="t('Loading conversations')"
         />
@@ -75,7 +74,6 @@
           </div>
           <PreparingState
             v-if="loadingMessages && messages.length === 0"
-            kind="chat"
             min-height="200px"
             :title="t('Loading messages')"
           />

@@ -36,7 +36,6 @@
       <v-card-text class="pyramid-scroll flex-grow-1">
         <PreparingState
           v-if="pyramidLoading"
-          kind="people"
           min-height="240px"
           :title="t('Ranking clients by spending')"
         />
@@ -141,7 +140,7 @@
         v-if="restLoading && restItems.length === 0"
         class="flex-grow-1 d-flex align-center justify-center"
       >
-        <PreparingState kind="people" :size="34" :title="t('Loading')" />
+        <PreparingState small :title="t('Loading')" />
       </div>
       <div
         v-else-if="!restLoading && restItems.length === 0"
@@ -153,7 +152,7 @@
         v-else-if="restLoading && restItems.length > 0"
         class="rest-more-loader d-flex align-center justify-center ga-2 py-2 text-caption text-medium-emphasis"
       >
-        <PreparingState kind="people" :size="24" :title="t('Loading')" />
+        <PreparingState small :title="t('Loading')" />
         {{ t('Loading more…') }}
       </div>
     </div>
@@ -618,7 +617,6 @@
 .tier-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
   display: inline-block;
 }
 

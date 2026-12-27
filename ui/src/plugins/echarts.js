@@ -62,10 +62,12 @@ const darkAxis = {
 }
 
 registerTheme('kashi-light', {
+  animation: false,
   backgroundColor: 'transparent',
 })
 
 registerTheme('kashi-dark', {
+  animation: false,
   darkMode: true,
   backgroundColor: 'transparent',
   textStyle: { color: 'rgba(255, 255, 255, 0.85)' },

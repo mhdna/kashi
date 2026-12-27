@@ -19,8 +19,7 @@
     <PreparingState
       v-if="loading"
       class="mx-2"
-      kind="data"
-      :size="28"
+      small
       :title="t('Loading')"
     />
     <v-chip-group
@@ -83,7 +82,7 @@
 
   <div v-else class="page-sidebar d-flex flex-column" :style="{ flex: `0 0 ${width}px`, width: `${width}px` }">
     <div v-if="loading" class="d-flex justify-center pa-6">
-      <PreparingState kind="data" :size="34" :title="t('Loading')" />
+      <PreparingState small :title="t('Loading')" />
     </div>
     <v-list
       v-else

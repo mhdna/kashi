@@ -31,7 +31,7 @@
       </v-select>
     </div>
 
-    <PreparingState v-if="loading && !loaded" kind="chart" :title="t('Finding the busy hours')" />
+    <PreparingState v-if="loading && !loaded" :title="t('Finding the busy hours')" />
 
     <v-alert v-else-if="!hasAny" class="mx-4" type="info" variant="tonal">
       {{ t('No customers counted and no sales in this range.') }}

@@ -30,10 +30,10 @@
     <!-- :ripple="false" -->
     <!-- TODO change these -->
     <template v-if="item.text === 'Requests'" #append>
-      <v-badge color="red-darken-4" content="6" inline />
+      <CountText color="red-darken-4" count="6" />
     </template>
     <template v-if="item.text === 'Live Chat'" #append>
-      <v-badge color="green-darken-4" content="6" inline />
+      <CountText color="green-darken-4" count="6" />
     </template>
   </v-list-item>
 </template>

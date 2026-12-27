@@ -330,7 +330,6 @@
 
       <PreparingState
         v-if="(loading && !ready) || !fontsReady || !settingsReady"
-        kind="pdf"
         min-height="60vh"
         :subtitle="t('Gathering the numbers and laying out the pages')"
         :title="t('Preparing your report')"
@@ -446,7 +445,7 @@
             <span v-if="exclusions.products.length === 0" class="text-caption text-medium-emphasis">{{ t('None') }}</span>
           </div>
 
-          <v-switch
+          <v-checkbox
             v-model="showExcluded"
             class="mt-2"
             color="primary"

@@ -33,7 +33,6 @@
 
       <PreparingState
         v-if="loading"
-        kind="settings"
         min-height="240px"
         :title="t('Loading default settings')"
       />
@@ -94,7 +93,7 @@
                     persistent-hint
                     variant="outlined"
                   />
-                  <v-switch
+                  <v-checkbox
                     v-model="form.split_primary_first"
                     color="primary"
                     density="compact"
@@ -181,7 +180,7 @@
               <section class="dbs-section">
                 <div class="dbs-section-title">{{ t('Product search') }}</div>
                 <div class="dbs-switch-grid">
-                  <v-switch
+                  <v-checkbox
                     v-model="form.search_button_enabled"
                     color="primary"
                     density="compact"
@@ -258,28 +257,28 @@
               <section class="dbs-section">
                 <div class="dbs-section-title">{{ t('Pricing & discounts') }}</div>
                 <div class="dbs-switch-grid">
-                  <v-switch
+                  <v-checkbox
                     v-model="form.custom_item_discounts_enabled"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Custom per-line discounts')"
                   />
-                  <v-switch
+                  <v-checkbox
                     v-model="form.custom_item_prices_enabled"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Custom item prices')"
                   />
-                  <v-switch
+                  <v-checkbox
                     v-model="form.per_unit_item_prices_enabled"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Per-unit item pricing')"
                   />
-                  <v-switch
+                  <v-checkbox
                     v-model="form.price_change_manual_override_mode"
                     color="primary"
                     density="compact"
@@ -322,7 +321,7 @@
               <section class="dbs-section">
                 <div class="dbs-section-title">{{ t('Invoice rules') }}</div>
                 <div class="dbs-switch-grid">
-                  <v-switch
+                  <v-checkbox
                     v-model="form.client_required"
                     color="primary"
                     density="compact"
@@ -449,7 +448,7 @@
                   />
                 </div>
                 <div class="dbs-switch-grid mt-3">
-                  <v-switch
+                  <v-checkbox
                     v-model="form.invoice_keyboard_mode"
                     color="primary"
                     density="compact"
@@ -606,7 +605,7 @@
             <div v-show="sectionTab === 'printing'">
               <section class="dbs-section">
                 <div class="dbs-section-title">{{ t('Receipt look') }}</div>
-                <v-switch
+                <v-checkbox
                   color="primary"
                   density="compact"
                   hide-details
@@ -685,14 +684,14 @@
                   />
                 </div>
                 <div class="dbs-switch-grid mt-3">
-                  <v-switch
+                  <v-checkbox
                     v-model="form.receipt_enabled"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Print receipt after checkout')"
                   />
-                  <v-switch
+                  <v-checkbox
                     v-model="form.receipt_cutoff"
                     color="primary"
                     density="compact"
@@ -756,21 +755,21 @@
                   />
                 </div>
                 <div class="dbs-switch-grid mt-3">
-                  <v-switch
+                  <v-checkbox
                     v-model="form.attendance_enabled"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Attendance enabled')"
                   />
-                  <v-switch
+                  <v-checkbox
                     v-model="form.attendance_cashier_history"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Cashiers can browse previous days')"
                   />
-                  <v-switch
+                  <v-checkbox
                     v-model="form.attendance_manager_approval_enabled"
                     color="primary"
                     density="compact"
@@ -789,35 +788,35 @@
               <section class="dbs-section">
                 <div class="dbs-section-title">{{ t('Page access (non-admin users)') }}</div>
                 <div class="dbs-switch-grid">
-                  <v-switch
+                  <v-checkbox
                     v-model="form.page_unlock_clients"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Clients')"
                   />
-                  <v-switch
+                  <v-checkbox
                     v-model="form.page_unlock_inventory"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Inventory')"
                   />
-                  <v-switch
+                  <v-checkbox
                     v-model="form.page_unlock_transfers"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Transfers')"
                   />
-                  <v-switch
+                  <v-checkbox
                     v-model="form.page_unlock_attendance"
                     color="primary"
                     density="compact"
                     hide-details
                     :label="t('Attendance')"
                   />
-                  <v-switch
+                  <v-checkbox
                     v-model="form.page_unlock_salespersons"
                     color="primary"
                     density="compact"

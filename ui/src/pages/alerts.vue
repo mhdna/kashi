@@ -8,12 +8,11 @@
           <v-chip filter size="small" variant="tonal">{{ t('Active') }}</v-chip>
           <v-chip filter size="small" variant="tonal">
             {{ t('Ignored') }}
-            <v-badge
+            <CountText
               v-if="ignoredCount"
               class="ml-2"
-              color="grey"
-              :content="ignoredCount"
-              inline
+              color="medium-emphasis"
+              :count="ignoredCount"
             />
           </v-chip>
         </v-chip-group>

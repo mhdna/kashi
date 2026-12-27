@@ -65,10 +65,9 @@
         >
           <template #item.register="{ item }">
             <div class="d-flex align-center">
-              <span class="au-dot me-2" :class="item.connected ? 'is-online' : 'is-offline'" />
               <div>
-                <div class="font-weight-medium">{{ item.branch_name }} · {{ item.code }}</div>
-                <div class="text-caption text-medium-emphasis">
+                <div class="font-weight-medium">{{ item.branch_name }}, {{ item.code }}</div>
+                <div class="text-caption" :class="item.connected ? 'text-success' : 'text-medium-emphasis'">
                   {{ item.connected ? t('online') : t('seen {when}', { when: item.last_seen_at?.Valid ? ago(item.last_seen_at.Time) : t('never') }) }}
                 </div>
               </div>
@@ -681,19 +680,6 @@
 .au-stat-sub {
   font-size: 0.75rem;
   color: rgba(var(--v-theme-on-surface), 0.6);
-}
-.au-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
-  flex-shrink: 0;
-}
-.au-dot.is-online {
-  background: rgb(var(--v-theme-success));
-}
-.au-dot.is-offline {
-  background: rgba(128, 128, 128, 0.5);
 }
 .au-status {
   min-width: 140px;

@@ -1,6 +1,6 @@
 <template>
-  <!-- A skeleton until the first refresh settles, so startup doesn't flash
-       a green cloud and "syncing..." before the real state is known. -->
+  <!-- Dots until the first refresh settles, so startup doesn't flash
+       "syncing..." before the real state is known. -->
   <v-menu
     v-if="loaded"
     v-model="menu"
@@ -9,41 +9,19 @@
     :offset="8"
   >
     <template #activator="{ props }">
-      <v-card
-        v-bind="props"
-        class="d-flex align-center me-2"
-        :class="[mobile ? 'icon-pill' : 'py-1 px-2', pill && !mobile ? `activity-pill activity-pill--${pill.tint}` : '']"
-        style="cursor: pointer"
-        :variant="pill && !mobile ? 'flat' : 'tonal'"
-      >
-        <v-icon
-          v-if="mobile || !pill"
-          :class="{ 'me-2': !mobile }"
-          :color="currentActivity ? currentActivity.color : wsIconColor"
-          :icon="currentActivity ? currentActivity.icon : 'mdi-cloud'"
-          :size="mobile ? 20 : undefined"
-        />
-        <!-- One message at a time, like the Syncing pill: a ring spinner in
-             its colour, its icon, the branch in bold and the short detail,
-             and +N for the others still showing. Three side by side were
-             each cut to "Test Branch: shift b...". -->
-        <div v-if="!mobile" class="text-body-2 ticker">
-          <!-- One line, the message or else the status. out-in: the old one is
-               gone before the new one comes, so two never overlap. -->
-          <Transition mode="out-in" name="swap">
-            <span v-if="pill" :key="pill.key" class="activity-line" data-test="activity-line">
-              <v-progress-circular :color="pill.color" indeterminate size="16" width="2" />
-              <v-icon :color="pill.color" :icon="pill.icon" size="14" />
-              <span class="activity-line__text">
-                <strong v-if="pill.branch">{{ pill.branch }}</strong>
-                {{ pill.detail }}
-              </span>
-              <span v-if="pill.more > 0" class="activity-line__more" data-test="activity-more">+{{ pill.more }}</span>
-            </span>
-            <span v-else key="status" data-test="sync-status">{{ statusText }}</span>
-          </Transition>
-        </div>
-      </v-card>
+      <button v-bind="props" class="topbar-text" :class="{ 'text-error': serverDown }" type="button">
+        <v-icon v-if="mobile" :aria-label="statusText" :icon="currentActivity ? currentActivity.icon : 'mdi-cloud'" size="20" />
+        <!-- One line: the newest message, with +N for the others still
+             showing, or else when the branches last synced. -->
+        <span v-else class="ticker">
+          <span v-if="pill" class="activity-line" data-test="activity-line">
+            <strong v-if="pill.branch">{{ pill.branch }}:</strong>
+            <span class="activity-line__text" :class="`text-${pill.tint}`">{{ pill.detail }}</span>
+            <span v-if="pill.more > 0" data-test="activity-more">(+{{ pill.more }})</span>
+          </span>
+          <span v-else data-test="sync-status">{{ statusText }}</span>
+        </span>
+      </button>
     </template>
 
     <v-card class="menu-card" max-width="400" min-width="320">
@@ -71,7 +49,7 @@
       </v-card-text>
     </v-card>
   </v-menu>
-  <PillSkeleton v-else class="me-2" :width="96" />
+  <PillSkeleton v-else class="me-2" />
 </template>
 
 <script setup lang="ts">
@@ -123,7 +101,6 @@
   // outage.
   const { online } = useNetworkStatus()
   const serverDown = computed(() => !online.value || wsStatus.value === 'closed')
-  const wsIconColor = computed(() => (serverDown.value ? undefined : 'success'))
 
   // 'appbar' mode: branch activity (sales/returns/expenses) rides on the
   // card's line. It's a sliding window of the most recent MAX_VISIBLE
@@ -241,8 +218,8 @@
     return t(diffDays === 1 ? '{n} day ago' : '{n} days ago', { n: diffDays })
   }
 
-  // Compact form for the pill: "now", "5m ago", "1h ago", "2d ago". The cloud
-  // icon already says it's about syncing, so no "synced" prefix.
+  // Compact form for the pill: "now", "5m ago", "1h ago", "2d ago". The
+  // pill puts "Synced" before it.
   function shortTime (value) {
     const diffSeconds = Math.max(0, Math.round((now.value - new Date(value).getTime()) / 1000))
     if (diffSeconds < 45) return t('now')
@@ -266,7 +243,7 @@
     if (serverDown.value) return t('not syncing')
     if (!loaded.value) return t('syncing...')
     if (!lastSyncMs.value) return t('no sync yet')
-    return shortTime(lastSyncMs.value)
+    return t('Synced {time}', { time: shortTime(lastSyncMs.value) })
   })
 
   onMounted(() => {
@@ -304,14 +281,6 @@
 </script>
 
 <style scoped>
-/* On mobile the pill shrinks to just its icon -- fix it to a square that
-   matches ConnectedBranchesCard's icon-only pill. */
-.icon-pill {
-  width: 34px;
-  height: 34px;
-  justify-content: center;
-}
-
 /* Cap the dropdown height; the list scrolls inside. */
 .menu-card {
   display: flex;
@@ -323,65 +292,25 @@
   overflow-y: auto;
 }
 
-/* The pill hugs its one line, up to max-width; past that the message is cut
-   with an ellipsis. */
+/* The line is as wide as its words, up to max-width; past that the message is
+   cut with an ellipsis. */
 .ticker {
   display: flex;
-  align-items: center;
-  min-height: 24px;
   overflow: hidden;
   white-space: nowrap;
   max-width: min(44vw, 520px);
 }
 
-/* The tint follows the message, like the Syncing pill's soft info tint. */
-.activity-pill--success { background: rgba(var(--v-theme-success), 0.14); border: 1px solid rgba(var(--v-theme-success), 0.28); }
-.activity-pill--error { background: rgba(var(--v-theme-error), 0.14); border: 1px solid rgba(var(--v-theme-error), 0.28); }
-.activity-pill--warning { background: rgba(var(--v-theme-warning), 0.14); border: 1px solid rgba(var(--v-theme-warning), 0.28); }
-.activity-pill--info { background: rgba(var(--v-theme-info), 0.14); border: 1px solid rgba(var(--v-theme-info), 0.28); }
-/* A flat card brings its own dark text; this one sits on the navy bar. */
-.activity-pill { color: inherit; }
-
 .activity-line {
   display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
   max-width: 100%;
-  padding: 0 4px;
 }
 
 .activity-line__text {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.activity-line__text strong {
-  font-weight: 600;
-}
-
-.activity-line__more {
-  flex: 0 0 auto;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 0 7px;
-  background: color-mix(in srgb, currentColor 18%, transparent);
-}
-
-/* The old line fades out, then the new one fades in. */
-.swap-enter-active,
-.swap-leave-active {
-  transition: opacity 0.12s ease;
-}
-
-.swap-enter-from,
-.swap-leave-to {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .swap-enter-active,
-  .swap-leave-active { transition: none; }
 }
 </style>

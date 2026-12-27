@@ -9,7 +9,7 @@
 -->
 <template>
   <div class="pa-4 pt-3">
-    <PreparingState v-if="loading && !stats" kind="chart" :title="t('Loading WhatsApp stats')" />
+    <PreparingState v-if="loading && !stats" :title="t('Loading WhatsApp stats')" />
 
     <template v-else-if="stats">
       <!-- Sale messages still not sent after the till's retries (the same

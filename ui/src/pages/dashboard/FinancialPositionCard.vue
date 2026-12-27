@@ -8,7 +8,7 @@
           {{ t('Financial Position') }}
         </div>
 
-        <PreparingState v-if="loading && summary == null" kind="chart" :size="36" :title="t('Loading')" />
+        <PreparingState v-if="loading && summary == null" small :title="t('Loading')" />
 
         <template v-else>
           <div class="d-flex align-baseline ga-3">

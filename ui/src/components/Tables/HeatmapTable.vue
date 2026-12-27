@@ -51,7 +51,7 @@
       </table>
     </div>
     <div v-if="loading" class="heatmap-loader">
-      <PreparingState kind="chart" min-height="160px" :title="t('Loading')" />
+      <PreparingState min-height="160px" :title="t('Loading')" />
     </div>
   </div>
 </template>
@@ -109,7 +109,7 @@
   // currency units for display, same shape the heatmap always rendered.
   const data = ref(months.map((_, mi) => Array.from({ length: daysInMonth.value[mi] }, () => 0)))
 
-  // Cells whose value changed on the most recent load, pulsed for 2s so a
+  // Cells whose value changed on the most recent load, yellow for 2s so a
   // synced sale is visible without staring at the grid.
   const highlighted = ref(new Set())
   const highlightTimers = new Map()
@@ -478,17 +478,11 @@
   outline-offset: -3px;
 }
 
-/* The flash is a separate overlay layer (::before), not an animation of the
-   cell's own background-color. Animating background-color straight to
-   "transparent" removes the cell's paint entirely for that instant, so what
-   shows through is the *table's* background (white/dark surface) rather
-   than the heat color underneath -- a visible flash-to-white before the
-   heat color snaps back in. Layering the yellow on top and fading its
-   opacity instead lets the heat color stay put underneath the whole time. */
+/* A cell that just changed is yellow for two seconds. The yellow is a layer
+   of its own (::before), so the heat colour under it stays put. */
 .cell-flash {
   position: relative;
   z-index: 1;
-  animation: cell-pop 2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cell-flash::before {
@@ -496,39 +490,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-color: #ffc107;
-  animation: cell-flash-overlay 2s cubic-bezier(0.22, 1, 0.36, 1);
+  background-color: var(--sheet-yellow);
 }
 
-@keyframes cell-pop {
-  0% {
-    color: #212121;
-    box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.7);
-    transform: scale(1.12);
-  }
-  30% {
-    color: #212121;
-    box-shadow: 0 0 10px 3px rgba(255, 193, 7, 0.45);
-    transform: scale(1);
-  }
-  70% {
-    color: #212121;
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(255, 193, 7, 0);
-    transform: scale(1);
-  }
-}
-
-@keyframes cell-flash-overlay {
-  0% {
-    opacity: 0.9;
-  }
-  30% {
-    opacity: 0.55;
-  }
-  100% {
-    opacity: 0;
-  }
-}
 </style>

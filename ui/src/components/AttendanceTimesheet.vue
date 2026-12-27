@@ -48,7 +48,7 @@
         variant="text"
         @click="saveAuto"
       />
-      <PreparingState v-if="loading" kind="people" :size="28" :title="t('Loading')" />
+      <PreparingState v-if="loading" small :title="t('Loading')" />
     </div>
     <v-divider />
 

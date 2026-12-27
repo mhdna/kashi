@@ -6,14 +6,13 @@
         <v-icon icon="mdi-monitor" />
         <span data-test="live-title">{{ virtual ? 'Separate screen' : 'Live view' }}: {{ title }}</span>
         <v-spacer />
-        <v-switch
+        <v-checkbox
           v-if="!virtual && state.canControl && state.status === 'live'"
           v-model="controlOn"
           color="warning"
           data-test="take-control"
           density="compact"
           hide-details
-          inset
           :label="t('Take control')"
         />
       </v-card-title>

@@ -327,7 +327,7 @@
               <div v-else-if="!expensesLoading" class="text-medium-emphasis text-center pa-10">{{ t('No matching expenses.') }}</div>
 
               <div class="d-flex justify-center pa-3">
-                <PreparingState v-if="expensesLoading" kind="receipt" :size="34" :title="t('Loading')" />
+                <PreparingState v-if="expensesLoading" small :title="t('Loading')" />
                 <div v-if="expensesHasMore" ref="expensesSentinel" class="infinite-scroll-sentinel" />
               </div>
             </v-window-item>
@@ -349,7 +349,7 @@
                     {{ new Date(item.next_due_at).toLocaleDateString() }}
                   </template>
                   <template #item.active="{ item }">
-                    <v-switch
+                    <v-checkbox
                       color="primary"
                       density="compact"
                       :disabled="!canEdit"
@@ -447,7 +447,7 @@
               <div v-else-if="!branchLoading" class="text-medium-emphasis text-center pa-10">{{ t('No branch expenses yet.') }}</div>
 
               <div class="d-flex justify-center pa-3">
-                <PreparingState v-if="branchLoading" kind="receipt" :size="34" :title="t('Loading')" />
+                <PreparingState v-if="branchLoading" small :title="t('Loading')" />
                 <div v-if="branchHasMore" ref="branchSentinel" class="infinite-scroll-sentinel" />
               </div>
             </v-window-item>

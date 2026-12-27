@@ -4,7 +4,7 @@
        slot in as older ones dismiss. Replaces v-snackbar-queue, which only
        ever showed one at a time. -->
   <div class="activity-reel">
-    <TransitionGroup class="d-flex flex-column align-end ga-2" name="toast" tag="div">
+    <div class="d-flex flex-column align-end ga-2">
       <div
         v-for="item in activeItems"
         :key="item.id"
@@ -33,7 +33,7 @@
           @click="removeItem(item.id)"
         />
       </div>
-    </TransitionGroup>
+    </div>
   </div>
 </template>
 
@@ -127,11 +127,8 @@
   max-width: calc(100vw - 32px);
   padding: 10px 10px 10px 14px;
   pointer-events: auto;
-  background: rgba(var(--v-theme-surface-variant), 0.72);
-  color: rgb(var(--v-theme-on-surface-variant));
-  border: 1px solid rgba(var(--v-theme-on-surface-variant), 0.1);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
-  backdrop-filter: blur(8px);
+  background: rgb(var(--v-theme-surface));
+  border: 1px solid var(--sheet-navy);
 }
 
 .activity-toast__text {
@@ -141,25 +138,5 @@
   line-height: 1.3;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-.toast-enter-active,
-.toast-leave-active {
-  transition: transform 0.3s ease, opacity 0.3s ease;
-}
-
-.toast-enter-from,
-.toast-leave-to {
-  transform: translateX(12px);
-  opacity: 0;
-}
-
-/* Take a dismissed toast out of flow so its neighbours slide over. */
-.toast-leave-active {
-  position: absolute;
-}
-
-.toast-move {
-  transition: transform 0.3s ease;
 }
 </style>

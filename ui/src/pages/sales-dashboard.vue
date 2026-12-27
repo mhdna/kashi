@@ -3,7 +3,7 @@
     <!-- Header -->
     <div class="d-flex align-center flex-wrap ga-3 pa-4 pb-2">
       <div class="text-h6 font-weight-medium">{{ t('Sales Dashboard') }}</div>
-      <PreparingState v-if="loading" kind="chart" :size="25" :title="t('Loading')" />
+      <PreparingState v-if="loading" small :title="t('Loading')" />
       <v-spacer />
       <v-select
         v-model="selectedYear"

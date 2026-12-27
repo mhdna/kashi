@@ -26,7 +26,7 @@
       <TierChip v-for="t in tierLadder" :key="t.id" show-threshold :tier="t" />
     </div>
 
-    <PreparingState v-if="loading" kind="data" :title="t('Loading clients')" />
+    <PreparingState v-if="loading" :title="t('Loading clients')" />
 
     <v-alert v-else-if="totalMembers === 0" class="ly-notice mx-4" type="info" variant="tonal">{{ t('No clients to analyse yet.') }}</v-alert>
 
@@ -583,7 +583,6 @@
   display: inline-block;
   width: 9px;
   height: 9px;
-  border-radius: 50%;
   margin-right: 6px;
   vertical-align: middle;
 }

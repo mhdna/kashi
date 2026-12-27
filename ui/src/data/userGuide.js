@@ -396,7 +396,7 @@ export const guideSections = () => [
       t('<b>Messages</b>: each message, who got it and its status. Open one to see the chat.'),
       t('<b>Replies</b>: what customers answered.'),
       t('<b>Rules</b>: decide who gets which message.'),
-      t('<b>Health</b>: warns you when a sending number is at risk or paused. A red dot on the tab means look here.'),
+      t('<b>Health</b>: warns you when a sending number is at risk or paused. A red (!) on the tab means look here.'),
     ],
     t('The account details and the default message are in <b>Settings &gt; WhatsApp</b>. Costs only show when you send through Meta.'),
     [

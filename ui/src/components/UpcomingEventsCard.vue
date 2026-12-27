@@ -1,5 +1,5 @@
 <template>
-  <!-- A skeleton until the settings (hidden built-ins, day windows) and
+  <!-- Dots until the settings (hidden built-ins, day windows) and
        custom events are in, so startup doesn't flash a different event. -->
   <v-menu
     v-if="loaded"
@@ -9,28 +9,12 @@
     :offset="8"
   >
     <template #activator="{ props }">
-      <v-card
-        v-bind="props"
-        class="d-flex align-center me-2"
-        :class="mobile ? 'icon-pill' : 'py-1 px-2'"
-        style="cursor: pointer"
-        variant="tonal"
-      >
-        <v-icon
-          :class="{ 'me-2': !mobile }"
-          :icon="next ? next.icon : 'mdi-calendar'"
-          :size="mobile ? 20 : undefined"
-        />
-        <div v-if="!mobile" class="text-body-2 label">
-          <template v-if="next">
-            <span>{{ next.lead }}</span>
-            <span class="ms-1">{{ next.name }}</span>
-            <!-- "Now:" already says it's on; only future events need the when. -->
-            <span v-if="next.relative !== 'on now'" class="ms-1">· {{ next.relative }}</span>
-          </template>
-          <span v-else>No events in {{ pillDays }} days</span>
-        </div>
-      </v-card>
+      <button v-bind="props" class="topbar-text" type="button">
+        <v-icon v-if="mobile" :icon="next ? next.icon : 'mdi-calendar'" size="20" />
+        <!-- "Now:" already says it's on; only future events need the when. -->
+        <template v-else-if="next">{{ next.lead }} {{ next.name }}<template v-if="next.relative !== 'on now'"> ({{ next.relative }})</template></template>
+        <template v-else>No events in {{ pillDays }} days</template>
+      </button>
     </template>
 
     <v-card class="menu-card" max-width="400" min-width="300">
@@ -45,7 +29,7 @@
         <v-list-item
           v-for="event in events"
           :key="`${event.name}-${event.start.getTime()}`"
-          :subtitle="`${event.dateLabel} · ${event.relative}`"
+          :subtitle="`${event.dateLabel}, ${event.relative}`"
           :title="event.name"
           :to="canOpenCalendar ? calendarLink(event) : undefined"
           @click="menu = false"
@@ -60,7 +44,7 @@
       </v-card-text>
     </v-card>
   </v-menu>
-  <PillSkeleton v-else class="me-2" :width="200" />
+  <PillSkeleton v-else class="me-2" />
 </template>
 
 <script setup>
@@ -203,19 +187,7 @@
 </script>
 
 <style scoped>
-/* Matches SyncCard's mobile pill -- icon-only square. */
-.icon-pill {
-  width: 34px;
-  height: 34px;
-  justify-content: center;
-}
 
-.label {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: min(32vw, 340px);
-}
 
 /* Keep the dropdown from growing past a comfortable height -- the list
    scrolls inside instead. 480px fits the header and seven events (about

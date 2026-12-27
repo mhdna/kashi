@@ -102,7 +102,7 @@
                 />
               </td>
               <td class="text-center">
-                <v-switch
+                <v-checkbox
                   class="d-inline-flex"
                   color="primary"
                   density="compact"
@@ -113,7 +113,7 @@
                 />
               </td>
               <td class="text-center">
-                <v-switch
+                <v-checkbox
                   class="d-inline-flex"
                   color="primary"
                   density="compact"
@@ -209,7 +209,7 @@
 
       <v-card-text class="targets-dialog-body">
         <div v-if="targetsLoading" class="d-flex justify-center pa-8">
-          <PreparingState kind="data" min-height="160px" :title="t('Loading targets')" />
+          <PreparingState min-height="160px" :title="t('Loading targets')" />
         </div>
 
         <v-window v-else v-model="targetsTab">
@@ -272,7 +272,7 @@
                 <v-list-item-title>${{ (s.target_amount / 100).toLocaleString() }}</v-list-item-title>
                 <v-list-item-subtitle>{{ describeSeries(s) }}</v-list-item-subtitle>
                 <template #append>
-                  <v-switch
+                  <v-checkbox
                     class="me-1"
                     color="primary"
                     density="compact"
@@ -481,7 +481,7 @@
       <v-card-title>{{ t('Staff -- {branch}', { branch: salespersonsBranch?.name }) }}</v-card-title>
       <v-card-text>
         <div v-if="salespersonsLoading" class="d-flex justify-center pa-4">
-          <PreparingState kind="data" min-height="160px" :title="t('Loading staff')" />
+          <PreparingState min-height="160px" :title="t('Loading staff')" />
         </div>
         <template v-else>
           <v-alert v-if="salespersonsList.length === 0" class="mb-4" type="info" variant="tonal">
@@ -555,7 +555,7 @@
                   />
                 </td>
                 <td>
-                  <v-switch
+                  <v-checkbox
                     color="primary"
                     density="compact"
                     :disabled="!canEdit"
@@ -660,7 +660,7 @@
       <div class="branches-content pa-4">
         <v-data-table class="branches-table" :headers="headers" :items="branches" :loading="listLoading">
           <template #item.is_active="{ item }">
-            <v-switch
+            <v-checkbox
               color="primary"
               density="compact"
               :disabled="!canEdit"
@@ -670,7 +670,7 @@
             />
           </template>
           <template #item.hidden_from_reports="{ item }">
-            <v-switch
+            <v-checkbox
               color="primary"
               density="compact"
               :disabled="!canEdit"
@@ -1311,7 +1311,6 @@
   height: 32px;
   padding: 0;
   border: 1px solid rgba(var(--v-theme-on-surface), 0.2);
-  border-radius: 50%;
   background: none;
   cursor: pointer;
   overflow: hidden;
@@ -1323,7 +1322,6 @@
 
 .salesperson-color-input::-webkit-color-swatch {
   border: none;
-  border-radius: 50%;
 }
 
 .salesperson-color-input:disabled {

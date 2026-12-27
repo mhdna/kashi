@@ -25,7 +25,7 @@
         >
           <v-icon :icon="section.icon" size="22" />
           <span class="nav-rail-label" :data-test="`rail-label-${section.key}`">{{ railLabel(section) }}</span>
-          <span v-if="needsAttention(section)" class="nav-rail-dot" :data-test="`rail-dot-${section.key}`" />
+          <span v-if="needsAttention(section)" class="nav-rail-mark" :data-test="`rail-dot-${section.key}`">!</span>
         </button>
       </nav>
 
@@ -128,7 +128,7 @@
     }
   })
 
-  // Real status backing the Stock Health nav dot -- green/orange/red for
+  // Real status backing the Stock Health nav mark -- green/orange/red for
   // healthy/warning/critical (see pages/stock-health.vue, api/stock_health.go).
   // 'loading' (a grey placeholder dot) until the check comes back; null (no
   // dot) if it fails.
@@ -224,7 +224,7 @@
 
   const alertCounts = computed(() => ({ loaded: alertsLoaded.value, out: outOfStockCount.value, low: lowStockCount.value }))
 
-  // A section's icon gets a dot when one of its pages wants a look: stock
+  // A section's icon gets a red "!" when one of its pages wants a look: stock
   // running out, a warning or critical status, an open security alert.
   function needsAttention (section) {
     return navPages(section).some((page) => {
@@ -297,14 +297,17 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.nav-rail-dot {
+.nav-rail-mark {
   position: absolute;
-  top: 6px;
-  right: 20px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgb(var(--v-theme-error));
+  top: 4px;
+  right: 18px;
+  color: rgb(var(--v-theme-error));
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.nav-rail-btn--open .nav-rail-mark {
+  color: var(--sheet-yellow);
 }
 .nav-pages {
   flex: 1 1 auto;

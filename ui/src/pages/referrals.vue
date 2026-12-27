@@ -15,7 +15,7 @@
         <v-form class="referral-rules mb-6" @submit.prevent="save">
           <div class="text-subtitle-2 mb-1">{{ t('Branches where referrals are on') }}</div>
           <div class="referral-branches mb-4" data-test="branches">
-            <v-switch
+            <v-checkbox
               v-for="b in branches"
               :key="b.id"
               v-model="form.branchIds"
@@ -23,7 +23,6 @@
               :data-test="`branch-${b.id}`"
               density="compact"
               hide-details
-              inset
               :label="b.name"
               :value="b.id"
             />

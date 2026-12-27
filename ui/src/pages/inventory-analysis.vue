@@ -9,9 +9,8 @@
         class="ml-1"
         :color="statusColor"
         size="small"
-        variant="flat"
+        variant="text"
       >
-        <v-icon icon="mdi-circle" size="10" start />
         {{ statusLabel }}
       </v-chip>
       <v-spacer />
@@ -37,7 +36,7 @@
     </v-tabs>
     <v-divider />
 
-    <PreparingState v-if="loading" kind="chart" :title="t('Analysing inventory')" />
+    <PreparingState v-if="loading" :title="t('Analysing inventory')" />
 
     <v-window v-else v-model="tab" class="flex-grow-1" style="overflow-y: auto">
       <!-- Overview ------------------------------------------------------ -->

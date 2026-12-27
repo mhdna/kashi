@@ -131,7 +131,7 @@
         <span class="text-body-2 text-primary font-weight-medium">{{ t('{n} employees', { n: rankedRows.length }) }}</span>
       </v-card-title>
       <v-divider />
-      <PreparingState v-if="loading" kind="data" min-height="260px" :title="t('Ranking salespersons')" />
+      <PreparingState v-if="loading" min-height="260px" :title="t('Ranking salespersons')" />
       <v-card-text v-else-if="rankedRows.length === 0" class="py-10 text-center text-medium-emphasis">
         {{ t('No salesperson activity matches these filters.') }}
       </v-card-text>
@@ -222,7 +222,7 @@
           </ul>
         </v-alert>
       </v-card-text>
-      <PreparingState v-if="loading" kind="data" min-height="200px" :title="t('Working out the scores')" />
+      <PreparingState v-if="loading" min-height="200px" :title="t('Working out the scores')" />
       <v-data-table
         v-else
         class="performance-table"
@@ -795,7 +795,7 @@
     flex-direction: column;
   }
   .adjustments-dialog-content { flex: 1 1 auto; overflow-y: auto; }
-  .rank { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(var(--v-theme-primary), .1); color: rgb(var(--v-theme-primary)); }
+  .rank { min-width: 22px; }
   .min-width-0 { min-width: 0; }
   .formula-list { margin: 0; padding-inline-start: 18px; }
   .formula-list li + li { margin-top: 2px; }

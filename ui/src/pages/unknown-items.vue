@@ -16,12 +16,11 @@
         >
           <v-btn value="waiting">
             {{ t('Waiting') }}
-            <v-badge
+            <CountText
               v-if="waitingCount > 0"
               class="ms-2"
               color="error"
-              :content="waitingCount"
-              inline
+              :count="waitingCount"
             />
           </v-btn>
           <v-btn value="pending">{{ t('To resolve') }}</v-btn>
@@ -65,7 +64,7 @@
                     :title="t('{error}, tap to retry', { error: thumbFailed[unit.image_id] })"
                     @click.stop="retryThumb(unit.image_id)"
                   />
-                  <PreparingState v-else kind="box" :size="28" :title="t('Loading')" />
+                  <PreparingState v-else small :title="t('Loading')" />
                 </v-avatar>
               </template>
               <v-list-item-title>
@@ -86,7 +85,7 @@
           </v-list>
         </template>
 
-        <v-skeleton-loader v-else-if="loading && items.length === 0" type="card, card, card" />
+        <PreparingState v-else-if="loading && items.length === 0"  min-height="160px" />
         <div v-else-if="items.length === 0" class="text-center text-medium-emphasis py-10">
           {{ resolved ? t('Nothing resolved yet.') : t('Nothing to resolve.') }}
         </div>
@@ -114,7 +113,7 @@
                 <v-icon color="warning" icon="mdi-alert-circle-outline" /><br>
                 {{ thumbFailed[item.image_id] }}<br>{{ t('tap to retry') }}
               </div>
-              <PreparingState v-else kind="box" :size="34" :title="t('Loading')" />
+              <PreparingState v-else small :title="t('Loading')" />
               <v-checkbox-btn
                 v-if="view === 'pending' && canEdit"
                 class="unknown-check"

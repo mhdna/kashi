@@ -4,7 +4,7 @@
     <p class="text-caption text-medium-emphasis mb-1">
       {{ t('The Google side of reviews: links to your Google review box in the message (instead of the poll), and each place\'s rating and latest reviews on the Reviews page. Off, the page shows only the poll.') }}
     </p>
-    <v-switch
+    <v-checkbox
       v-if="draft"
       v-model="draft.google_reviews_enabled"
       color="primary"

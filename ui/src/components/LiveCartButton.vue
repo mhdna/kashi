@@ -105,13 +105,12 @@
                 {{ t('The till is on {mode}: only a plain sale can be changed.', { mode: cartOf(reg).mode === 'exchange' ? t('an exchange') : t('a settlement') }) }}
               </v-alert>
 
-              <v-switch
+              <v-checkbox
                 v-if="editable(reg)"
                 v-model="draftOf(reg).allDealsOff"
                 color="error"
                 density="compact"
                 hide-details
-                inset
                 :label="t('Turn every deal off')"
                 @update:model-value="touch(reg)"
               />

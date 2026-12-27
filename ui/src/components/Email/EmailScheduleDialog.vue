@@ -65,7 +65,7 @@
             </span>
           </template>
         </v-select>
-        <v-switch
+        <v-checkbox
           v-model="form.splitByRegister"
           class="mt-n2 mb-2"
           color="primary"
@@ -169,14 +169,14 @@
           rows="2"
           variant="outlined"
         />
-        <v-switch
+        <v-checkbox
           v-model="form.skipEmpty"
           color="primary"
           density="compact"
           hide-details
           :label="t('Don\'t send when there are no invoices')"
         />
-        <v-switch
+        <v-checkbox
           v-model="form.enabled"
           color="primary"
           density="compact"

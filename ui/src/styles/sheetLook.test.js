@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 // which draw something that is round in real life (a chat bubble, a card, a
 // till), the shoppers' public review page, and two unused old pages.
 const ROUND = new Set([
-  'WhatsAppConversation.vue', 'WhatsAppInbox.vue', 'PaymentReminderSettings.vue', 'PreparingState.vue',
+  'WhatsAppConversation.vue', 'WhatsAppInbox.vue', 'PaymentReminderSettings.vue',
   'review.vue', 'dashboard.backup.vue', 'users copy.vue',
 ])
 const read = file => readFileSync(path.resolve('src', file), 'utf8')
@@ -47,5 +47,30 @@ describe('spreadsheet look', () => {
       expect(text).toMatch(/['"]Noto Naskh Arabic['"], ['"]DejaVu Sans['"], Arial/)
     }
     expect(read('main.js')).toContain('@/styles/sheet-look.scss')
+  })
+
+  it('nothing moves: no animation or transition anywhere, and the rule that stops Vuetify\'s comes first', () => {
+    // In index.html: in a build Vuetify's stylesheet loads before the app's.
+    const html = readFileSync(path.resolve('index.html'), 'utf8')
+    expect(html.slice(0, html.indexOf('</head>'))).toMatch(/@layer still \{[^}]*animation: none !important;\s*transition: none !important;/)
+    expect(read('plugins/vuetify.js')).toMatch(/VDialog: \{ transition: false \}/)
+    expect(read('plugins/echarts.js').match(/animation: false/g)).toHaveLength(2)
+    const moving = readdirSync(path.resolve('src'), { recursive: true })
+      .filter(f => /\.(vue|scss)$/.test(f) && !ROUND.has(path.basename(f)))
+      .filter(f => /@keyframes|<animate|<v-skeleton-loader|<TransitionGroup|<Transition\b/.test(read(f)))
+    expect(moving).toEqual([])
+  })
+
+  it('lets the top bar\'s words turn red: its own rule sets no colour', () => {
+    expect(/\.topbar-text \{([^}]*)\}/.exec(look)[1]).not.toMatch(/(^|\s)color:/)
+  })
+
+  it('has no status circles, spinners with pictures or sliding switches', () => {
+    const files = readdirSync(path.resolve('src'), { recursive: true })
+      .filter(f => f.endsWith('.vue') && !ROUND.has(path.basename(f)))
+    // The tap mark on a till's screen, and a poll option as WhatsApp draws it.
+    const round = files.filter(f => /border-radius: 50%|icon="mdi-circle"/.test(read(f))).map(f => path.basename(f)).sort()
+    expect(round).toEqual(['WhatsAppSending.vue', 'live-view.vue'])
+    expect(files.filter(f => /<v-switch|<v-badge[^>]*\sinline/.test(read(f)))).toEqual([])
   })
 })

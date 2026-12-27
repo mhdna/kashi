@@ -34,7 +34,6 @@
         </template>
         <PreparingState
           v-else-if="phase === 'waiting'"
-          kind="receipt"
           min-height="180px"
           :title="t('Waiting for {branch} to open the sale', { branch: branchName })"
         />
