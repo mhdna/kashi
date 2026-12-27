@@ -21,17 +21,29 @@ describe('spreadsheet look', () => {
     expect(rounded).toEqual([])
   })
 
-  it('draws dropdowns as plain lists: a border, no shadow, no rounding', () => {
+  it('draws dropdowns as plain lists: a border, a hard shadow, no rounding', () => {
     const menu = look.slice(look.indexOf('.v-menu > .v-overlay__content {'))
     const [box] = menu.split('.v-list {')
     expect(box).toContain('border: 1px solid var(--sheet-navy)')
-    expect(box.match(/box-shadow: none/g)).toHaveLength(2)
+    expect(box).toContain('box-shadow: var(--sheet-drop)')
     expect(box.match(/border-radius: 0/g)).toHaveLength(2)
+  })
+
+  it('raises buttons and presses them in, in both themes', () => {
+    const rule = /%raised \{([\s\S]*?)\n\}/.exec(look)[1]
+    expect(rule).toContain('box-shadow: var(--sheet-raised)')
+    expect(rule).toMatch(/&:active \{\s*box-shadow: var\(--sheet-pressed\)/)
+    const dark = /\n\.v-theme--dark \{([^}]*)\}/.exec(look)[1]
+    for (const name of ['sheen-light', 'raised', 'drop']) {
+      expect(look).toContain(`--sheet-${name}: `)
+      expect(dark).toContain(`--sheet-${name}: `)
+    }
+    expect(read('components/NavigationDrawer.vue')).toContain('background: var(--sheet-sheen-light)')
   })
 
   it('gives tables a navy header and borders, and the top bar the same navy', () => {
     expect(look).toContain('--sheet-navy: #20365c')
-    expect(look).toContain('background: var(--sheet-navy)')
+    expect(look).toContain('background: var(--sheet-sheen) var(--sheet-navy)')
     expect(look).toContain('border-inline-end: 1px solid var(--sheet-line)')
     expect(read('layouts/default.vue')).toMatch(/<v-app-bar[^>]*color="#20365C"/)
   })

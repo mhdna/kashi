@@ -1,6 +1,6 @@
 // The app looks like the report sheets (styles/report-sheet.css): a plain
-// spreadsheet. Navy bars and table headers, thin borders on every cell,
-// square corners, no shadows. Vuetify 4 keeps its styles in CSS layers, so
+// spreadsheet, and like a PHP admin site of the 2000s: navy bars, thin borders
+// on every cell, square corners, raised buttons and hard shadows. Vuetify 4 keeps its styles in CSS layers, so
 // these unlayered rules win without !important.
 
 // DejaVu Sans is wide for its size; at 92% a column fits what Arial fitted.
@@ -48,6 +48,12 @@
   --sheet-pale: #e8eff7;
   --sheet-button: #efefef;
   --sheet-button-line: #8c8c8c;
+  // A light top and a dark bottom laid over any colour: a raised bar or button.
+  --sheet-sheen: linear-gradient(rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.06) 50%, rgba(0, 0, 0, 0.08) 50%, rgba(0, 0, 0, 0.2));
+  --sheet-sheen-light: linear-gradient(#fff, #f1f1f1 50%, #e2e2e2 50%, #d3d3d3);
+  --sheet-raised: inset 1px 1px 0 rgba(255, 255, 255, 0.6), 1px 1px 2px rgba(0, 0, 0, 0.35);
+  --sheet-pressed: inset 2px 2px 4px rgba(0, 0, 0, 0.45);
+  --sheet-drop: 3px 3px 5px rgba(0, 0, 0, 0.4);
   --sheet-yellow: #fff2cc; // highlight: what you are on, picked or should look at
 }
 
@@ -56,6 +62,9 @@
   --sheet-pale: #232b38;
   --sheet-button: #2c2e33;
   --sheet-button-line: #6b6f7a;
+  --sheet-sheen-light: linear-gradient(#4a4d55, #3a3d44 50%, #303238 50%, #292b30);
+  --sheet-raised: inset 1px 1px 0 rgba(255, 255, 255, 0.16), 1px 1px 2px rgba(0, 0, 0, 0.7);
+  --sheet-drop: 3px 3px 6px rgba(0, 0, 0, 0.8);
   --sheet-yellow: #4d4321;
 }
 
@@ -103,7 +112,7 @@
   border-radius: 0;
 }
 
-// ---- Borders instead of shadows ---------------------------------------
+// ---- No soft Material shadows ---------------------------------------
 .v-btn,
 .v-card,
 .v-sheet,
@@ -131,7 +140,8 @@
 }
 
 // ---- Dropdowns --------------------------------------------------------
-// Like a plain select box: a thin line around, one tight row per choice.
+// Like a plain select box: a thin line around, one tight row per choice, and
+// the hard shadow of an old menu.
 .v-menu > .v-overlay__content {
   border-radius: 0;
   box-shadow: none;
@@ -142,7 +152,7 @@
   > .v-picker {
     border: 1px solid var(--sheet-navy);
     border-radius: 0;
-    box-shadow: none;
+    box-shadow: var(--sheet-drop);
   }
 
   .v-list {
@@ -216,10 +226,11 @@
   }
 
   > thead > tr > th {
-    background: var(--sheet-navy);
+    background: var(--sheet-sheen) var(--sheet-navy);
     color: #fff;
     font-weight: 700;
     box-shadow: none;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
 
     &:hover,
     &:focus {
@@ -366,11 +377,6 @@ button.topbar-text {
   display: none;
 }
 
-.v-btn--variant-tonal {
-  background: var(--sheet-button);
-  border: 1px solid var(--sheet-button-line);
-}
-
 .v-card--variant-tonal,
 .v-alert--variant-tonal {
   border: 1px solid var(--sheet-line);
@@ -380,4 +386,145 @@ button.topbar-text {
 .v-chip--variant-text {
   padding-inline: 0;
   margin-inline-end: 8px;
+}
+
+// ---- Raised, like an old PHP site -------------------------------------
+// Buttons stand out of the page and go in when pressed.
+%raised {
+  border: 1px solid var(--sheet-button-line);
+  box-shadow: var(--sheet-raised);
+
+  > .v-btn__overlay {
+    opacity: 0;
+  }
+
+  &:hover {
+    filter: brightness(1.06);
+  }
+
+  &:active {
+    box-shadow: var(--sheet-pressed);
+  }
+}
+
+%raised-grey {
+  @extend %raised;
+
+  background: var(--sheet-sheen-light);
+}
+
+.v-btn--variant-elevated,
+.v-btn--variant-flat {
+  @extend %raised;
+
+  border-color: rgba(0, 0, 0, 0.55);
+  background-image: var(--sheet-sheen);
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.v-btn--variant-tonal,
+.v-btn--variant-outlined,
+.v-btn--variant-text:not(.v-btn--icon, .v-tab, .v-btn-group > *, .v-list-item *, .v-table *, .v-picker *, .v-field *, .v-app-bar *) {
+  @extend %raised-grey;
+}
+
+.v-btn--disabled {
+  box-shadow: none;
+  text-shadow: none;
+}
+
+// A row of choices: the picked one is the one pressed in.
+.v-btn-group {
+  border: 1px solid var(--sheet-button-line);
+  box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.35);
+
+  > .v-btn:not(.v-btn--active) {
+    background: var(--sheet-sheen-light);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  > .v-btn--active {
+    box-shadow: var(--sheet-pressed);
+  }
+}
+
+// The top bar, and its tools as small raised keys.
+.app-topbar {
+  background-image: var(--sheet-sheen);
+  border-bottom: 1px solid #0d1830;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+
+  .v-btn {
+    width: auto;
+    min-width: 34px;
+    height: 32px;
+    margin-inline: 2px;
+    border: 1px solid rgba(0, 0, 0, 0.55);
+    background-image: var(--sheet-sheen);
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.35);
+
+    &:active {
+      box-shadow: none;
+    }
+  }
+}
+
+// Inputs are cut into the page.
+.v-field--variant-outlined,
+.v-field--variant-solo {
+  box-shadow: inset 2px 2px 3px rgba(0, 0, 0, 0.22);
+}
+
+// The small label on the line covers the shadow behind it.
+.v-field--variant-outlined .v-field__outline .v-field-label--floating {
+  padding-inline: 4px;
+  margin-inline: 0;
+  background: rgb(var(--v-theme-surface));
+  opacity: 1;
+}
+
+// Cards lie on the page; dialogs float above it with a title bar.
+.v-card--variant-elevated:not(.v-card--flat),
+.v-card--variant-tonal,
+.v-expansion-panel {
+  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.18);
+}
+
+.v-dialog > .v-overlay__content > .v-card,
+.v-dialog > .v-overlay__content > .v-form > .v-card,
+.v-dialog > .v-overlay__content > form > .v-card {
+  border: 1px solid #0d1830;
+  box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.6);
+}
+
+// Only the first title: a dialog can have more further down.
+.v-dialog > .v-overlay__content :is(.v-card, .v-form, form) > .v-card-title:not(.v-card-title ~ *, .v-card-text ~ *, .v-card-text *) {
+  border-bottom: 1px solid var(--sheet-button-line);
+  background: var(--sheet-sheen-light);
+}
+
+// Navy words on a dark grey button, light enough to read.
+.v-theme--dark:is(.v-btn--variant-tonal, .v-btn--variant-outlined, .v-btn--variant-text) {
+  --v-theme-primary: 160, 188, 236;
+}
+
+// Tabs stick up like the ones on folders.
+.v-tabs--horizontal .v-tab.v-btn {
+  height: calc(100% - 4px);
+  margin: 4px 2px 0 0;
+  border: 1px solid var(--sheet-button-line);
+  border-bottom: 0;
+  background: var(--sheet-sheen-light);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.5);
+
+  &.v-tab--selected {
+    margin-top: 0;
+    height: 100%;
+    background: var(--sheet-yellow);
+  }
+}
+
+.v-tabs--horizontal {
+  border-bottom: 1px solid var(--sheet-button-line);
 }
