@@ -108,7 +108,7 @@
 .rpt-days { margin-bottom: 16px; break-inside: avoid; }
 .rpt-days .rpt-days__name { background: var(--rpt-pale); color: #000; font-size: 12px; }
 .rpt-days td { white-space: nowrap; }
-.rpt-days .rpt-days__gap { width: 10px; padding: 0; }
+.rpt-days .rpt-days__split { border-inline-start: 2px solid var(--rpt-navy); }
 .rpt-days tbody td { height: 1.8em; }
 .rpt-days .rpt-days__figures td { background: var(--rpt-pale); color: #000; font-weight: 400; }
 

@@ -6,16 +6,14 @@
       </tr>
       <tr>
         <template v-for="(half, h) in halves" :key="h">
-          <th v-if="h > 0" class="rpt-days__gap" />
-          <th v-for="col in columns" :key="col.key" :class="alignClass(col)">{{ col.title }}</th>
+          <th v-for="(col, c) in columns" :key="col.key" :class="[alignClass(col), splitClass(h, c)]">{{ col.title }}</th>
         </template>
       </tr>
     </thead>
     <tbody>
       <tr v-for="(_, i) in halves[0]" :key="i" class="rpt-days__day">
         <template v-for="(half, h) in halves" :key="h">
-          <td v-if="h > 0" class="rpt-days__gap" />
-          <td v-for="(col, c) in columns" :key="col.key" :class="[alignClass(col), half[i] ? rowClass(half[i]) : '']">
+          <td v-for="(col, c) in columns" :key="col.key" :class="[alignClass(col), splitClass(h, c), half[i] ? rowClass(half[i]) : '']">
             <span v-if="c === 0 && half[i] && swatch(half[i])" class="rpt-swatch" :style="{ background: swatch(half[i]) }" />{{ half[i] ? cell(col, half[i]) : '' }}
           </td>
         </template>
@@ -25,16 +23,14 @@
       <!-- The total closes the last half, under the hours it adds up. -->
       <tr class="rpt-days__total">
         <template v-for="(half, h) in halves" :key="h">
-          <td v-if="h > 0" class="rpt-days__gap" />
-          <td v-for="(col, c) in columns" :key="col.key" :class="alignClass(col)">
+          <td v-for="(col, c) in columns" :key="col.key" :class="[alignClass(col), splitClass(h, c)]">
             {{ h === 0 && c === 0 ? t('Total') : (h === halves.length - 1 && col.type === 'hours' ? cell(col, total) : '') }}
           </td>
         </template>
       </tr>
       <tr v-for="(line, i) in figureLines" :key="i" class="rpt-days__figures">
         <template v-for="(figure, h) in line" :key="h">
-          <td v-if="h > 0" class="rpt-days__gap" />
-          <td :colspan="workedAt">{{ figure?.label }}</td>
+          <td :class="splitClass(h, 0)" :colspan="workedAt">{{ figure?.label }}</td>
           <td class="rpt-right">{{ figure?.value }}</td>
           <td v-if="workedAt + 1 < columns.length" :colspan="columns.length - workedAt - 1" />
         </template>
@@ -71,7 +67,7 @@
     const at = Math.ceil(props.rows.length / 2)
     return [props.rows.slice(0, at), props.rows.slice(at)]
   })
-  const width = computed(() => props.columns.length * halves.value.length + halves.value.length - 1)
+  const width = computed(() => props.columns.length * halves.value.length)
   // The figures' values line up under the hours worked, one per half.
   const workedAt = computed(() => props.columns.findIndex(c => c.key === 'worked'))
   // They read down the first half, then down the second.
@@ -82,5 +78,7 @@
 
   // No figure (a day off, no break) is an empty cell, as in a spreadsheet.
   const cell = (col, row) => (cellValue(col, row) === null ? '' : displayCell(col, row))
+  // The second half starts with a heavier line, not with an empty column.
+  const splitClass = (h, c) => (h > 0 && c === 0 ? 'rpt-days__split' : '')
   const alignClass = col => (col.type === 'hours' ? 'rpt-right' : '')
 </script>

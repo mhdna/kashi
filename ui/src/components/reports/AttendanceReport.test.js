@@ -90,18 +90,22 @@ describe('attendance by employee', () => {
       const w = show(week, ['detail'], { to })
       const rows = w.findAll('.rpt-days__day').map(tr => cells(tr))
       expect(rows).toHaveLength(Math.ceil(count / 2))
-      const dates = [...rows.map(r => r[0]), ...rows.map(r => r[5])].filter(Boolean)
+      const dates = [...rows.map(r => r[0]), ...rows.map(r => r[4])].filter(Boolean)
       expect(dates.map(d => Number(/\d+/.exec(d)[0]))).toEqual(Array.from({ length: count }, (_, i) => i + 1))
-      expect(cells(w.find('.rpt-days__total'))).toEqual(['Total', '', '', '', '', '', '', '1h 00m', '8h 00m'])
+      expect(cells(w.find('.rpt-days__total'))).toEqual(['Total', '', '', '', '', '', '1h 00m', '8h 00m'])
       expect(w.findAll('.rpt-days__figures').map(tr => cells(tr))).toEqual([
-        ['Days worked', '2', '', 'Avg in', '09:15'], ['Average day', '4h 00m', '', 'Avg out', '18:00'], ['Days missing a punch', '1', '', '', ''],
+        ['Days worked', '2', 'Avg in', '09:15'], ['Average day', '4h 00m', 'Avg out', '18:00'], ['Days missing a punch', '1', '', ''],
       ])
       // The yellow cells are explained, and every row spans the whole width.
       expect(w.text()).toContain('missing an IN or OUT punch')
       for (const tr of w.findAll('tr')) {
         const span = [...tr.element.children].reduce((sum, c) => sum + Number(c.getAttribute('colspan') ?? 1), 0)
-        expect(span).toBe(9)
+        expect(span).toBe(8)
       }
+      // No empty column between the halves, only a heavier line.
+      const [, header] = w.findAll('thead tr')
+      expect(texts(header.findAll('th'))).toEqual(['Date', 'In and out', 'Breaks', 'Worked', 'Date', 'In and out', 'Breaks', 'Worked'])
+      expect(w.findAll('.rpt-days__split')).toHaveLength(w.findAll('tr').length - 1)
       w.unmount()
       wrapper = null
     }
@@ -156,7 +160,7 @@ describe('attendance by employee', () => {
       for (const table of people) {
         const total = cells(table.find('.rpt-days__total')).filter(Boolean)
         const split = last > 10
-        const at = split ? [3, 8] : [3]
+        const at = split ? [3, 7] : [3]
         const worked = table.findAll('.rpt-days__day').flatMap(tr => at.map(i => minutes(cells(tr)[i]))).reduce((a, b) => a + b, 0)
         expect(minutes(total.at(-1))).toBe(worked)
         const name = table.find('.rpt-days__name').text().split(' | ')[0]
