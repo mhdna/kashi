@@ -3,6 +3,18 @@
 One entry per bug fixed in kashi, newest first: what went wrong, why, and
 what changed. Add an entry in the same commit as the fix.
 
+## 2026-12-27: Live sale in the top bar written over the sync time, in black
+
+**Symptom:** a sale in the top bar ("Centro 31.56 USD") was drawn on top of
+"now", in black on navy.
+
+**Cause:** message and time shared one spot, and the class meant to hide the
+time (`status--dim`) had no style. The flat card also set its own dark text,
+unreadable since the bar became navy.
+
+**Fix:** the message and the time take turns in one fade, and the pill takes
+the bar's text colour (`ui/src/components/SyncCard.vue`, `SyncCard.test.js`).
+
 ## 2026-12-27: A backslash in the French menu ("Vue d\'ensemble")
 
 **Symptom:** in French the Overview section showed a backslash before the

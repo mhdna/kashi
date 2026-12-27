@@ -28,8 +28,8 @@
              and +N for the others still showing. Three side by side were
              each cut to "Test Branch: shift b...". -->
         <div v-if="!mobile" class="text-body-2 ticker">
-          <!-- out-in: the old message is gone before the new one comes, so
-               two never overlap in the same spot. -->
+          <!-- One line, the message or else the status. out-in: the old one is
+               gone before the new one comes, so two never overlap. -->
           <Transition mode="out-in" name="swap">
             <span v-if="pill" :key="pill.key" class="activity-line" data-test="activity-line">
               <v-progress-circular :color="pill.color" indeterminate size="16" width="2" />
@@ -40,8 +40,8 @@
               </span>
               <span v-if="pill.more > 0" class="activity-line__more" data-test="activity-more">+{{ pill.more }}</span>
             </span>
+            <span v-else key="status" data-test="sync-status">{{ statusText }}</span>
           </Transition>
-          <span class="status" :class="{ 'status--dim': pill }">{{ statusText }}</span>
         </div>
       </v-card>
     </template>
@@ -323,22 +323,15 @@
   overflow-y: auto;
 }
 
-/* The message and the status line are stacked in a single grid cell so they
-   can crossfade in place. The pill hugs whichever is wider -- its status
-   text, or the messages -- up to max-width; each message is capped at a
-   third of that and ellipsized past it. */
+/* The pill hugs its one line, up to max-width; past that the message is cut
+   with an ellipsis. */
 .ticker {
-  display: grid;
-  grid-template: 1fr / 1fr;
-  place-items: center;
+  display: flex;
+  align-items: center;
   min-height: 24px;
   overflow: hidden;
   white-space: nowrap;
   max-width: min(44vw, 520px);
-}
-
-.ticker > * {
-  grid-area: 1 / 1;
 }
 
 /* The tint follows the message, like the Syncing pill's soft info tint. */
@@ -346,7 +339,8 @@
 .activity-pill--error { background: rgba(var(--v-theme-error), 0.14); border: 1px solid rgba(var(--v-theme-error), 0.28); }
 .activity-pill--warning { background: rgba(var(--v-theme-warning), 0.14); border: 1px solid rgba(var(--v-theme-warning), 0.28); }
 .activity-pill--info { background: rgba(var(--v-theme-info), 0.14); border: 1px solid rgba(var(--v-theme-info), 0.28); }
-.activity-pill { transition: background-color 0.24s ease, border-color 0.24s ease; }
+/* A flat card brings its own dark text; this one sits on the navy bar. */
+.activity-pill { color: inherit; }
 
 .activity-line {
   display: inline-flex;
@@ -372,23 +366,18 @@
   font-size: 0.75rem;
   font-weight: 600;
   padding: 0 7px;
-  background: rgba(var(--v-theme-on-surface), 0.1);
+  background: color-mix(in srgb, currentColor 18%, transparent);
 }
 
-/* The newest message crossfades in over the last, in place. */
+/* The old line fades out, then the new one fades in. */
 .swap-enter-active,
 .swap-leave-active {
-  transition: opacity 0.14s ease, transform 0.14s ease;
+  transition: opacity 0.12s ease;
 }
 
-.swap-enter-from {
-  opacity: 0;
-  transform: translateY(6px);
-}
-
+.swap-enter-from,
 .swap-leave-to {
   opacity: 0;
-  transform: translateY(-6px);
 }
 
 @media (prefers-reduced-motion: reduce) {

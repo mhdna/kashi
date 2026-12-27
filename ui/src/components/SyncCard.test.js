@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
@@ -67,6 +68,31 @@ describe('SyncCard', () => {
     expect(lines.length).toBe(1)
     expect(lines[0].element).toBe(before)
     expect(lines[0].text()).toContain('6 to fix')
+  })
+
+  it('the reported case: a message replaces the time, never drawn over it, and the time comes back after', async () => {
+    vi.useFakeTimers()
+    try {
+      await show()
+      const ticker = () => wrapper.find('.ticker')
+      expect(ticker().text()).toBe('no sync yet')
+      handler(shift(200))
+      await flushPromises()
+      expect(ticker().findAll('[data-test="activity-line"]')).toHaveLength(1)
+      expect(ticker().find('[data-test="sync-status"]').exists()).toBe(false)
+      expect(ticker().text()).not.toContain('now')
+      vi.advanceTimersByTime(30_000)
+      await flushPromises()
+      expect(ticker().find('[data-test="activity-line"]').exists()).toBe(false)
+      expect(ticker().text()).toBe('now')
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('takes the bar\'s light text, not the card\'s dark one', () => {
+    const source = readFileSync('src/components/SyncCard.vue', 'utf8')
+    expect(source).toMatch(/\.activity-pill \{ color: inherit; \}/)
   })
 
   it('no activity: the plain synced status, no spinner', async () => {
