@@ -113,7 +113,7 @@ export function csvCell (column, row) {
 // In Arabic every chart is mirrored: categories and time run from the
 // right, the value axis and legends sit on the reading side.
 
-const FONT = () => (isRtl() ? '"IBM Plex Sans Arabic", Arial, Tahoma, sans-serif' : 'Arial, Helvetica, "IBM Plex Sans Arabic", sans-serif')
+const FONT = () => (isRtl() ? '"Noto Naskh Arabic", Arial, Tahoma, sans-serif' : 'Arial, Helvetica, "Noto Naskh Arabic", sans-serif')
 function base () {
   return {
   animation: false,

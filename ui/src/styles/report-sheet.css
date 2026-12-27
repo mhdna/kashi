@@ -18,7 +18,7 @@
   padding: 10mm;
   background: #fff;
   color: #000;
-  font-family: Arial, Helvetica, 'IBM Plex Sans Arabic', sans-serif;
+  font-family: Arial, Helvetica, 'Noto Naskh Arabic', sans-serif;
   font-size: 11px;
   line-height: 1.4;
 }
@@ -84,9 +84,9 @@
 .rpt-quote { position: relative; margin: 0 0 -1px; padding: 4px 6px; border: 1px solid var(--rpt-line); break-inside: avoid; }
 .rpt-quote__meta { color: #444; font-size: 10px; }
 
-/* Arabic sheets: Plex Arabic first, a little more line height for its
+/* Arabic sheets: Noto Naskh first, a little more line height for its
    taller letters. */
-.rpt-sheet[dir="rtl"] { font-family: 'IBM Plex Sans Arabic', Arial, Tahoma, sans-serif; line-height: 1.6; }
+.rpt-sheet[dir="rtl"] { font-family: 'Noto Naskh Arabic', Arial, Tahoma, sans-serif; line-height: 1.6; }
 /* Figures (amounts, percentages, hours) are laid out left-to-right so a
    minus sign or unit stays where it belongs; they line up on the left, the
    end of an Arabic row. Names take the direction of their own script, so
