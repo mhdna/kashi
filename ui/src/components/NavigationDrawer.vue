@@ -269,23 +269,22 @@
   justify-content: center;
   gap: 3px;
   border: 0;
-  border-bottom: 1px solid var(--sheet-line);
-  background: transparent;
-  color: rgba(var(--v-theme-on-surface), 0.7);
+  border-bottom: 1px solid var(--sheet-button-line);
+  background: var(--sheet-sheen-light);
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.5);
+  color: rgba(var(--v-theme-on-surface), 0.8);
   cursor: pointer;
 }
 .nav-rail-btn:hover {
   color: rgb(var(--v-theme-on-surface));
-  background: rgba(var(--v-theme-on-surface), 0.06);
+  filter: brightness(1.04);
 }
-/* The open section: a filled navy cell. */
-.nav-rail-btn--open {
-  color: #fff;
-  background: var(--sheet-navy);
-}
+/* The open section: a navy key, pressed in. */
+.nav-rail-btn--open,
 .nav-rail-btn--open:hover {
   color: #fff;
   background: var(--sheet-navy);
+  box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.6);
 }
 .nav-rail-label {
   max-width: 100%;
@@ -307,7 +306,7 @@
   line-height: 1;
 }
 .nav-rail-btn--open .nav-rail-mark {
-  color: var(--sheet-yellow);
+  color: #ffd75e;
 }
 .nav-pages {
   flex: 1 1 auto;
@@ -315,10 +314,13 @@
   overflow-y: auto;
 }
 .nav-pages-title {
-  padding: 14px 16px 4px;
+  padding: 7px 16px;
+  border-bottom: 1px solid #0d1830;
+  background: var(--sheet-sheen) var(--sheet-navy);
+  color: #fff;
   font-size: 0.8rem;
-  font-weight: 600;
-  color: rgba(var(--v-theme-on-surface), 0.6);
+  font-weight: 700;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
 }
 .nav-heading {
   min-height: 28px;
