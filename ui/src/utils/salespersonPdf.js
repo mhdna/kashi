@@ -9,9 +9,9 @@ import { SCORE_RULE } from './salespersonScore'
 const percent = ratio => `${((Number(ratio) || 0) * 100).toFixed(1)}%`
 
 // ranking: the page's rankedRows. score: the score table's people.
-// money(cents) formats money as the page does.
-export function performanceTables ({ ranking = [], score = [], money }) {
-  const weights = SCORE_RULE.parts.map(p => `${p.label} ${p.weight}`).join(', ')
+// money(cents) formats money as the page does. rule: the one the score used.
+export function performanceTables ({ ranking = [], score = [], money, rule = SCORE_RULE }) {
+  const weights = rule.parts.map(p => `${p.label} ${p.weight}`).join(', ')
   return [
     {
       title: 'Performance ranking',
@@ -39,7 +39,7 @@ export function performanceTables ({ ranking = [], score = [], money }) {
     },
     {
       title: 'Performance score',
-      note: `Score out of 100: ${weights}. Ranked from ${SCORE_RULE.minInvoices} invoices and ${SCORE_RULE.minHours} hours worked. Grades: A from 85, B from 70, C from 55, D under 55.`,
+      note: `Score out of 100: ${weights}. Ranked from ${rule.minInvoices} invoices${rule.minHours > 0 ? ` and ${rule.minHours} hours worked` : ''}. Grades: A from 85, B from 70, C from 55, D under 55.`,
       columns: [
         { title: '#', num: true },
         { title: 'Employee' },

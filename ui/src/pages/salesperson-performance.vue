@@ -213,10 +213,18 @@
             <li><strong>{{ t('Sales per hour, average sale, items per sale') }}</strong> {{ t('are compared with the team, up to 1.5 times it: points = min(theirs ÷ team, 1.5) ÷ 1.5 × weight.') }}</li>
             <li><strong>{{ t('Return rate') }}</strong>{{ t(', lower is better: points = (1 - theirs ÷ (2 × team)) × {returnRate}, never under 0.', { returnRate: weight('returnRate') }) }}</li>
             <li>{{ t("Discounts don't count: most come from the discount list, not the salesperson, and selling at a discount already lowers net sales against the target and per hour.") }}</li>
-            <li>{{ t('Ranked with at least {minInvoices} invoices and {minHours} hours worked. A part with no data (no target, no hours) is left out and the score is out of the rest.', { minInvoices: SCORE_RULE.minInvoices, minHours: SCORE_RULE.minHours }) }}</li>
+            <li v-if="needHours">{{ t('Ranked with at least {minInvoices} invoices and {minHours} hours worked. A part with no data (no target, no hours) is left out and the score is out of the rest.', { minInvoices: scoreRule.minInvoices, minHours: scoreRule.minHours }) }}</li>
+            <li v-else>{{ t('Ranked with at least {minInvoices} invoices. A part with no data (no target, no hours) is left out and the score is out of the rest.', { minInvoices: scoreRule.minInvoices }) }}</li>
             <li>{{ t('Grades: A from 85, B from 70, C from 55, D under 55.') }}</li>
           </ul>
         </v-alert>
+        <v-checkbox
+          v-model="needHours"
+          data-test="need-hours"
+          density="compact"
+          hide-details
+          :label="t('Rank only people with at least {n} hours worked', { n: SCORE_RULE.minHours })"
+        />
       </v-card-text>
       <PreparingState v-if="loading" min-height="200px" :title="t('Working out the scores')" />
       <v-data-table
@@ -586,11 +594,17 @@
     const people = buildPeople({ staff: staff.value, timesheet })
     return hoursFromTimesheet(timesheet, people.forAttendance)
   })
+  // The hours a ranking needs can be switched off; this browser remembers it.
+  const NEED_HOURS_KEY = 'salespersonScoreNeedHours'
+  const needHours = ref(localStorage.getItem(NEED_HOURS_KEY) !== 'off')
+  watch(needHours, on => localStorage.setItem(NEED_HOURS_KEY, on ? 'on' : 'off'))
+  const scoreRule = computed(() => needHours.value ? SCORE_RULE : { ...SCORE_RULE, minHours: 0 })
   const scoreResult = computed(() => scoreSalespersons({
     invoices: invoices.value.filter(row => inBranch(row)),
     returns: returns.value.filter(row => inBranch(row)),
     branchTargets: branchTargets.value.filter(row => inBranch(row)),
     hours: scoreHours.value,
+    rule: scoreRule.value,
   }))
   const scorePeople = computed(() => salespersonId.value
     ? scoreResult.value.people.filter(p => p.key === salespersonId.value)
@@ -662,6 +676,7 @@
       ranking: rankedRows.value,
       score: scorePeople.value.map(p => ({ ...p, branchName: branchName(p.branchId) })),
       money: formatUSD,
+      rule: scoreRule.value,
     })
     const sheet = performanceSheet({
       title: t('Salesperson performance'),

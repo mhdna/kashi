@@ -66,6 +66,9 @@ export default {
     'Les remises ne comptent pas : la plupart viennent de la liste des remises et non du vendeur, et vendre avec une remise réduit déjà les ventes nettes par rapport à l’objectif et par heure.',
   'Ranked with at least {minInvoices} invoices and {minHours} hours worked. A part with no data (no target, no hours) is left out and the score is out of the rest.':
     'Classé avec au moins {minInvoices} factures et {minHours} heures travaillées. Un élément sans données (ni objectif, ni heures) est exclu, et le score est calculé sur le reste.',
+  'Ranked with at least {minInvoices} invoices. A part with no data (no target, no hours) is left out and the score is out of the rest.':
+    'Classé avec au moins {minInvoices} factures. Un élément sans données (ni objectif, ni heures) est exclu, et le score est calculé sur le reste.',
+  'Rank only people with at least {n} hours worked': 'Classer seulement les personnes ayant au moins {n} heures travaillées',
   'Grades: A from 85, B from 70, C from 55, D under 55.': 'Notes : A à partir de 85, B à partir de 70, C à partir de 55, D en dessous de 55.',
   'Working out the scores': 'Calcul des scores en cours',
   'reached': 'atteint',

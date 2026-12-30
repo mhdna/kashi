@@ -54,7 +54,13 @@ vi.mock('@/utils/reportExport', () => ({ printReport: (...args) => printReport(.
 vi.mock('@/composables/useNotify', () => ({ useNotify: () => ({ error: vi.fn(), success: vi.fn() }) }))
 
 let wrapper = null
-beforeEach(() => setActivePinia(createPinia()))
+// The test page has no localStorage of its own.
+const stored = new Map()
+beforeEach(() => {
+  stored.clear()
+  vi.stubGlobal('localStorage', { getItem: k => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, String(v)), removeItem: k => stored.delete(k) })
+  setActivePinia(createPinia())
+})
 afterEach(() => { wrapper?.unmount(); wrapper = null; document.body.innerHTML = ''; printReport.mockClear(); requests.length = 0; answer = async () => body })
 
 async function open () {
@@ -138,6 +144,63 @@ describe('Salesperson performance', () => {
     await flushPromises()
     const total = document.body.querySelector('[data-test="score-total"]').textContent
     expect(total).toContain('Not ranked: under 10 invoices in this period.')
+  })
+
+  describe('the 40 hours rule can be switched off', () => {
+    // The month twice over, so Ali has his invoices too (12). Rana has 56
+    // hours, Ali 32.
+    const busy = { ...body, invoices: [...invoices, ...invoices.map(i => ({ ...i, id: i.id + 5000 }))] }
+    const allPunches = [...punches]
+    beforeEach(() => {
+      answer = async () => busy
+      // Ali's last day goes: 32 hours.
+      punches.splice(-2, 2)
+    })
+    afterEach(() => { punches.splice(0, punches.length, ...allPunches) })
+    const box = () => find('need-hours').find('input')
+    const ali = () => scoreRows().find(r => r.text().includes('Ali Saad')).text()
+
+    it('on at first: under 40 hours is not ranked; off ranks them with a score', async () => {
+      await open()
+      expect(box().element.checked).toBe(true)
+      expect(ali()).toContain('Under 40 hours worked')
+      expect(find('score-count').text()).toBe('1 ranked')
+
+      await box().setValue(false)
+      expect(ali()).not.toContain('Under')
+      expect(ali()).toMatch(/\d+\.\d [ABCD]/)
+      expect(find('score-count').text()).toBe('2 ranked')
+      expect(find('score-formula').element.parentElement.textContent).toContain('Ranked with at least 10 invoices. A part')
+
+      await box().setValue(true)
+      expect(ali()).toContain('Under 40 hours worked')
+    })
+
+    it('is remembered the next time the page opens', async () => {
+      await open()
+      await box().setValue(false)
+      wrapper.unmount()
+      await open()
+      expect(box().element.checked).toBe(false)
+      expect(find('score-count').text()).toBe('2 ranked')
+    })
+
+    it('the PDF follows it: the scores and the note', async () => {
+      await open()
+      await box().setValue(false)
+      await find('export-pdf').trigger('click')
+      await flushPromises()
+      const text = printReport.mock.calls[0][0].textContent
+      expect(text).toContain('Ranked from 10 invoices. Grades')
+      expect(text).not.toContain('hours worked')
+    })
+
+    it('the invoices rule stays', async () => {
+      answer = async () => body
+      await open()
+      await box().setValue(false)
+      expect(ali()).toContain('Under 10 invoices')
+    })
   })
 
   it('no chip has a background: scores and totals are coloured text only', async () => {
