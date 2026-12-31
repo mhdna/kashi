@@ -3,6 +3,23 @@
 One entry per bug fixed in kashi, newest first: what went wrong, why, and
 what changed. Add an entry in the same commit as the fix.
 
+## 2026-12-31: Hours switched off, but a salesperson with no clock-in still had no target
+
+**Symptom:** with "Rank only people with at least 40 hours worked" unticked,
+Ahmad (Centro, $10,187 net) showed Target "None" and scored 66.8 C, his sales
+counting for nothing.
+
+**Cause:** the checkbox only dropped the 40 hours needed to be ranked. The
+branch target was still split by hours worked, so with others at Centro
+clocked in his share was 0, and sales per hour was left out for him alone.
+
+**Fix:** unticked now means hours count nowhere (rule `useHours: false`): each
+branch target is split evenly between its sellers and sales per hour is left
+out for everyone. The box reads "Count hours worked (at least 40 to be
+ranked)". `ui/src/utils/salespersonScore.js`,
+`ui/src/pages/salesperson-performance.vue`; tests "hours switched off" in
+`salespersonScore.test.js`.
+
 ## 2026-12-27: Live sale in the top bar written over the sync time, in black
 
 **Symptom:** a sale in the top bar ("Centro 31.56 USD") was drawn on top of

@@ -209,12 +209,13 @@
           </div>
           <ul class="formula-list text-body-2 mt-2">
             <li><strong>{{ t('Net sales') }}</strong> {{ t('= what was sold minus what came back. A return or exchange counts for whoever made the sale.') }}</li>
-            <li><strong>{{ t('Target reached') }}</strong> {{ t('= net sales ÷ their target (the branch target shared by hours worked), up to 150%: points = min(reached, 150%) ÷ 150% × {target}.', { target: weight('target') }) }}</li>
+            <li v-if="needHours"><strong>{{ t('Target reached') }}</strong> {{ t('= net sales ÷ their target (the branch target shared by hours worked), up to 150%: points = min(reached, 150%) ÷ 150% × {target}.', { target: weight('target') }) }}</li>
+            <li v-else><strong>{{ t('Target reached') }}</strong> {{ t('= net sales ÷ their target (the branch target shared evenly by the people who sold there), up to 150%: points = min(reached, 150%) ÷ 150% × {target}.', { target: weight('target') }) }}</li>
             <li><strong>{{ t('Sales per hour, average sale, items per sale') }}</strong> {{ t('are compared with the team, up to 1.5 times it: points = min(theirs ÷ team, 1.5) ÷ 1.5 × weight.') }}</li>
             <li><strong>{{ t('Return rate') }}</strong>{{ t(', lower is better: points = (1 - theirs ÷ (2 × team)) × {returnRate}, never under 0.', { returnRate: weight('returnRate') }) }}</li>
             <li>{{ t("Discounts don't count: most come from the discount list, not the salesperson, and selling at a discount already lowers net sales against the target and per hour.") }}</li>
             <li v-if="needHours">{{ t('Ranked with at least {minInvoices} invoices and {minHours} hours worked. A part with no data (no target, no hours) is left out and the score is out of the rest.', { minInvoices: scoreRule.minInvoices, minHours: scoreRule.minHours }) }}</li>
-            <li v-else>{{ t('Ranked with at least {minInvoices} invoices. A part with no data (no target, no hours) is left out and the score is out of the rest.', { minInvoices: scoreRule.minInvoices }) }}</li>
+            <li v-else>{{ t('Hours are switched off: nobody needs them to be ranked and sales per hour is left out. Ranked with at least {minInvoices} invoices. A part with no data is left out and the score is out of the rest.', { minInvoices: scoreRule.minInvoices }) }}</li>
             <li>{{ t('Grades: A from 85, B from 70, C from 55, D under 55.') }}</li>
           </ul>
         </v-alert>
@@ -223,7 +224,7 @@
           data-test="need-hours"
           density="compact"
           hide-details
-          :label="t('Rank only people with at least {n} hours worked', { n: SCORE_RULE.minHours })"
+          :label="t('Count hours worked (at least {n} to be ranked)', { n: SCORE_RULE.minHours })"
         />
       </v-card-text>
       <PreparingState v-if="loading" min-height="200px" :title="t('Working out the scores')" />
@@ -598,7 +599,8 @@
   const NEED_HOURS_KEY = 'salespersonScoreNeedHours'
   const needHours = ref(localStorage.getItem(NEED_HOURS_KEY) !== 'off')
   watch(needHours, on => localStorage.setItem(NEED_HOURS_KEY, on ? 'on' : 'off'))
-  const scoreRule = computed(() => needHours.value ? SCORE_RULE : { ...SCORE_RULE, minHours: 0 })
+  // Unticked, attendance counts nowhere: not to be ranked, not in the target split, not per hour.
+  const scoreRule = computed(() => needHours.value ? SCORE_RULE : { ...SCORE_RULE, minHours: 0, useHours: false })
   const scoreResult = computed(() => scoreSalespersons({
     invoices: invoices.value.filter(row => inBranch(row)),
     returns: returns.value.filter(row => inBranch(row)),
