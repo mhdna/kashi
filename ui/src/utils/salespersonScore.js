@@ -19,12 +19,19 @@
 // hour, average sale, items per sale, and (lower is better) returns. A part that can't be worked out (no target, no hours) is left out
 // and the score is out of the parts that remain, so nobody gets zero for data
 // kashi doesn't have.
+//
+// Hours can be switched off (rule.useHours false, the page's checkbox): then
+// attendance counts nowhere. Each branch's target is split evenly between
+// the people who sold there, sales per hour is left out for everyone, and
+// nobody needs hours to be ranked. The hours are still shown.
 
 import { t } from '../i18n'
 
 // Part labels are getters, so they follow the EN/FR toggle when read.
 export const SCORE_RULE = Object.freeze({
   minHours: 40,
+  // false: attendance counts nowhere in the score (see above).
+  useHours: true,
   minInvoices: 10,
   // Nobody gets more for being further than this above the team.
   cap: 1.5,
@@ -133,7 +140,8 @@ const clampRatio = (ratio, cap) => Math.min(Math.max(ratio, 0), cap)
 // compared with, and the ranking.
 export function scoreSalespersons ({ invoices = [], returns = [], branchTargets = [], hours = new Map(), rule = SCORE_RULE } = {}) {
   const rows = collectMetrics({ invoices, returns })
-  const targets = personalTargets(rows, branchTargets, hours)
+  const useHours = rule.useHours !== false
+  const targets = personalTargets(rows, branchTargets, useHours ? hours : new Map())
   const people = [...rows.values()].filter(r => r.key).map(r => {
     const worked = [...(hours.get(r.key)?.values() ?? [])].reduce((a, b) => a + num(b), 0)
     return {
@@ -147,13 +155,13 @@ export function scoreSalespersons ({ invoices = [], returns = [], branchTargets 
       units: r.units,
       hours: worked,
       target: targets.get(r.key) ?? 0,
-      perHour: worked > 0 ? r.net / worked : null,
+      perHour: useHours && worked > 0 ? r.net / worked : null,
       avgSale: r.invoices > 0 ? r.net / r.invoices : 0,
       itemsPerSale: r.invoices > 0 ? r.units / r.invoices : 0,
       returnRate: r.sold > 0 ? r.returned / r.sold : 0,
     }
   })
-  const anyHours = people.some(p => p.hours > 0)
+  const anyHours = useHours && people.some(p => p.hours > 0)
   for (const p of people) {
     p.ranked = p.invoices >= rule.minInvoices && (!anyHours || p.hours >= rule.minHours)
     p.notRankedWhy = p.ranked
@@ -164,7 +172,7 @@ export function scoreSalespersons ({ invoices = [], returns = [], branchTargets 
   // The team: the ranked people taken together.
   const team = people.filter(p => p.ranked)
   const sum = f => team.reduce((a, p) => a + f(p), 0)
-  const withHours = team.filter(p => p.hours > 0)
+  const withHours = useHours ? team.filter(p => p.hours > 0) : []
   const averages = {
     perHour: withHours.length > 0 ? withHours.reduce((a, p) => a + p.net, 0) / withHours.reduce((a, p) => a + p.hours, 0) : null,
     avgSale: sum(p => p.invoices) > 0 ? sum(p => p.net) / sum(p => p.invoices) : null,
@@ -173,7 +181,7 @@ export function scoreSalespersons ({ invoices = [], returns = [], branchTargets 
   }
 
   for (const p of people) {
-    p.parts = rule.parts.map(part => scorePart(part, p, averages, rule.cap))
+    p.parts = rule.parts.map(part => ({ ...scorePart(part, p, averages, rule.cap), hoursOff: !useHours && part.key === 'perHour' }))
     const available = p.parts.filter(x => x.available)
     const weights = available.reduce((a, x) => a + x.weight, 0)
     const points = available.reduce((a, x) => a + x.points, 0)
@@ -255,7 +263,7 @@ const two = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFr
 export function explainPart (part, show, cap = SCORE_RULE.cap) {
   if (!part.available) {
     if (part.key === 'target') {return t('Not counted: no target for this period.')}
-    if (part.key === 'perHour') {return t('Not counted: no hours worked on record.')}
+    if (part.key === 'perHour') {return part.hoursOff ? t('Not counted: hours are switched off.') : t('Not counted: no hours worked on record.')}
     return t('Not counted: nobody ranked to compare with.')
   }
   const capPct = `${two(cap * 100)}%`

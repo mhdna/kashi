@@ -170,7 +170,7 @@ describe('Salesperson performance', () => {
       expect(ali()).not.toContain('Under')
       expect(ali()).toMatch(/\d+\.\d [ABCD]/)
       expect(find('score-count').text()).toBe('2 ranked')
-      expect(find('score-formula').element.parentElement.textContent).toContain('Ranked with at least 10 invoices. A part')
+      expect(find('score-formula').element.parentElement.textContent).toContain('Hours are switched off: nobody needs them to be ranked and sales per hour is left out. Ranked with at least 10 invoices.')
 
       await box().setValue(true)
       expect(ali()).toContain('Under 40 hours worked')

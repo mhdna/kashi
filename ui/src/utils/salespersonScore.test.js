@@ -161,6 +161,50 @@ describe('discounts are not scored', () => {
   })
 })
 
+describe('hours switched off', () => {
+  const off = { ...loose, useHours: false }
+  // The reported case: Centro has a target, Rana clocked in, Ali never did.
+  // With hours on he gets no share of the target; off, it is split evenly.
+  const hours = hoursMap([[RANA, { 1: 50 }]])
+  it('the reported case: no clock-in still gets a share of the target', () => {
+    const on = fixture({ hours })
+    expect(person(on, ALI).target).toBe(0)
+    expect(part(person(on, ALI), 'target').available).toBe(false)
+
+    const r = fixture({ hours, rule: off })
+    const amount = api.branch_targets.reduce((a, t) => a + t.amount, 0)
+    expect(person(r, ALI).target).toBeCloseTo(amount / 2, 6)
+    expect(person(r, RANA).target).toBeCloseTo(amount / 2, 6)
+    expect(part(person(r, ALI), 'target').available).toBe(true)
+  })
+
+  it('sales per hour is left out for everyone, and says why', () => {
+    const r = fixture({ hours, rule: off })
+    expect(r.averages.perHour).toBeNull()
+    for (const p of r.people) {
+      const x = part(p, 'perHour')
+      expect(x.available).toBe(false)
+      expect(x.hoursOff).toBe(true)
+      expect(explainPart(x, String)).toBe('Not counted: hours are switched off.')
+      expect(p.outOf).toBe(SCORE_RULE.parts.reduce((a, q) => a + q.weight, 0) - 25)
+    }
+    expect(explainPart(part(person(fixture({ hours: new Map() }), ALI), 'perHour'), String)).toBe('Not counted: no hours worked on record.')
+  })
+
+  it('nobody needs hours to be ranked, and the hours are still shown', () => {
+    const r = fixture({ hours, rule: { ...off, minHours: 40 } })
+    expect(r.people.every(p => p.ranked)).toBe(true)
+    expect(person(r, RANA).hours).toBe(50)
+    expect(person(r, ALI).hours).toBe(0)
+  })
+
+  it('the same as having no attendance at all', () => {
+    const a = fixture({ hours, rule: off })
+    const b = fixture({ hours: new Map(), rule: loose })
+    for (const p of a.people) {expect(p.score).toBeCloseTo(person(b, p.key).score, 9)}
+  })
+})
+
 describe('who is ranked', () => {
   it('needs 10 invoices and 40 hours by default', () => {
     const r = scoreSalespersons({ invoices: api.invoices, returns: api.returns, branchTargets: api.branch_targets, hours: hoursMap([[RANA, { 1: 50 }], [ALI, { 1: 30 }]]) })
@@ -228,7 +272,7 @@ describe('randomized', () => {
   it('over 300 months', () => {
     for (let i = 0; i < 300; i++) {
       const data = month()
-      const rule = { ...SCORE_RULE, minInvoices: 3, minHours: 10 }
+      const rule = { ...SCORE_RULE, minInvoices: 3, minHours: 10, useHours: i % 2 === 0 }
       const r = scoreSalespersons({ ...data, rule })
       const lines = [...data.invoices.flatMap(x => x.items), ...data.returns.flatMap(x => x.items)]
       const all = lines.reduce((a, l) => a + l.line_total, 0)
