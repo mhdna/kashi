@@ -81,6 +81,8 @@ export default {
   'Health': 'Santé',
   'Last 7 days': '7 derniers jours',
   'This month': 'Ce mois-ci',
+  '{n} to {n} of the month': 'Du {n} au {n} du mois',
+  'From day': 'À partir du jour',
   'Last month': 'Le mois dernier',
   'This year': 'Cette année',
   'Custom': 'Personnalisé',

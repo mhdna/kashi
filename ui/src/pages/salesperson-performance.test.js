@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { vuetify } from '@/test/vuetify'
 import { buildTimesheet } from '@/utils/attendanceSessions'
+import { cycleBounds, cycleLabel } from '@/utils/monthCycle'
 import { hoursFromTimesheet, scoreSalespersons } from '@/utils/salespersonScore'
 // What kashi's API really sends (TestSalespersonPerformanceWithReturnsAndTargets).
 import api from '@/utils/testdata/salesperson_performance.json'
@@ -246,6 +247,63 @@ describe('Salesperson performance', () => {
     expect(scoreRows().map(r => r.text())).toEqual(expect.not.arrayContaining([expect.stringMatching(/^\s*Centro/)]))
     expect(wrapper.text()).not.toContain('$99,999.00')
     expect(wrapper.vm.loading).toBe(false)
+  })
+
+  describe('a month from a set day (25th to 25th)', () => {
+    afterEach(() => localStorage.removeItem('salespersonCycleDay'))
+    const asked = () => requests.at(-1).match(/from=([\d-]+)&to=([\d-]+)$/).slice(1)
+
+    it('asks for the cycle holding today, then the ones before and after with the arrows', async () => {
+      await open()
+      wrapper.vm.period = 'cycle'
+      await flushPromises()
+      const now = cycleBounds(25, new Date())
+      expect(asked()).toEqual([now.from, now.to])
+      expect(find('cycle').find('input').element.value).toBe(cycleLabel(now))
+
+      await find('cycle').find('.v-field__prepend-inner .v-icon').trigger('click')
+      await flushPromises()
+      const last = cycleBounds(25, new Date(), -1)
+      expect(asked()).toEqual([last.from, last.to])
+
+      await find('cycle').find('.v-field__prepend-inner .v-icon').trigger('click')
+      await flushPromises()
+      expect(asked()[0]).toBe(cycleBounds(25, new Date(), -2).from)
+
+      await find('cycle').find('.v-field__append-inner .v-icon').trigger('click')
+      await flushPromises()
+      expect(asked()).toEqual([last.from, last.to])
+    })
+
+    it('another start day, remembered the next time; the PDF names the cycle', async () => {
+      await open()
+      wrapper.vm.period = 'cycle'
+      await flushPromises()
+      await find('cycle-day').find('input').setValue('10')
+      await flushPromises()
+      const ten = cycleBounds(10, new Date())
+      expect(asked()).toEqual([ten.from, ten.to])
+      expect(localStorage.getItem('salespersonCycleDay')).toBe('10')
+
+      await find('export-pdf').trigger('click')
+      await flushPromises()
+      expect(printReport.mock.calls.at(-1)[1].title).toContain(cycleLabel(ten))
+
+      wrapper.unmount()
+      await open()
+      expect(wrapper.vm.cycleDay).toBe(10)
+    })
+
+    it('Clear all goes back to this month', async () => {
+      await open()
+      wrapper.vm.period = 'cycle'
+      wrapper.vm.cycleOffset = -3
+      await flushPromises()
+      wrapper.vm.clearFilters()
+      await flushPromises()
+      expect(wrapper.vm.period).toBe('month')
+      expect(wrapper.vm.cycleOffset).toBe(0)
+    })
   })
 
   it('a later choice of period still loads when the earlier answer comes first', async () => {
