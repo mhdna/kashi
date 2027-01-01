@@ -102,6 +102,34 @@
               </v-card>
             </v-menu>
           </v-col>
+          <template v-if="period === 'cycle'">
+            <v-col cols="12" lg="3" sm="6">
+              <v-text-field
+                append-inner-icon="mdi-chevron-right"
+                data-test="cycle"
+                density="comfortable"
+                hide-details
+                :label="t('Period')"
+                :model-value="cycleText"
+                prepend-inner-icon="mdi-chevron-left"
+                readonly
+                @click:append-inner="cycleOffset += 1"
+                @click:prepend-inner="cycleOffset -= 1"
+              />
+            </v-col>
+            <v-col cols="6" lg="1" sm="3">
+              <v-text-field
+                v-model.number="cycleDay"
+                data-test="cycle-day"
+                density="comfortable"
+                hide-details
+                :label="t('From day')"
+                max="31"
+                min="1"
+                type="number"
+              />
+            </v-col>
+          </template>
           <v-col v-if="period === 'range'" cols="12" lg="4" sm="6">
             <DateRangePicker v-model="dateRange" clearable :empty-label="t('All time')" />
           </v-col>
@@ -395,6 +423,7 @@
   import { buildTimesheet } from '@/utils/attendanceSessions'
   import { ymd } from '@/utils/dates'
   import { formatUSD } from '@/utils/money'
+  import { cycleBounds, cycleLabel } from '@/utils/monthCycle'
   import { printReport } from '@/utils/reportExport'
   import { performanceSheet, performanceTables } from '@/utils/salespersonPdf'
   import { explainPart, hoursFromTimesheet, SCORE_RULE, scoreSalespersons } from '@/utils/salespersonScore'
@@ -423,12 +452,21 @@
   const monthPickerMonth = ref(now.getMonth())
   const monthPickerYear = ref(now.getFullYear())
   const dateRange = ref([])
+  // A month from a set day to the same day (a pay month, 25th to 25th):
+  // offset 0 holds today, -1 the one before. The day is remembered.
+  const CYCLE_DAY_KEY = 'salespersonCycleDay'
+  const cycleDay = ref(Number(localStorage.getItem(CYCLE_DAY_KEY)) || 25)
+  watch(cycleDay, day => { if (day >= 1 && day <= 31) localStorage.setItem(CYCLE_DAY_KEY, String(day)) })
+  const cycleOffset = ref(0)
+  const cycle = computed(() => cycleBounds(cycleDay.value, new Date(), cycleOffset.value))
+  const cycleText = computed(() => cycleLabel(cycle.value, (from, to) => t('{from} to {to}', { from, to })))
   const adjustmentsDialog = ref(false)
   const selectedEmployee = ref(null)
   const adjustmentSearch = ref('')
 
   const periods = computed(() => [
     { title: t('This month'), value: 'month' },
+    { title: t('{n} to {n} of the month', { n: cycleDay.value }), value: 'cycle' },
     { title: t('Custom date range'), value: 'range' },
     { title: t('All time'), value: 'all' },
   ])
@@ -669,6 +707,7 @@
   // print dialog.
   const periodLabel = computed(() => {
     if (period.value === 'month') {return formattedMonth.value}
+    if (period.value === 'cycle') {return cycleText.value}
     const { from, to } = periodBounds.value
     return from ? t('{from} to {to}', { from, to }) : t('All time')
   })
@@ -711,6 +750,7 @@
     period.value = 'month'
     month.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
     dateRange.value = []
+    cycleOffset.value = 0
   }
 
   // The selected period as inclusive days for the API; none = all time.
@@ -720,6 +760,7 @@
       const lastDay = new Date(year, monthNumber, 0).getDate()
       return { from: `${month.value}-01`, to: `${month.value}-${String(lastDay).padStart(2, '0')}` }
     }
+    if (period.value === 'cycle') {return { ...cycle.value }}
     if (period.value === 'range' && selectedRange.value.length > 0) {
       return { from: selectedRange.value[0], to: selectedRange.value.at(-1) }
     }
